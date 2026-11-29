@@ -21,8 +21,21 @@
   --accent:#5aa6f0; --accent-soft:#1c3550; --ok:#4cc27e; --ok-soft:#173526; --bad:#f07070; --bad-soft:#3d1f22; --warn:#e8a94a; --warn-soft:#3a2c14;
   --prof:#c29be0; --prof-soft:#2e2238; color-scheme:dark}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
-.app{display:flex;flex-direction:column;gap:10px;max-width:1700px;margin:0 auto}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13px;margin:0;padding:4px max(4px,env(safe-area-inset-right,0px)) 4px max(4px,env(safe-area-inset-left,0px));box-sizing:border-box;overflow:hidden}
+.app{display:flex;flex-direction:column;gap:4px;height:100%}
+/* Barre unique */
+.topbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.brand{font-weight:700;font-size:13px;white-space:nowrap}
+.topbar select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 4px;max-width:200px}
+.topbar .grp{gap:3px}
+.topbar .btn{padding:3px 8px;font-size:12.5px;border-radius:5px}
+.topbar .sw{width:20px;height:20px;border-width:1.5px}
+.topbar .sw[aria-pressed="true"]{outline-width:2px;outline-offset:1px}
+.topbar .chip{padding:2px 5px;font-size:11.5px;border-radius:5px}
+.topbar .unit{font-size:11px;color:var(--muted)}
+.spacer{flex:1}
+.testing-only{display:none!important}
+body.testing .testing-only{display:inline-flex!important}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 h1 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
@@ -49,16 +62,18 @@ h1 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
 .btn.sm{padding:4px 9px;font-size:13px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .cur{font-size:12px;color:var(--muted)}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:10px;align-items:start}
-@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
-.boardwrap{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px;min-width:0}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px}
+body.teacher .main,body.testing .main{grid-template-columns:minmax(0,1fr) 340px}
+@media (max-width:900px){body.teacher .main,body.testing .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,45%)}}
+.boardwrap{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px;min-width:0;min-height:0}
 body.teacher .boardwrap{border-color:var(--prof);box-shadow:0 0 0 2px var(--prof-soft)}
-.boardscroll{overflow-x:auto}
-svg#board{display:block;width:100%;min-width:720px;height:auto;background:#fff;border-radius:4px;touch-action:none;user-select:none;cursor:crosshair}
-.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:6px 4px 0}
+svg#board{display:block;width:100%;height:100%;background:#fff;border-radius:4px;touch-action:none;user-select:none;cursor:crosshair}
+.status{position:absolute;left:8px;bottom:6px;display:flex;gap:10px;font-size:12px;color:#37404c;background:rgba(255,255,255,.85);border-radius:4px;padding:2px 7px;pointer-events:none;max-width:calc(100% - 16px)}
+.status:empty{display:none}
 .status b{color:var(--ink)}
 .flash{color:var(--bad);font-weight:600}
-aside{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+aside{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:none;flex-direction:column;gap:12px;min-width:0;overflow:auto}
+body.teacher aside,body.testing aside{display:flex}
 aside h2{font-size:15px;margin:0}
 .score{display:flex;align-items:baseline;gap:8px}
 .score .n{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -146,74 +161,57 @@ svg#board.canpan{cursor:grab}
 .sent{font-size:13px;border-radius:6px;padding:7px 9px;background:var(--bg)}
 .sent.ok{background:var(--ok-soft)} .sent.wait{background:var(--warn-soft)}
 .tab .done{font-size:11px;font-weight:700;color:var(--ok)}
-.lockbar{font-size:13px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:6px;padding:6px 10px}
+.lockbar{font-size:12.5px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:5px;padding:3px 8px;display:inline-flex;gap:6px;align-items:center}
+.lockbar.wait{color:var(--warn);background:var(--warn-soft)}
+.modal .big{font-size:30px;font-weight:700}
 </style>
 
 </head><body>
 <div class="app">
-  <header>
-    <h1>Atelier câblage <small>S7 · Électricité bâtiment</small></h1>
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <label class="btn student-only" for="openFile" title="Ouvrir un exercice préparé par le professeur (.json)">Ouvrir un exercice</label>
-    <input type="file" id="openFile" accept=".json,application/json" multiple hidden>
-    <span class="who" id="who" hidden></span>
-    <button class="btn prof" id="teacherBtn" aria-pressed="false">Mode professeur</button>
-  </header>
-
-  <div class="toolbar">
-    <div class="grp" id="colors"><span class="lbl">Couleur</span></div>
-    <div class="grp" id="sections"><span class="lbl">Section</span></div>
+  <div class="topbar">
+    <select id="exsel" aria-label="Exercice"></select>
+    <div class="grp" id="colors" role="group" aria-label="Couleur du fil"></div>
+    <div class="grp" id="sections" role="group" aria-label="Section du fil"><span class="unit">mm²</span></div>
     <div class="grp">
-      <button class="btn" id="undo" title="Annuler (Ctrl+Z)">Annuler</button>
-      <button class="btn" id="del" disabled title="Supprimer le fil sélectionné (Suppr)">Supprimer le fil</button>
-      <button class="btn" id="clear">Tout effacer</button>
-      <button class="btn" id="toggleTerms">Masquer les bornes</button>
+      <button class="btn" id="undo" title="Annuler (Ctrl+Z)">↶</button>
+      <button class="btn" id="del" disabled title="Supprimer le fil sélectionné (Suppr)">Suppr. fil</button>
+      <button class="btn" id="clear" title="Effacer tous les fils">Tout effacer</button>
+      <button class="btn" id="toggleTerms" title="Masquer / afficher les bornes">Bornes</button>
     </div>
     <div class="grp zoomgrp" role="group" aria-label="Zoom">
-      <span class="lbl">Zoom</span>
-      <button class="btn" id="zout" title="Zoom arrière (touche −)" aria-label="Zoom arrière">−</button>
+      <button class="btn" id="zout" title="Zoom arrière (touche −, molette)" aria-label="Zoom arrière">−</button>
       <span class="zoomlbl" id="zlbl">100 %</span>
-      <button class="btn" id="zin" title="Zoom avant (touche +)" aria-label="Zoom avant">+</button>
-      <button class="btn" id="zfit" title="Voir tout le schéma (touche 0)">Tout voir</button>
+      <button class="btn" id="zin" title="Zoom avant (touche +, molette)" aria-label="Zoom avant">+</button>
+      <button class="btn" id="zfit" title="Voir tout le schéma (touche 0)" aria-label="Voir tout le schéma">⤢</button>
     </div>
     <div class="grp student-only">
-      <span class="lockbar" id="lockbar" hidden>Exercice terminé</span>
-      <button class="btn primary" id="check">Corriger</button>
-      <button class="btn" id="sol" disabled title="Disponible après une première correction">Voir la solution</button>
+      <span class="lockbar" id="lockbar" hidden></span>
+      <button class="btn primary" id="check">Terminer</button>
+      <button class="btn testing-only" id="sol">Voir la solution</button>
     </div>
+    <span class="spacer"></span>
+    <span class="who" id="who" hidden></span>
+    <button class="btn" id="helpBtn" title="Aide" aria-label="Aide">?</button>
+    <label class="btn student-only" for="openFile" title="Ouvrir un exercice préparé par le professeur (.json)">Ouvrir</label>
+    <input type="file" id="openFile" accept=".json,application/json" multiple hidden>
+    <button class="btn prof" id="teacherBtn" aria-pressed="false" title="Mode professeur">Prof.</button>
   </div>
 
   <div class="main">
     <div class="boardwrap">
-      <div class="boardscroll">
-        <svg id="board" viewBox="0 0 1440 810" aria-label="Planche de câblage">
-          <rect id="bgfill" x="0" y="0" width="1440" height="810" fill="#fff"/>
-          <image id="bg" x="0" y="0" width="1440" height="810" href=""/>
-          <text id="ph" class="ph" x="720" y="405" text-anchor="middle"></text>
-          <g id="halos"></g>
-          <g id="wires"></g>
-          <g id="preview" pointer-events="none"></g>
-          <g id="terms"></g>
-        </svg>
-      </div>
-      <div class="status">
-        <span id="hover">Survolez une borne pour voir son nom.</span>
-        <span id="cur"></span>
-      </div>
+      <svg id="board" viewBox="0 0 1440 810" aria-label="Planche de câblage">
+        <rect id="bgfill" x="0" y="0" width="1440" height="810" fill="#fff"/>
+        <image id="bg" x="0" y="0" width="1440" height="810" href=""/>
+        <text id="ph" class="ph" x="720" y="405" text-anchor="middle"></text>
+        <g id="halos"></g>
+        <g id="wires"></g>
+        <g id="preview" pointer-events="none"></g>
+        <g id="terms"></g>
+      </svg>
+      <div class="status"><span id="hover"></span><span id="cur" hidden></span></div>
     </div>
 
     <aside id="panel">
-      <div class="help student-only" id="help">
-        <h2 style="color:var(--ink);margin-bottom:6px">Comment câbler</h2>
-        1. Choisissez la <b>couleur</b> et la <b>section</b> du fil.<br>
-        2. Cliquez sur une <b>borne</b> (petit cercle bleu) pour commencer le fil.<br>
-        3. Cliquez dans le vide pour poser des coudes, puis cliquez sur la borne d'arrivée.<br>
-        4. <kbd>Échap</kbd> annule le fil en cours, <kbd>Retour arrière</kbd> enlève le dernier coude, <kbd>Maj</kbd> permet un tracé en biais.<br>
-        5. Cliquez sur un fil posé pour le sélectionner : changez sa couleur ou sa section, ou supprimez-le.<br>
-        6. Les bornes Wago de la boîte de dérivation et les borniers (bleu = neutre, noir = phase, vert = terre) relient tous leurs trous entre eux.<br>
-        7. <b>Zoom</b> : molette de la souris (ou boutons + et −). Pour déplacer la vue zoomée, faites glisser le fond du schéma, ou maintenez <kbd>Espace</kbd> en faisant glisser.<br>
-        8. Quand tout est câblé, cliquez sur <b>Corriger</b> : l'exercice est alors <b>terminé</b> (plus de modification possible) et la note est envoyée à votre professeur.
-      </div>
       <div id="results" class="student-only" hidden></div>
 
       <!-- Mode professeur -->
@@ -292,7 +290,7 @@ svg#board.canpan{cursor:grab}
           <h3>Distribuer aux élèves</h3>
           <p class="note">Créez un fichier HTML qui contient le logiciel et tous vos exercices. Les élèves l'ouvrent directement, sans rien installer.</p>
           <label class="field">Adresse du serveur de notes (script Google relié à EvalQ)<input type="text" id="tp-api" placeholder="https://script.google.com/macros/s/…/exec"></label>
-          <p class="note">Avec cette adresse, les élèves se connectent avec leur identifiant et leur note est envoyée à EvalQ quand ils demandent la correction. Laissez vide pour un usage libre, sans compte.</p>
+          <p class="note">Avec cette adresse, les élèves se connectent avec leur identifiant et leur note est envoyée à EvalQ chaque fois qu'ils terminent un exercice (un essai par jour). Laissez vide pour un usage libre, sans compte.</p>
           <label class="check"><input type="checkbox" id="tp-hide" checked> Retirer le mode professeur du fichier élève</label>
           <div class="row"><button class="btn prof" id="tp-export">Créer le fichier élève</button></div>
           <p class="note" id="tp-dlnote">Les téléchargements fonctionnent dans la version fichier du logiciel (ouverte depuis l'ordinateur), pas dans la version en ligne.</p>
@@ -519,7 +517,19 @@ const uid = () => Math.random().toString(36).slice(2,9);
 const storeKey = () => 'atelier-cablage-v1' + (session ? ':' + session.eleve.identifiant : '');
 function load(){ store={}; try{ const s = JSON.parse(localStorage.getItem(storeKey())||'{}'); if(s&&typeof s==='object') store=s; }catch(e){} }
 function save(){ try{ localStorage.setItem(storeKey(), JSON.stringify(store)); }catch(e){} }
-const isLocked = () => !teacher && !!store[ex.id]?.done;
+const isLocked = () => !teacher && !testing && !!store[ex.id]?.done;
+let testing=false;
+const dayOf = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const today = () => dayOf(new Date().toISOString());
+/** Un exercice terminé un autre jour repart de zéro (nouvel essai, nouvelle note). */
+function rollover(){
+  let ch=false;
+  for(const id in store){
+    const st=store[id], d=st.done;
+    if(d && dayOf(d.date)!==today() && (d.sent || !CFG.api)){ st.last={note:d.note, date:d.date}; delete st.done; st.wires=[]; st.checked=false; ch=true; }
+  }
+  if(ch) save();
+}
 function lockedMsg(){ flash('Exercice terminé : le câblage ne peut plus être modifié.'); }
 const editingSolution = () => teacher && ex.custom && step==='solution';
 const W = () => editingSolution() ? ex.solution : (store[ex.id] ||= {wires:[], checked:false}).wires;
@@ -527,14 +537,15 @@ function setW(a){ if(editingSolution()) ex.solution=a; else (store[ex.id] ||= {w
 
 /* ---------- Construction UI ---------- */
 function buildTabs(){
-  const box=$('tabs'); box.innerHTML='';
+  const box=$('exsel'); box.innerHTML='';
   ALL().forEach((e,i)=>{
-    const b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab'); b.id='tab-'+e.id;
-    b.innerHTML=`<span>${i+1}. ${esc(e.title||'Sans titre')}</span>${e.cal?`<span class="cal">${esc(e.cal)}</span>`:''}${e.custom?'<span class="own">perso</span>':''}${store[e.id]?.done?`<span class="done">✓ ${String(store[e.id].done.note).replace('.',',')}/20</span>`:''}`;
-    b.setAttribute('aria-selected', e===ex);
-    b.onclick=()=>selectEx(e.id); box.append(b);
+    const o=document.createElement('option'); o.value=e.id;
+    const d=store[e.id]?.done;
+    o.textContent=`${i+1}. ${e.title||'Sans titre'}${e.cal?' ('+e.cal+')':''}${e.custom?' · perso':''}${d?' ✓':''}`;
+    o.selected = e===ex; box.append(o);
   });
 }
+$('exsel').onchange=e=>selectEx(e.target.value);
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 COLORS.forEach(c=>{
   const b=document.createElement('button'); b.className='sw'+(c.id==='vj'?' vj':''); b.id='c-'+c.id; b.title=c.name; b.setAttribute('aria-label',c.name);
@@ -543,16 +554,16 @@ COLORS.forEach(c=>{
   $('colors').append(b);
 });
 SECTIONS.forEach(s=>{
-  const b=document.createElement('button'); b.className='chip'; b.id='s-'+String(s).replace('.','_'); b.textContent=fmtS(s);
+  const b=document.createElement('button'); b.className='chip'; b.id='s-'+String(s).replace('.','_'); b.textContent=String(s).replace('.',','); b.title=fmtS(s);
   b.onclick=()=>{ if(selected && isLocked()){ lockedMsg(); return; } section=s; if(selected){ pushUndo(); sel().section=s; changed(); } refreshTools(); };
-  $('sections').append(b);
+  $('sections').insertBefore(b, $('sections').lastElementChild);
 });
 function refreshTools(){
   COLORS.forEach(c=>$('c-'+c.id).setAttribute('aria-pressed', c.id===color));
   SECTIONS.forEach(s=>$('s-'+String(s).replace('.','_')).setAttribute('aria-pressed', s===section));
   const lk=isLocked();
   $('del').disabled = !selected || lk; $('undo').disabled=lk; $('clear').disabled=lk;
-  $('lockbar').hidden=!lk; $('check').textContent = lk ? 'Voir ma correction' : 'Corriger';
+  $('check').hidden=lk; refreshLockbar();
   const placing = teacher && ex.custom && step==='bornes';
   $('cur').innerHTML = placing ? `Mode professeur : <b>placement des bornes</b>` : selected ? `Fil sélectionné : <b>${COLOR[sel().color].name}</b>, <b>${fmtS(sel().section)}</b>` : `Fil à poser : <b>${COLOR[color].name}</b>, <b>${fmtS(section)}</b>`;
 }
@@ -568,7 +579,7 @@ function selectEx(id){
   fitView();
   for(const id of ['bg','bgfill']){ $(id).setAttribute('width',ex.w); $(id).setAttribute('height',ex.h); }
   $('ph').setAttribute('x',ex.w/2); $('ph').setAttribute('y',ex.h/2);
-  if(isLocked() && ex.nets && ex.nets.length) lastResult=grade();
+  rollover();
   buildTabs(); buildTerms(); render(); refreshTools(); showResults(); refreshTeacher(true);
 }
 
@@ -607,7 +618,7 @@ function render(){
     const halo = cls => { const h=document.createElementNS(NS,'path'); h.setAttribute('d',pathD(w.pts)); h.setAttribute('class','halo '+cls); h.setAttribute('stroke-width',wd+9); gH.append(h); };
     if(w.id===selected) halo('sel');
     else if(flagged.wires.has(w.id)) halo('flag');
-    else if(errW.has(w.id) && !showSol && !teacher) halo('err');
+    else if(errW.has(w.id) && !showSol && testing) halo('err');
     const g=document.createElementNS(NS,'g'); gW.append(g); wireEls(w,g);
     if(!placing){ const hit=document.createElementNS(NS,'path'); hit.setAttribute('d',pathD(w.pts)); hit.setAttribute('class','wirehit'); hit.setAttribute('stroke-width',Math.max(12,wd+8)); hit.dataset.wire=w.id; g.append(hit); }
   }
@@ -706,7 +717,7 @@ function tailTo(p){
 
 /* ---------- Interaction ---------- */
 let flashTimer;
-function flash(msg){ const h=$('hover'); h.innerHTML=`<span class="flash">${msg}</span>`; clearTimeout(flashTimer); flashTimer=setTimeout(()=>h.textContent='Survolez une borne pour voir son nom.',3000); }
+function flash(msg){ const h=$('hover'); h.innerHTML=`<span class="flash">${msg}</span>`; clearTimeout(flashTimer); flashTimer=setTimeout(()=>h.textContent='',3000); }
 function pushUndo(){ undoStack.push(JSON.stringify(W())); if(undoStack.length>100) undoStack.shift(); }
 function changed(){
   if(ex.custom && teacher){ derive(ex); persist(ex); refreshTeacher(); }
@@ -721,11 +732,12 @@ svg.addEventListener('pointermove', ev=>{
   if(drag){ const t=ex.T[drag]; t.x=Math.round(p[0]*2)/2; t.y=Math.round(p[1]*2)/2; moveTerm(t); return; }
   const t=nearTerm(p);
   gT.querySelectorAll('.term.hot').forEach(c=>c.classList.remove('hot'));
+  if(!t && !$('hover').querySelector('.flash')) $('hover').textContent='';
   if(t){ gT.querySelector(`[data-id="${t.id}"]`).classList.add('hot'); const u=usage()[t.id]||0; $('hover').innerHTML=`<b>${esc(t.label)}</b>${u?` · ${u} fil${u>1?'s':''} raccordé${u>1?'s':''}`:''}`; }
   if(drawing) renderPreview();
 });
 svg.addEventListener('pointerup', ()=>{ if(pan){ endPan(); return; } if(drag){ drag=null; changed(); } });
-svg.addEventListener('pointerleave', ()=>{ mouse=null; gP.innerHTML=''; });
+svg.addEventListener('pointerleave', ()=>{ mouse=null; gP.innerHTML=''; if(!$('hover').querySelector('.flash')) $('hover').textContent=''; });
 svg.addEventListener('pointerdown', ev=>{
   if(ev.button===2 || pinch) return;
   const zoomed = ex.w/vb.w > 1.001;
@@ -801,14 +813,15 @@ $('clear').onclick=()=>{
   if(!clearArmed){ clearArmed=true; $('clear').textContent='Confirmer l\'effacement'; setTimeout(()=>{clearArmed=false;$('clear').textContent='Tout effacer';},3000); return; }
   clearArmed=false; $('clear').textContent='Tout effacer'; pushUndo(); setW([]); selected=null; changed();
 };
-$('toggleTerms').onclick=()=>{ const h=svg.classList.toggle('hideterms'); $('toggleTerms').textContent = h?'Afficher les bornes':'Masquer les bornes'; };
+$('toggleTerms').onclick=()=>{ const h=svg.classList.toggle('hideterms'); $('toggleTerms').setAttribute('aria-pressed', h); };
 $('check').onclick=()=>{
   cancelDraw();
   if(!ex.nets || !ex.nets.length){ flash('Cet exercice n\'a pas encore de solution : le professeur doit la tracer.'); return; }
-  if(isLocked()){ lastResult=grade(); stale=false; showResults(); render(); return; }
+  if(testing){ lastResult=grade(); stale=false; showResults(); render(); return; }
+  if(isLocked()){ finishedModal(); return; }
   const n=W().length;
   modal(`<h2 id="ovtitle">Terminer l'exercice ?</h2>
-    <p>Si vous demandez la correction, <b>l'exercice sera terminé</b> : vous ne pourrez plus modifier votre câblage.</p>
+    <p>Une fois l'exercice <b>terminé</b>, vous ne pourrez plus modifier votre câblage aujourd'hui. Vous pourrez le refaire un autre jour, en repartant de zéro.</p>
     <p>${CFG.api ? 'Votre note sera <b>envoyée à l\'application EvalQ</b> de votre professeur.' : 'Aucune application EvalQ n\'est reliée à ce poste : la note ne sera pas envoyée.'}</p>
     ${n ? '' : '<p class="err">Vous n\'avez posé aucun fil.</p>'}
     <div class="actions"><button class="btn" data-x="no">Continuer le câblage</button><button class="btn primary" data-x="yes">${CFG.api?'Terminer et envoyer ma note':'Terminer l\'exercice'}</button></div>`,
@@ -818,29 +831,47 @@ function finishExercise(){
   const R=grade(); lastResult=R; stale=false;
   const st=(store[ex.id] ||= {wires:[], checked:false});
   st.checked=true; st.done={note:R.note, date:new Date().toISOString(), sent:false, title:ex.title||ex.id};
-  selected=null; save(); buildTabs(); refreshTools(); showResults(); render();
+  selected=null; save(); buildTabs(); refreshTools(); render();
+  finishedModal();
   sendNote(ex.id);
+}
+function sendState(d){
+  if(!CFG.api) return {cls:'', txt:'note non envoyée (pas d\'EvalQ relié)'};
+  if(d.sent) return {cls:'', txt:'✓ envoyée à EvalQ'};
+  if(d.sending) return {cls:'wait', txt:'envoi à EvalQ…'};
+  return {cls:'wait', txt:'pas encore envoyée'+(d.err?' ('+d.err+')':''), retry:true};
+}
+function refreshLockbar(){
+  const lb=$('lockbar'); const d=isLocked() && store[ex.id].done;
+  if(!d){ lb.hidden=true; return; }
+  const s=sendState(d);
+  lb.hidden=false; lb.className='lockbar '+s.cls;
+  lb.title=s.txt; lb.innerHTML=`Terminé · ${String(d.note).replace('.',',')}/20 · ${s.cls||!CFG.api?'non envoyée':'✓ envoyée'}${s.retry?' <button class="linkbtn" id="resend">Réessayer</button>':''}`;
+  if($('resend')) $('resend').onclick=()=>sendNote(ex.id);
+  const fs=$('fin-st'); if(fs) fs.textContent=s.txt;
+}
+function finishedModal(){
+  const d=store[ex.id].done;
+  modal(`<h2 id="ovtitle">Exercice terminé</h2>
+    <p>${esc(ex.title||'')}</p>
+    <p>Votre note : <span class="big">${String(d.note).replace('.',',')}</span> / 20</p>
+    <p class="note" id="fin-st">${esc(sendState(d).txt)}</p>
+    <p class="note">Vous pourrez refaire cet exercice un autre jour : il repartira de zéro et la nouvelle note sera aussi envoyée.</p>
+    <div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, { ok: closeModal }, 'ok');
 }
 function detailOf(R){ const S=R.scores; return {liaisons:`${S.okNets}/${S.nNets}`, couleurs:`${S.okCol}/${Math.max(S.nWires,S.expWires)}`, sections:`${S.okSec}/${Math.max(S.nWires,S.expWires)}`, courtsCircuits:R.shorts.length, bornesEnTrop:R.extras.length, fils:S.nWires}; }
 async function sendNote(id){
   const st=store[id]; if(!st || !st.done || st.done.sent) return;
-  if(!CFG.api || !session){ if(CFG.api && !session) showLogin(); if(id===ex.id) showResults(); return; }
-  st.done.sending=true; if(id===ex.id) showResults();
+  if(!CFG.api || !session){ if(CFG.api && !session) showLogin(); if(id===ex.id) refreshLockbar(); return; }
+  st.done.sending=true; if(id===ex.id) refreshLockbar();
   const e=ALL().find(x=>x.id===id);
   let R=null; if(e){ const keep=ex; ex=e; try{ R=grade(); }catch(err){} ex=keep; }
   try{
     const r=await api('submit',{token:session.token, exoId:id, exercice:st.done.title||(e&&e.title)||id, note:st.done.note, detail:R?detailOf(R):{}, cablage:st.wires});
-    st.done.sent=true; if(r.already && r.note!=null && r.note!==st.done.note){ st.done.note=r.note; }
+    st.done.sent=true; if(r.already && r.note!=null){ st.done.note=r.note; }
     st.done.err='';
   }catch(err){ st.done.err=err.message; }
-  st.done.sending=false; save(); buildTabs(); if(id===ex.id) showResults();
-}
-function sentHTML(){
-  const d=store[ex.id]?.done; if(!d || teacher) return '';
-  if(!CFG.api) return '<div class="sent">Exercice terminé. (Aucune application EvalQ reliée : note non envoyée.) <button class="linkbtn" id="restart">Recommencer l\x27exercice</button></div>';
-  if(d.sent) return '<div class="sent ok">✓ Exercice terminé : note envoyée à EvalQ.</div>';
-  if(d.sending) return '<div class="sent wait">Envoi de la note à EvalQ…</div>';
-  return `<div class="sent wait">La note n'a pas encore été envoyée${d.err?' ('+esc(d.err)+')':''}. <button class="linkbtn" id="resend">Réessayer</button></div>`;
+  st.done.sending=false; save(); buildTabs(); if(id===ex.id) refreshLockbar();
 }
 $('sol').onclick=()=>{ showSol=!showSol; cancelDraw(); $('sol').textContent=showSol?'Masquer la solution':'Voir la solution'; render(); };
 
@@ -956,12 +987,13 @@ function bindFlags(box){
 }
 function showResults(){
   const box=$('results');
-  if(!lastResult){ box.hidden=true; $('help').hidden=false; $('sol').disabled=!(teacher||store[ex.id]?.done); $('sol').textContent='Voir la solution'; return; }
-  $('help').hidden=true; box.hidden=false;
+  refreshLockbar();
+  if(!lastResult || !testing){ box.hidden=true; $('sol').textContent='Voir la solution'; return; }
+  box.hidden=false;
   const R=lastResult, S=R.scores, pct=x=>Math.round(x*100), item=itemHTML;
   const wrongNets=R.nets.filter(n=>!n.ok);
   const den=Math.max(S.nWires,S.expWires);
-  let h=sentHTML()+`<div><h2>Correction · ${esc(ex.title)}</h2>${stale?'<div class="stale">Le schéma a changé : cliquez à nouveau sur Corriger.</div>':''}</div>
+  let h=`<div><h2>Test professeur · ${esc(ex.title)}</h2>${stale?'<div class="stale">Le schéma a changé : cliquez à nouveau sur Terminer.</div>':''}</div>
   <div class="score"><span class="n">${String(R.note).replace('.',',')}</span><span class="d">/ 20</span></div>
   <div class="bars">
     <span>Liaisons</span><span class="bar"><i style="width:${pct(S.conn)}%"></i></span><span>${S.okNets}/${S.nNets}</span>
@@ -976,18 +1008,17 @@ function showResults(){
   h+= ex.custom ? `<div class="help">Les sections attendues sont celles du schéma du professeur. Cliquez sur une ligne pour repérer les fils concernés.</div>`
                : `<div class="help">Rappel des sections : Linky → tableau 16 mm² · tableau → différentiel 40 A : 10 mm² · circuit ${ex.cal} : ${fmtS(ex.sec)}. Cliquez sur une ligne pour repérer les fils concernés.</div>`;
   box.innerHTML=h; bindFlags(box);
-  if($('resend')) $('resend').onclick=()=>sendNote(ex.id);
-  if($('restart')) $('restart').onclick=()=>{ if(CFG.api) return; store[ex.id]={wires:[], checked:false}; save(); selectEx(ex.id); };
-  $('sol').disabled=false;
+
 }
 
 /* ---------- Mode professeur ---------- */
-$('teacherBtn').onclick=()=>{ if(teacher || !CFG.api || teacherKey) setTeacher(!teacher); else askTeacherKey(); };
-function setTeacher(on){
-  teacher=on; if(!on && CFG.api && !session){ load(); showLogin(); }
+$('teacherBtn').onclick=()=>{ if(teacher || testing || !CFG.api || teacherKey) setTeacher(!teacher); else askTeacherKey(); };
+function setTeacher(on, test=false){
+  teacher=on; testing=!on && test; document.body.classList.toggle('testing', testing);
+  if(!on && !testing && CFG.api && !session){ load(); showLogin(); }
   if(on) $('tp-api').value = teacherApi(); cancelDraw(); selected=null; picked=null; showSol=false; lastResult=null; undoStack=[];
   document.body.classList.toggle('teacher',on); $('teacherBtn').setAttribute('aria-pressed',on);
-  $('teacherBtn').textContent = on ? 'Quitter le mode professeur' : 'Mode professeur';
+  $('teacherBtn').textContent = on ? 'Quitter prof.' : testing ? 'Fin du test' : 'Prof.';
   if(on && ex.custom && (!ex.imgE || !ex.terms.length)) step='bornes';
   if(ex.custom) derive(ex);
   render(); refreshTools(); showResults(); refreshTeacher(true);
@@ -1090,7 +1121,7 @@ function newExo(base){
 }
 $('tp-new').onclick=()=>newExo(null);
 $('tp-dup').onclick=()=>newExo(ex);
-$('tp-test').onclick=()=>{ if(!ex.nets.length){ flash('Tracez d\'abord la solution (étape 2).'); return; } setTeacher(false); };
+$('tp-test').onclick=()=>{ if(!ex.nets.length){ flash('Tracez d\'abord la solution (étape 2).'); return; } setTeacher(false, true); };
 let delArmed=false;
 $('tp-delete').onclick=()=>{
   if(!delArmed){ delArmed=true; $('tp-delete').textContent='Confirmer la suppression'; setTimeout(()=>{delArmed=false;$('tp-delete').textContent='Supprimer';},3000); return; }
@@ -1195,6 +1226,16 @@ function modal(html, handlers={}, cancelKey){
 function closeModal(){ $('ov').hidden=true; $('ovbox').innerHTML=''; modalKeys=null; }
 document.addEventListener('keydown', ev=>{ if(ev.key==='Escape' && modalKeys && modalKeys.cancelKey) modalKeys.handlers[modalKeys.cancelKey]?.(); });
 
+$('helpBtn').onclick=()=>modal(`<h2 id="ovtitle">Comment câbler</h2>
+  <p>1. Choisissez la <b>couleur</b> et la <b>section</b> du fil (en haut).</p>
+  <p>2. Cliquez sur une <b>borne</b> (petit cercle bleu) pour commencer le fil, cliquez dans le vide pour poser des coudes, puis cliquez sur la borne d'arrivée.</p>
+  <p>3. <kbd>Échap</kbd> annule le fil en cours, <kbd>Retour arrière</kbd> enlève le dernier coude, <kbd>Maj</kbd> permet un tracé en biais.</p>
+  <p>4. Cliquez sur un fil posé pour le sélectionner : changez sa couleur ou sa section, ou supprimez-le (<kbd>Suppr</kbd>).</p>
+  <p>5. Les bornes Wago de la boîte de dérivation et les borniers relient tous leurs trous entre eux.</p>
+  <p>6. <b>Zoom</b> : molette de la souris, boutons + et −, touche <kbd>0</kbd> pour tout voir. Faites glisser le fond (ou <kbd>Espace</kbd> + glisser) pour déplacer la vue.</p>
+  <p>7. Quand tout est câblé, cliquez sur <b>Terminer</b> : la note est envoyée à votre professeur. Vous pourrez refaire l'exercice un autre jour.</p>
+  <div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, { ok: closeModal }, 'ok');
+
 /* ---------- Serveur de notes (EvalQ) ---------- */
 const CFG={api:''};
 let session=null, teacherKey='';
@@ -1214,20 +1255,24 @@ function setSession(s){
   session=s;
   try{ if(s) sessionStorage.setItem('atelier-session', JSON.stringify(s)); else sessionStorage.removeItem('atelier-session'); }catch(e){}
   const who=$('who');
-  if(s){ who.hidden=false; who.innerHTML=`<span><b>${esc(s.eleve.prenom)} ${esc(s.eleve.nom)}</b>${s.eleve.classe?' · '+esc(s.eleve.classe):''}</span><button class="btn sm" id="logout">Se déconnecter</button>`; $('logout').onclick=logout; }
+  if(s){ who.hidden=false; who.innerHTML=`<span title="${esc(s.eleve.prenom+' '+s.eleve.nom)}"><b>${esc(s.eleve.prenom)} ${esc(s.eleve.nom.charAt(0))}.</b>${s.eleve.classe?' · '+esc(s.eleve.classe):''}</span><button class="btn sm" id="logout" title="Se déconnecter">Quitter</button>`; $('logout').onclick=logout; }
   else { who.hidden=true; who.innerHTML=''; }
 }
 function applyDone(done){
-  // les exercices déjà terminés sur le serveur sont verrouillés sur ce poste ;
-  // une note supprimée par le professeur (« Nouvel essai ») déverrouille l'exercice
-  for(const id in store){ if(store[id].done && store[id].done.sent && !(done && id in done)){ delete store[id].done; store[id].checked=false; } }
-  for(const id in (done||{})){
-    const d=done[id];
+  done=done||{};
+  // essai du jour supprimé par le professeur (« Nouvel essai ») : l'exercice est rouvert
+  for(const id in store){
+    const st=store[id];
+    if(st.done && st.done.sent){ const d=done[id]; if(!d || dayOf(d.date)!==dayOf(st.done.date)){ delete st.done; st.checked=false; st.wires=[]; } }
+  }
+  // exercice terminé aujourd'hui (éventuellement sur un autre poste) : verrouillé
+  for(const id in done){
+    const d=done[id]; if(dayOf(d.date)!==today()) continue;
     const st=(store[id] ||= {wires:[], checked:true});
-    if(!st.done || !st.done.sent){ st.wires=Array.isArray(d.cablage)&&d.cablage.length ? d.cablage : st.wires; }
+    if(!st.done) st.wires=Array.isArray(d.cablage)&&d.cablage.length ? d.cablage : st.wires;
     st.checked=true; st.done={note:d.note, date:d.date, sent:true};
   }
-  save();
+  save(); rollover();
 }
 function afterLogin(s){
   setSession(s); load(); applyDone(s.done); closeModal();
