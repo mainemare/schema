@@ -73,7 +73,15 @@ svg#board{display:block;width:100%;height:100%;background:#fff;border-radius:4px
 .status b{color:var(--ink)}
 .flash{color:var(--bad);font-weight:600}
 aside{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:none;flex-direction:column;gap:12px;min-width:0;overflow:auto}
-body.teacher aside,body.testing aside{display:flex}
+body.teacher aside,body.testing aside,body.review aside{display:flex}
+body.review .main{grid-template-columns:minmax(0,1fr) 340px}
+@media (max-width:900px){body.review .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,45%)}}
+body.viewing .boardwrap{border-color:var(--prof);box-shadow:0 0 0 2px var(--prof-soft)}
+body.viewing label.student-only{display:none!important}
+.copyhead{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:6px;background:var(--prof-soft)}
+.copyhead .meta{font-size:12.5px;color:var(--muted)}
+.copyhead .row{display:flex;gap:6px;flex-wrap:wrap}
+.okmsg{font-size:13px;color:var(--ok);font-weight:600}
 aside h2{font-size:15px;margin:0}
 .score{display:flex;align-items:baseline;gap:8px}
 .score .n{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -164,6 +172,18 @@ svg#board.canpan{cursor:grab}
 .lockbar{font-size:12.5px;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:5px;padding:3px 8px;display:inline-flex;gap:6px;align-items:center}
 .lockbar.wait{color:var(--warn);background:var(--warn-soft)}
 .modal .big{font-size:30px;font-weight:700}
+.modal.wide{width:min(900px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.syn{width:100%;border-collapse:collapse;font-size:13px}
+.syn th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+.syn td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.syn td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.syn .who2{font-size:12px;color:var(--muted);margin-top:2px}
+.syn .bar{display:inline-block;width:90px;vertical-align:middle;margin-right:6px}
+.syn .bar i.bad{background:var(--bad)}
+.cat{font-size:11px;border-radius:4px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+.kpis b{font-size:20px;display:block}
+.modal select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
 </style>
 
 </head><body>
@@ -285,6 +305,12 @@ svg#board.canpan{cursor:grab}
           </div>
         </div>
 
+        <hr>
+        <div class="tp">
+          <h3>Copies des élèves</h3>
+          <p class="note">Voir le câblage rendu par chaque élève avec ses erreurs, et la synthèse des erreurs de la classe.</p>
+          <div class="row"><button class="btn prof" id="tp-copies">Copies et synthèse</button></div>
+        </div>
         <hr>
         <div class="tp">
           <h3>Distribuer aux élèves</h3>
@@ -545,7 +571,10 @@ const uid = () => Math.random().toString(36).slice(2,9);
 const storeKey = () => 'atelier-cablage-v1' + (session ? ':' + session.eleve.identifiant : '');
 function load(){ store={}; try{ const s = JSON.parse(localStorage.getItem(storeKey())||'{}'); if(s&&typeof s==='object') store=s; }catch(e){} }
 function save(){ try{ localStorage.setItem(storeKey(), JSON.stringify(store)); }catch(e){} }
-const isLocked = () => !teacher && !testing && !!store[ex.id]?.done;
+let viewing = null; // copie d'élève consultée par le professeur
+const isLocked = () => !!viewing || (!teacher && !testing && !!store[ex.id]?.done);
+/** Élève ayant terminé l'exercice, ou professeur consultant une copie : on affiche les erreurs. */
+const reviewing = () => !!viewing || (!teacher && !testing && !!store[ex.id]?.done);
 let testing=false;
 const dayOf = iso => { const d=new Date(iso); return isNaN(d) ? '' : d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const today = () => dayOf(new Date().toISOString());
@@ -560,7 +589,7 @@ function rollover(){
 }
 function lockedMsg(){ flash('Exercice terminé : le câblage ne peut plus être modifié.'); }
 const editingSolution = () => teacher && ex.custom && step==='solution';
-const W = () => editingSolution() ? ex.solution : (store[ex.id] ||= {wires:[], checked:false}).wires;
+const W = () => viewing ? viewing.wires : editingSolution() ? ex.solution : (store[ex.id] ||= {wires:[], checked:false}).wires;
 function setW(a){ if(editingSolution()) ex.solution=a; else (store[ex.id] ||= {wires:[], checked:false}).wires=a; }
 
 /* ---------- Construction UI ---------- */
@@ -573,7 +602,7 @@ function buildTabs(){
     o.selected = e===ex; box.append(o);
   });
 }
-$('exsel').onchange=e=>selectEx(e.target.value);
+$('exsel').onchange=e=>{ if(viewing) exitCopy(false); selectEx(e.target.value); };
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 COLORS.forEach(c=>{
   const b=document.createElement('button'); b.className='sw'+(c.id==='vj'?' vj':''); b.id='c-'+c.id; b.title=c.name; b.setAttribute('aria-label',c.name);
@@ -608,6 +637,7 @@ function selectEx(id){
   for(const id of ['bg','bgfill']){ $(id).setAttribute('width',ex.w); $(id).setAttribute('height',ex.h); }
   $('ph').setAttribute('x',ex.w/2); $('ph').setAttribute('y',ex.h/2);
   rollover();
+  if(reviewing() && ex.nets && ex.nets.length){ try{ lastResult=grade(); }catch(e){ lastResult=null; } }
   buildTabs(); buildTerms(); render(); refreshTools(); showResults(); refreshTeacher(true);
 }
 
@@ -646,7 +676,7 @@ function render(){
     const halo = cls => { const h=document.createElementNS(NS,'path'); h.setAttribute('d',pathD(w.pts)); h.setAttribute('class','halo '+cls); h.setAttribute('stroke-width',wd+9); gH.append(h); };
     if(w.id===selected) halo('sel');
     else if(flagged.wires.has(w.id)) halo('flag');
-    else if(errW.has(w.id) && !showSol && testing) halo('err');
+    else if(errW.has(w.id) && !showSol && (testing || reviewing())) halo('err');
     const g=document.createElementNS(NS,'g'); gW.append(g); wireEls(w,g);
     if(!placing){ const hit=document.createElementNS(NS,'path'); hit.setAttribute('d',pathD(w.pts)); hit.setAttribute('class','wirehit'); hit.setAttribute('stroke-width',Math.max(12,wd+8)); hit.dataset.wire=w.id; g.append(hit); }
   }
@@ -859,7 +889,7 @@ function finishExercise(){
   const R=grade(); lastResult=R; stale=false;
   const st=(store[ex.id] ||= {wires:[], checked:false});
   st.checked=true; st.done={note:R.note, date:new Date().toISOString(), sent:false, title:ex.title||ex.id};
-  selected=null; save(); buildTabs(); refreshTools(); render();
+  selected=null; save(); buildTabs(); refreshTools(); render(); showResults();
   finishedModal();
   sendNote(ex.id);
 }
@@ -870,7 +900,7 @@ function sendState(d){
   return {cls:'wait', txt:'pas encore envoyée'+(d.err?' ('+d.err+')':''), retry:true};
 }
 function refreshLockbar(){
-  const lb=$('lockbar'); const d=isLocked() && store[ex.id].done;
+  const lb=$('lockbar'); const d=!viewing && isLocked() && store[ex.id]?.done;
   if(!d){ lb.hidden=true; return; }
   const s=sendState(d);
   lb.hidden=false; lb.className='lockbar '+s.cls;
@@ -884,6 +914,7 @@ function finishedModal(){
     <p>${esc(ex.title||'')}</p>
     <p>Votre note : <span class="big">${String(d.note).replace('.',',')}</span> / 20</p>
     <p class="note" id="fin-st">${esc(sendState(d).txt)}</p>
+    ${(()=>{ const n=lastResult?errCount(lastResult):0; return n ? `<p>Vous avez <b>${n} erreur${n>1?'s':''}</b>. Leur explication s'affiche à droite du schéma et les fils concernés sont entourés en rouge.</p>` : '<p class="okmsg">Aucune erreur : bravo !</p>'; })()}
     <p class="note">Vous pourrez refaire cet exercice un autre jour : il repartira de zéro et la nouvelle note sera aussi envoyée.</p>
     <div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, { ok: closeModal }, 'ok');
 }
@@ -1025,31 +1056,37 @@ function bindFlags(box){
 function showResults(){
   const box=$('results');
   refreshLockbar();
-  if(!lastResult || !testing){ box.hidden=true; $('sol').textContent='Voir la solution'; return; }
+  const rv = !testing && reviewing();
+  document.body.classList.toggle('review', !!lastResult && rv);
+  if(!lastResult || !(testing || rv)){ box.hidden=true; $('sol').textContent='Voir la solution'; return; }
   box.hidden=false;
   const R=lastResult, S=R.scores, pct=x=>Math.round(x*100), item=itemHTML;
   const wrongNets=R.nets.filter(n=>!n.ok);
   const den=Math.max(S.nWires,S.expWires);
-  let h=`<div><h2>Test professeur · ${esc(ex.title)}</h2>${stale?'<div class="stale">Le schéma a changé : cliquez à nouveau sur Terminer.</div>':''}</div>
-  <div class="score"><span class="n">${String(R.note).replace('.',',')}</span><span class="d">/ 20</span></div>
+  const shown = viewing ? viewing.copy.note : rv && store[ex.id]?.done ? store[ex.id].done.note : R.note;
+  let h = viewing ? copyHeadHTML() : rv ? `<div><h2>Correction de votre câblage</h2><div class="note">${esc(ex.title)}</div></div>`
+        : `<div><h2>Test professeur · ${esc(ex.title)}</h2>${stale?'<div class="stale">Le schéma a changé : cliquez à nouveau sur Terminer.</div>':''}</div>`;
+  h+=`<div class="score"><span class="n">${String(shown).replace('.',',')}</span><span class="d">/ 20</span></div>
   <div class="bars">
     <span>Liaisons</span><span class="bar"><i style="width:${pct(S.conn)}%"></i></span><span>${S.okNets}/${S.nNets}</span>
     <span>Couleurs</span><span class="bar"><i style="width:${pct(S.col)}%"></i></span><span>${S.okCol}/${den}</span>
     <span>Sections</span><span class="bar"><i style="width:${pct(S.sec)}%"></i></span><span>${String(S.okSec).replace('.',',')}/${den}</span>
   </div>`;
   if(R.shorts.length||R.extras.length) h+=`<div class="sect"><h3>Erreurs de liaison</h3><ul class="res">${R.shorts.map(s=>item('bad',s.msg,s.detail,{w:s.flagW})).join('')}${R.extras.map(s=>item('bad',s.msg,[],{w:s.flagW,t:s.flagT})).join('')}</ul></div>`;
-  h+=`<div class="sect"><h3>Circuits attendus (${S.okNets}/${S.nNets})</h3><ul class="res">${R.nets.map(n=>item(n.ok?'ok':'bad', esc(n.name), n.msgs, {w:n.flagW,t:n.flagT})).join('')}</ul></div>`;
+  if(rv){ if(wrongNets.length) h+=`<div class="sect"><h3>Circuits non conformes (${wrongNets.length} sur ${S.nNets})</h3><ul class="res">${wrongNets.map(n=>item('bad', esc(n.name), n.msgs, {w:n.flagW,t:n.flagT})).join('')}</ul></div>`; }
+  else h+=`<div class="sect"><h3>Circuits attendus (${S.okNets}/${S.nNets})</h3><ul class="res">${R.nets.map(n=>item(n.ok?'ok':'bad', esc(n.name), n.msgs, {w:n.flagW,t:n.flagT})).join('')}</ul></div>`;
   if(R.colorErr.length) h+=`<div class="sect"><h3>Couleurs des conducteurs</h3><ul class="res">${R.colorErr.map(e=>item('bad',e.msg,[e.detail],{w:e.flagW})).join('')}</ul></div>`;
   if(R.sectErr.length||R.sectWarn.length) h+=`<div class="sect"><h3>Sections des conducteurs</h3><ul class="res">${R.sectErr.map(e=>item('bad',e.msg,[e.detail],{w:e.flagW})).join('')}${R.sectWarn.map(e=>item('warn',e.msg,[e.detail],{w:e.flagW})).join('')}</ul></div>`;
   if(!wrongNets.length && !R.shorts.length && !R.extras.length && !R.colorErr.length && !R.sectErr.length) h+=`<ul class="res">${item('ok','Câblage conforme au schéma du professeur. Bravo !')}</ul>`;
+  if(rv && !viewing) h+=`<div class="help">Cliquez sur une erreur pour repérer les fils concernés sur le schéma.</div>`;
   h+= ex.custom ? `<div class="help">Les sections attendues sont celles du schéma du professeur. Cliquez sur une ligne pour repérer les fils concernés.</div>`
                : `<div class="help">Rappel des sections : Linky → tableau 16 mm² · tableau → différentiel 40 A : 10 mm² · circuit ${ex.cal} : ${fmtS(ex.sec)}. Cliquez sur une ligne pour repérer les fils concernés.</div>`;
-  box.innerHTML=h; bindFlags(box);
+  box.innerHTML=h; bindFlags(box); if(viewing) bindCopyHead();
 
 }
 
 /* ---------- Mode professeur ---------- */
-$('teacherBtn').onclick=()=>{ if(teacher || testing || !CFG.api || teacherKey) setTeacher(!teacher); else askTeacherKey(); };
+$('teacherBtn').onclick=()=>{ if(viewing){ exitCopy(); return; } if(teacher || testing || !CFG.api || teacherKey) setTeacher(!teacher); else askTeacherKey(); };
 function setTeacher(on, test=false){
   teacher=on; testing=!on && test; document.body.classList.toggle('testing', testing);
   if(!on && !testing && CFG.api && !session){ load(); showLogin(); }
@@ -1058,6 +1095,7 @@ function setTeacher(on, test=false){
   $('teacherBtn').textContent = on ? 'Quitter prof.' : testing ? 'Fin du test' : 'Prof.';
   if(on && ex.custom && (!ex.imgE || !ex.terms.length)) step='bornes';
   if(ex.custom) derive(ex);
+  if(reviewing() && ex.nets && ex.nets.length){ try{ lastResult=grade(); }catch(e){} }
   render(); refreshTools(); showResults(); refreshTeacher(true);
 }
 function setStep(s){ step=s; cancelDraw(); selected=null; picked=null; undoStack=[]; render(); refreshTools(); refreshTeacher(); }
@@ -1255,8 +1293,8 @@ $('tp-export').onclick=()=>{
 
 /* ---------- Fenêtres ---------- */
 let modalKeys=null;
-function modal(html, handlers={}, cancelKey){
-  $('ovbox').innerHTML=html; $('ov').hidden=false; modalKeys={handlers, cancelKey};
+function modal(html, handlers={}, cancelKey, wide=false){
+  $('ovbox').classList.toggle('wide', wide); $('ovbox').innerHTML=html; $('ov').hidden=false; modalKeys={handlers, cancelKey};
   $('ovbox').querySelectorAll('[data-x]').forEach(b=>b.onclick=ev=>{ ev.preventDefault(); handlers[b.dataset.x]?.(); });
   const f=$('ovbox').querySelector('input,button.primary'); if(f) setTimeout(()=>f.focus(),30);
 }
@@ -1272,6 +1310,142 @@ $('helpBtn').onclick=()=>modal(`<h2 id="ovtitle">Comment câbler</h2>
   <p>6. <b>Zoom</b> : molette de la souris, boutons + et −, touche <kbd>0</kbd> pour tout voir. Faites glisser le fond (ou <kbd>Espace</kbd> + glisser) pour déplacer la vue.</p>
   <p>7. Quand tout est câblé, cliquez sur <b>Terminer</b> : la note est envoyée à votre professeur. Vous pourrez refaire l'exercice un autre jour.</p>
   <div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, { ok: closeModal }, 'ok');
+
+/* ---------- Copies des élèves et synthèse de la classe (professeur) ---------- */
+let COPIES = null, ROSTER = null;
+/** Nombre d'erreurs (les sections surdimensionnées ne comptent pas). */
+function errCount(R){ return R.nets.filter(n=>!n.ok).length + R.shorts.length + R.extras.length + R.colorErr.length + R.sectErr.length; }
+function errorsOf(R){
+  const out=[];
+  R.shorts.forEach(s=>out.push({cat:'Liaison', msg:s.msg}));
+  R.extras.forEach(s=>out.push({cat:'Liaison', msg:s.msg}));
+  R.nets.filter(n=>!n.ok).forEach(n=>out.push({cat:'Circuit', msg:'Circuit non conforme : '+esc(n.name)}));
+  R.colorErr.forEach(e=>out.push({cat:'Couleur', msg:e.msg}));
+  R.sectErr.forEach(e=>out.push({cat:'Section', msg:e.msg}));
+  R.sectWarn.forEach(e=>out.push({cat:'Section', msg:e.msg}));
+  return out;
+}
+/** Le câblage vient du serveur : on ne garde que des fils valides pour cet exercice. */
+function cleanWires(arr, e){
+  if(!Array.isArray(arr)) return [];
+  return arr.filter(w=>w && e.T[w.a] && e.T[w.b] && COLOR[w.color]).map(w=>{
+    let pts = Array.isArray(w.pts) ? w.pts.filter(p=>Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).map(p=>[+p[0], +p[1]]) : [];
+    if(pts.length<2) pts=[[e.T[w.a].x, e.T[w.a].y], [e.T[w.b].x, e.T[w.b].y]];
+    return {id:String(w.id||'').replace(/[^\w-]/g,'').slice(0,24) || uid(), a:w.a, b:w.b, pts, color:w.color, section:SECTIONS.includes(+w.section) ? +w.section : 1.5};
+  });
+}
+function gradeCopy(c, e){
+  const keepEx=ex, keepV=viewing; let R=null;
+  ex=e; viewing={wires:cleanWires(c.cablage, e)};
+  try{ R=grade(); }catch(err){ R=null; }
+  ex=keepEx; viewing=keepV;
+  return R;
+}
+const fmtDay = d => d ? d.split('-').reverse().join('/') : '';
+const fmtNote = n => String(n).replace('.',',');
+const copyKey = c => c.exoId+'|'+(c.classe||'')+'|'+dayOf(c.date);
+async function apiT(action, data){
+  const url=teacherApi();
+  if(!url) throw new Error('Renseignez d\'abord l\'adresse du serveur de notes (champ plus bas dans le panneau professeur).');
+  let r; try{ r=await fetch(url,{method:'POST', body:JSON.stringify({action, ...data})}); }catch(e){ throw new Error('Pas de connexion au serveur de notes.'); }
+  let j; try{ j=await r.json(); }catch(e){ throw new Error('Réponse du serveur illisible.'); }
+  if(!j.ok) throw new Error(j.error||'Erreur du serveur.');
+  return j;
+}
+function askCopiesKey(msg=''){
+  modal(`<h2 id="ovtitle">Clé professeur</h2>
+    <p>Pour voir les copies, saisissez la clé professeur (onglet <b>Reglages</b> de la feuille Google).</p>
+    <label class="field">Clé professeur<input type="password" id="ck-key" autocomplete="off"></label>
+    <p class="err" id="ck-err">${esc(msg)}</p>
+    <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Valider</button></div>`,
+    { no: closeModal, yes: async ()=>{
+      const key=$('ck-key').value.trim(); if(!key) return;
+      $('ck-err').textContent='Vérification…';
+      try{ await apiT('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} openCopies(); }
+      catch(e){ $('ck-err').textContent=e.message; }
+    } }, 'no');
+  $('ck-key').onkeydown=ev=>{ if(ev.key==='Enter') modalKeys.handlers.yes(); };
+}
+async function openCopies(group){
+  if(!teacherApi()){ flash('Renseignez d\'abord l\'adresse du serveur de notes (plus bas dans le panneau).'); return; }
+  if(!teacherKey){ askCopiesKey(); return; }
+  modal(`<h2 id="ovtitle">Copies et synthèse</h2><p>Chargement des copies…</p>`, {}, null, true);
+  try{
+    const [j, r] = await Promise.all([apiT('getCopies',{key:teacherKey}), apiT('getRoster',{key:teacherKey}).catch(()=>null)]);
+    COPIES=j.copies||[]; ROSTER=r ? r.roster||null : null;
+    showSynth(group);
+  }catch(e){
+    if(/clé professeur/i.test(e.message)){ teacherKey=''; try{ sessionStorage.removeItem('atelier-prof'); }catch(x){} askCopiesKey(e.message); return; }
+    const msg=/Action inconnue/.test(e.message) ? 'Le script Google n\'est pas à jour : collez le nouveau Code.gs dans Apps Script, puis déployez une nouvelle version.' : e.message;
+    modal(`<h2 id="ovtitle">Copies et synthèse</h2><p class="err">${esc(msg)}</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, {ok:closeModal}, 'ok', true);
+  }
+}
+function showSynth(k){
+  const G={}; (COPIES||[]).forEach(c=>(G[copyKey(c)] ||= []).push(c));
+  const keys=Object.keys(G).sort((a,b)=>b.split('|')[2].localeCompare(a.split('|')[2]) || a.localeCompare(b));
+  if(!keys.length){ modal(`<h2 id="ovtitle">Copies et synthèse</h2><p>Aucune copie reçue pour l'instant.</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, {ok:closeModal}, 'ok', true); return; }
+  if(!k || !G[k]) k = keys.find(x=>x.startsWith(ex.id+'|')) || keys[0];
+  const list=G[k].slice().sort((a,b)=>(String(a.nom)+' '+a.prenom).localeCompare(String(b.nom)+' '+b.prenom,'fr'));
+  const [exo, cl, day]=k.split('|'); const e=ALL().find(x=>x.id===exo);
+  const label = kk => { const [x, c2, d2]=kk.split('|'); const ee=ALL().find(y=>y.id===x); return `${ee?ee.title:G[kk][0].exercice} · ${c2||'sans classe'} · ${fmtDay(d2)} (${G[kk].length})`; };
+  const N=list.length, notes=list.map(c=>+c.note||0);
+  const avg=Math.round(notes.reduce((s,x)=>s+x,0)/N*10)/10;
+  const graded=list.map(c=>({c, R: e && c.cablage ? gradeCopy(c,e) : null}));
+  const errs={}; const nets=e ? e.nets.map(n=>({name:n.name, ok:0})) : []; let perfect=0, nGraded=0;
+  graded.forEach(({c,R})=>{
+    if(!R) return; nGraded++;
+    if(!errCount(R)) perfect++;
+    R.nets.forEach((n,i)=>{ if(n.ok && nets[i]) nets[i].ok++; });
+    const seen=new Set();
+    errorsOf(R).forEach(x=>{ if(seen.has(x.msg)) return; seen.add(x.msg); (errs[x.msg] ||= {cat:x.cat, msg:x.msg, who:[]}).who.push(`${c.prenom} ${String(c.nom).charAt(0)}.`); });
+  });
+  const errList=Object.values(errs).sort((a,b)=>b.who.length-a.who.length || a.msg.localeCompare(b.msg));
+  const pct=x=>nGraded?Math.round(x/nGraded*100):0;
+  const done=new Set(list.map(c=>c.evalqId));
+  const missing = ROSTER ? ROSTER.filter(s=>(s.classe||'')===cl && !done.has(s.evalqId)) : [];
+  let h=`<h2 id="ovtitle">Copies et synthèse</h2>
+    <label class="field">Exercice · classe · jour<select id="sy-g">${keys.map(x=>`<option value="${esc(x)}"${x===k?' selected':''}>${esc(label(x))}</option>`).join('')}</select></label>
+    <div class="kpis"><div><b>${N}</b>copie${N>1?'s':''}</div><div><b>${fmtNote(avg)}</b>moyenne / 20</div><div><b>${fmtNote(Math.min(...notes))} – ${fmtNote(Math.max(...notes))}</b>notes extrêmes</div>${e?`<div><b>${perfect}</b>sans erreur</div>`:''}</div>`;
+  if(!e) h+=`<p class="err">Cet exercice n'existe pas dans ce logiciel (exercice personnel créé sur un autre poste) : seules les notes sont affichées.</p>`;
+  if(e){
+    h+=`<div class="sect"><h3>Erreurs les plus fréquentes</h3>`;
+    h+= errList.length ? `<table class="syn"><thead><tr><th>Erreur</th><th>Type</th><th>Élèves concernés</th></tr></thead><tbody>${errList.map(x=>`<tr><td>${x.msg}<div class="who2">${x.who.map(esc).join(', ')}</div></td><td><span class="cat">${x.cat}</span></td><td class="num"><span class="bar"><i class="bad" style="width:${pct(x.who.length)}%"></i></span>${x.who.length} / ${nGraded}</td></tr>`).join('')}</tbody></table>`
+      : `<p class="okmsg">Aucune erreur dans cette classe.</p>`;
+    h+=`</div><div class="sect"><h3>Réussite par circuit</h3><table class="syn"><thead><tr><th>Circuit</th><th>Réussi par</th></tr></thead><tbody>${nets.map(n=>`<tr><td>${esc(n.name)}</td><td class="num"><span class="bar"><i style="width:${pct(n.ok)}%"></i></span>${n.ok} / ${nGraded}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  h+=`<div class="sect"><h3>Copies</h3><table class="syn"><thead><tr><th>Élève</th><th>Note</th><th>Erreurs</th><th></th></tr></thead><tbody>${graded.map(({c,R},i)=>`<tr><td>${esc(c.nom)} ${esc(c.prenom)}</td><td class="num">${fmtNote(c.note)} / 20</td><td class="num">${R?errCount(R):'–'}</td><td class="num">${e && c.cablage?`<button class="btn sm" data-copy="${i}">Voir</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+  if(missing.length) h+=`<p class="note">N'ont pas rendu cet exercice ce jour-là : ${missing.map(s=>esc(s.prenom+' '+s.nom)).join(', ')}.</p>`;
+  h+=`</div><div class="actions"><button class="btn" data-x="reload">Actualiser</button><button class="btn primary" data-x="close">Fermer</button></div>`;
+  modal(h, { close: closeModal, reload: ()=>openCopies(k) }, 'close', true);
+  $('sy-g').onchange=ev=>showSynth(ev.target.value);
+  $('ovbox').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>openCopy(list, +b.dataset.copy, k));
+}
+function openCopy(list, i, group){
+  const c=list[i]; const e=ALL().find(x=>x.id===c.exoId); if(!e) return;
+  closeModal(); cancelDraw();
+  teacher=false; testing=false; document.body.classList.remove('teacher','testing'); document.body.classList.add('viewing');
+  $('teacherBtn').setAttribute('aria-pressed', false); $('teacherBtn').textContent='Quitter la copie';
+  viewing={list, i, group, copy:c, wires:cleanWires(c.cablage, e)};
+  selectEx(e.id);
+}
+function copyHeadHTML(){
+  const c=viewing.copy, n=viewing.list.length;
+  return `<div class="copyhead"><h2>Copie de ${esc(c.prenom)} ${esc(c.nom)}</h2>
+    <div class="meta">${esc(c.classe||'')} · ${esc(fmtDay(dayOf(c.date)))} · ${esc(ex.title)} · copie ${viewing.i+1} sur ${n}</div>
+    <div class="row"><button class="btn sm" id="cp-prev"${viewing.i?'':' disabled'}>◀ Précédente</button><button class="btn sm" id="cp-next"${viewing.i<n-1?'':' disabled'}>Suivante ▶</button><button class="btn sm prof" id="cp-syn">Synthèse</button><button class="btn sm" id="cp-quit">Quitter</button></div></div>`;
+}
+function bindCopyHead(){
+  const v=viewing;
+  $('cp-prev').onclick=()=>openCopy(v.list, v.i-1, v.group);
+  $('cp-next').onclick=()=>openCopy(v.list, v.i+1, v.group);
+  $('cp-syn').onclick=()=>showSynth(v.group);
+  $('cp-quit').onclick=()=>exitCopy();
+}
+function exitCopy(){
+  viewing=null; lastResult=null; document.body.classList.remove('viewing','review');
+  setTeacher(true);
+}
+$('tp-copies').onclick=()=>openCopies();
 
 /* ---------- Serveur de notes (EvalQ) ---------- */
 const CFG={api:''};
