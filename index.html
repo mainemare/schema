@@ -326,6 +326,15 @@ body.home{overflow:hidden}
 .qz-wire p{margin:4px 0 8px}
 .qz-wire ul{margin:4px 0 0 18px;padding:0}
 .hm-tip{font-size:12px;color:var(--muted)}
+#quiz{grid-template-columns:minmax(0,var(--qa,1fr)) 12px minmax(0,var(--qb,1fr));gap:0}
+body.docext #quiz{grid-template-columns:minmax(0,1fr) 12px minmax(150px,var(--xb,200px))}
+#qz-split{cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;outline:none;user-select:none}
+#qz-split::before{content:'';width:4px;height:56px;border-radius:2px;background:var(--line)}
+#qz-split:hover::before,#qz-split.drag::before,#qz-split:focus-visible::before{background:var(--accent)}
+body.qzdrag{cursor:col-resize;user-select:none}
+body.qzdrag #quiz iframe,body.qzdrag #quiz img{pointer-events:none}
+body.docext #qz-main{zoom:1.3}
+@media (max-width:900px){#qz-split{display:none}#quiz,body.docext #quiz{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 </head><body>
@@ -374,7 +383,7 @@ body.home{overflow:hidden}
       <div class="status"><span id="hover"></span><span id="cur" hidden></span></div>
     </div>
 
-    <div id="quiz" hidden><div id="qz-main"></div><div id="qz-docs"></div></div>
+    <div id="quiz" hidden><div id="qz-main"></div><div id="qz-split" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Séparation entre le sujet et la documentation" title="Glisser pour régler la largeur du sujet et de la documentation (double-clic : réglage d'origine)"></div><div id="qz-docs"></div></div>
     <aside id="panel">
       <div id="results" class="student-only" hidden></div>
 
@@ -2433,6 +2442,39 @@ function bindInstall(){
 }
 /** Session : gardée entre deux ouvertures dans l'application installée (appareil personnel), sinon effacée à la fermeture de l'onglet. */
 const sessStore = () => { try{ return isStandalone() ? localStorage : sessionStorage; }catch(e){ return sessionStorage; } };
+
+/* ---------- Séparation réglable sujet / documentation (mémorisée sur ce poste) ---------- */
+(function(){
+  const q=$('quiz'), sp=$('qz-split'); if(!q || !sp) return;
+  const K='atelier-split'; let st={};
+  try{ st=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){ st={}; }
+  const ext=()=>document.body.classList.contains('docext');
+  function apply(){
+    if(st.n){ q.style.setProperty('--qa', st.n+'fr'); q.style.setProperty('--qb', (100-st.n)+'fr'); } else { q.style.removeProperty('--qa'); q.style.removeProperty('--qb'); }
+    if(st.x) q.style.setProperty('--xb', st.x+'px'); else q.style.removeProperty('--xb');
+  }
+  function setAt(x){
+    const r=q.getBoundingClientRect(); if(!r.width) return;
+    if(ext()) st.x=Math.round(Math.max(150, Math.min(r.width*0.6, r.right-x-6)));
+    else st.n=Math.round(Math.max(25, Math.min(85, (x-r.left)/r.width*100)));
+    apply();
+  }
+  const keep=()=>{ try{ localStorage.setItem(K, JSON.stringify(st)); }catch(e){} };
+  sp.addEventListener('pointerdown', ev=>{
+    ev.preventDefault(); try{ sp.setPointerCapture(ev.pointerId); }catch(e){}
+    sp.classList.add('drag'); document.body.classList.add('qzdrag');
+    const mv=e=>setAt(e.clientX);
+    const up=()=>{ sp.classList.remove('drag'); document.body.classList.remove('qzdrag'); sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up); keep(); };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up);
+  });
+  sp.addEventListener('dblclick', ()=>{ if(ext()) delete st.x; else delete st.n; apply(); keep(); });
+  sp.addEventListener('keydown', ev=>{
+    const d={ArrowLeft:-1, ArrowRight:1}[ev.key]; if(!d) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const r=sp.getBoundingClientRect(); setAt(r.left+r.width/2+d*(ev.shiftKey?80:24)); keep();
+  });
+  apply();
+})();
 
 /* ---------- Démarrage ---------- */
 (async function start(){
