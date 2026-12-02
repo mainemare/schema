@@ -333,7 +333,7 @@ body.docext #quiz{grid-template-columns:minmax(0,1fr) 12px minmax(150px,var(--xb
 #qz-split:hover::before,#qz-split.drag::before,#qz-split:focus-visible::before{background:var(--accent)}
 body.qzdrag{cursor:col-resize;user-select:none}
 body.qzdrag #quiz iframe,body.qzdrag #quiz img{pointer-events:none}
-body.docext #qz-main{zoom:1.3}
+#qz-main{zoom:var(--qz-zoom,1)}
 @media (max-width:900px){#qz-split{display:none}#quiz,body.docext #quiz{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -2452,7 +2452,20 @@ const sessStore = () => { try{ return isStandalone() ? localStorage : sessionSto
   function apply(){
     if(st.n){ q.style.setProperty('--qa', st.n+'fr'); q.style.setProperty('--qb', (100-st.n)+'fr'); } else { q.style.removeProperty('--qa'); q.style.removeProperty('--qb'); }
     if(st.x) q.style.setProperty('--xb', st.x+'px'); else q.style.removeProperty('--xb');
+    fit();
   }
+  // le texte du sujet grandit avec sa largeur : 100 % à la moitié de l'écran, jusqu'à 130 % à partir de 80 %
+  const narrow=matchMedia('(max-width:900px)');
+  function fit(){
+    const m=$('qz-main'); if(!m) return;
+    const W=q.getBoundingClientRect().width, w=m.getBoundingClientRect().width;
+    let z=1;
+    if(W && !narrow.matches){ const t=Math.max(0, Math.min(1, (w/W-0.5)/0.3)); z=Math.round((1+0.3*t)*100)/100; }
+    q.style.setProperty('--qz-zoom', z);
+  }
+  if(window.ResizeObserver) new ResizeObserver(()=>fit()).observe(q);
+  new MutationObserver(()=>fit()).observe(document.body, {attributes:true, attributeFilter:['class']});
+  addEventListener('resize', fit);
   function setAt(x){
     const r=q.getBoundingClientRect(); if(!r.width) return;
     if(ext()) st.x=Math.round(Math.max(150, Math.min(r.width*0.6, r.right-x-6)));
