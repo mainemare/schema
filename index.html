@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atelier câblage S7</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141414"><link rel="icon" type="image/png" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Queneau Électro">
+<title>Queneau Électro · Atelier électricité</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -315,9 +316,12 @@ body.docext .qz-extbtns{display:flex;flex-direction:column;gap:6px;padding:8px 1
 .hm-s.done{color:var(--ok);font-weight:600}
 .hm-s.cur{color:var(--warn);font-weight:600}
 body.home{overflow:hidden}
+.hm-logo{height:64px;width:auto;background:#fff;border-radius:10px;padding:6px 10px;box-sizing:content-box}
+@media (max-width:600px){.hm-logo{height:46px}}
 .syn.plan select,.syn.plan input{font:inherit;font-size:13px;max-width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
 .syn.plan td{vertical-align:middle}
 .syn.plan td:first-child select{max-width:230px}
+.hm-tip{font-size:12px;color:var(--muted)}
 </style>
 
 </head><body>
@@ -1973,7 +1977,7 @@ async function api(action, data){
 }
 function setSession(s){
   session=s;
-  try{ if(s) sessionStorage.setItem('atelier-session', JSON.stringify(s)); else sessionStorage.removeItem('atelier-session'); }catch(e){}
+  try{ if(s) sessStore().setItem('atelier-session', JSON.stringify(s)); else { sessionStorage.removeItem('atelier-session'); localStorage.removeItem('atelier-session'); } }catch(e){}
   const who=$('who');
   if(s){ who.hidden=false; who.innerHTML=`<span title="${esc(s.eleve.prenom+' '+s.eleve.nom)}"><b>${esc(s.eleve.prenom)} ${esc(s.eleve.nom.charAt(0))}.</b>${s.eleve.classe?' · '+esc(s.eleve.classe):''}</span><button class="btn sm" id="logout" title="Se déconnecter">Quitter</button>`; $('logout').onclick=logout; }
   else { who.hidden=true; who.innerHTML=''; }
@@ -2046,6 +2050,7 @@ function askTeacherKey(fromLogin){
 
 
 /* ---------- Page d'accueil : choix de l'activité, rangée par parties ---------- */
+const BRAND_LOGO = "img/e6b71834a217.jpg";
 var PARTS = [
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917']},
   {n:1, t:'Schémas de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8']},
@@ -2069,7 +2074,8 @@ function exState(e){
 function renderHome(){
   const box=$('home'); if(box.hidden) return;
   const num=e=>ALL().indexOf(e)+1;
-  let h=`<div class="hm-in"><header class="hm-head"><div><h1>Atelier électricité</h1><p>Choisissez une activité.</p></div><span class="spacer"></span>`;
+  let h=`<div class="hm-in"><header class="hm-head"><img class="hm-logo" src="${BRAND_LOGO}" alt="Queneau Électro – Électrotechnique et équipements connectés"><div><h1>Atelier électricité</h1><p>Choisissez une activité.</p></div><span class="spacer"></span>`;
+  h+=installHTML();
   if(session) h+=`<span class="hm-who"><b>${esc(session.eleve.prenom)} ${esc(session.eleve.nom.charAt(0))}.</b>${session.eleve.classe?' · '+esc(session.eleve.classe):''}</span><button class="btn sm" id="hm-out">Quitter</button>`;
   if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span>`;
   h+=`</header><div class="hm-parts">`;
@@ -2087,6 +2093,7 @@ function renderHome(){
   box.innerHTML=h;
   box.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.hm); });
   if($('hm-out')) $('hm-out').onclick=logout;
+  bindInstall();
 }
 function showHome(){ if(drawing) cancelDraw(); if(typeof examRefreshPlan==='function') examRefreshPlan(true); $('home').hidden=false; document.body.classList.add('home'); renderHome(); const f=$('home').querySelector('.hm-ex.last')||$('home').querySelector('.hm-ex'); if(f) f.focus({preventScroll:true}); }
 function hideHome(){ $('home').hidden=true; document.body.classList.remove('home'); }
@@ -2306,10 +2313,36 @@ async function planSave(){
   catch(e){ $('pl-err').textContent=e.message; }
 }
 
+
+/* ---------- Application installable (version en ligne) ---------- */
+let installEvt=null;
+const isStandalone = () => { try{ return matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }catch(e){ return false; } };
+const hasManifest = () => !!document.querySelector('link[rel="manifest"]');
+if('serviceWorker' in navigator && hasManifest() && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; renderHome(); });
+  window.addEventListener('appinstalled', ()=>{ installEvt=null; renderHome(); flash('Application installée : elle s\'ouvre depuis son icône.'); });
+}
+window.addEventListener('offline', ()=>flash('Hors connexion : vos réponses restent sur cet appareil. Reconnectez-vous pour valider, terminer ou envoyer une note.'));
+window.addEventListener('online', ()=>flash('Connexion rétablie.'));
+/** Bouton ou conseil d'installation, en haut de l'accueil. */
+function installHTML(){
+  if(!hasManifest() || isStandalone()) return '';
+  if(installEvt) return `<button class="btn sm primary" id="hm-inst" title="Ajouter une icône sur l'écran d'accueil ou le bureau">⤓ Installer l'application</button>`;
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) return `<span class="hm-tip">Pour installer : bouton <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</span>`;
+  return '';
+}
+function bindInstall(){
+  const b=$('hm-inst'); if(!b) return;
+  b.onclick=async ()=>{ if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; renderHome(); };
+}
+/** Session : gardée entre deux ouvertures dans l'application installée (appareil personnel), sinon effacée à la fermeture de l'onglet. */
+const sessStore = () => { try{ return isStandalone() ? localStorage : sessionStorage; }catch(e){ return sessionStorage; } };
+
 /* ---------- Démarrage ---------- */
 (async function start(){
   try{ const emb=JSON.parse($('embedded').textContent||'{}'); CFG.api=String(emb.api||'').trim(); }catch(e){}
-  if(CFG.api){ try{ const s=JSON.parse(sessionStorage.getItem('atelier-session')||'null'); if(s && s.token) setSession(s); }catch(e){} }
+  if(CFG.api){ try{ const s=JSON.parse(sessStore().getItem('atelier-session')||'null'); if(s && s.token) setSession(s); }catch(e){} }
   load();
   try{ const emb=JSON.parse($('embedded').textContent||'{}'); studentOnly=!!emb.studentOnly; (emb.exos||[]).forEach(o=>{ try{ CUSTOM.push(importExo(o)); }catch(e){} }); }catch(e){}
   if(studentOnly) $('teacherBtn').hidden=true;
