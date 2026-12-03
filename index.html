@@ -2035,7 +2035,7 @@ nav();
 <\/script></body></html>`;
 }
 function qWriteDocTab(){
-  try{ const d=qzWin.document; d.open(); d.write(qDocTabHTML()); d.close(); qzWinEx=ex.id; if(qzDoc) setTimeout(()=>{ try{ qzWin.qzShow(qzDoc); }catch(e){} }, 50); return true; }
+  try{ const d=qzWin.document; d.open(); d.write(qDocTabHTML()); d.close(); capGuard(qzWin); qzWinEx=ex.id; if(qzDoc) setTimeout(()=>{ try{ qzWin.qzShow(qzDoc); }catch(e){} }, 50); return true; }
   catch(e){ return false; }
 }
 function qOpenDocTab(){
@@ -2513,6 +2513,55 @@ function bindInstall(){
 }
 /** Session : gardée entre deux ouvertures dans l'application installée (appareil personnel), sinon effacée à la fermeture de l'onglet. */
 const sessStore = () => { try{ return isStandalone() ? localStorage : sessionStorage; }catch(e){ return sessionStorage; } };
+
+/* ---------- Captures d'écran et impression (élèves, version en ligne) ----------
+   Un site ne peut pas interdire la capture au système : la page se masque dès les raccourcis de capture,
+   efface le presse-papiers après « Impr. écran » et s'imprime vide. Sans effet pour le professeur. */
+const capActive = () => SECURE && !teacher && !testing && !teacherKey;
+/* Filigrane : nom, classe et date répétés sur toute la page pendant une épreuve (et sur sa correction) */
+function wmText(){
+  if(!capActive() || !session || !session.eleve || !ex) return '';
+  const e=ex.parent ? wireParent() : ex; if(!e || !e.exam) return '';
+  const p=session.eleve; return [p.prenom+' '+p.nom, p.classe, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · ');
+}
+function wmDraw(d, home){
+  const t=home ? '' : wmText(); let el=d.getElementById('cap-wm');
+  if(!t){ if(el) el.remove(); return; }
+  if(!el || el.parentNode!==d.body){ if(el) el.remove(); el=d.createElement('div'); el.id='cap-wm'; el.setAttribute('aria-hidden','true'); el.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none'; d.body.appendChild(el); }
+  if(el.dataset.t===t) return; el.dataset.t=t;
+  const x=t.replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';'), w=Math.max(320, t.length*9+60);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="210"><g fill="#64748b" fill-opacity=".17" font-family="Arial,sans-serif" font-size="16" font-weight="bold" text-anchor="middle"><text transform="translate('+w/2+',105) rotate(-22)">'+x+'</text></g></svg>';
+  el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g, '%27')+'")';
+}
+function capGuard(win){
+  const d=win.document, root=d.documentElement, mac=/Mac|iPhone|iPad/.test(win.navigator.platform||'');
+  const st=d.createElement('style');
+  st.textContent='html.cap-hide body{visibility:hidden!important}html.cap-hide body *{visibility:hidden!important}'
+    +'html.cap-hide::after{content:"Capture d\'écran et impression interdites";position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fff;color:#141414;font:600 20px system-ui,sans-serif;text-align:center;padding:20px}'
+    +'@media print{html.cap-hide body{display:none!important}}';
+  d.head.appendChild(st);
+  let until=0, meta=false, printing=false;
+  const hide=ms=>{ if(!capActive()) return; until=Math.max(until, Date.now()+ms); root.classList.add('cap-hide'); };
+  // la page revient quand les touches sont relâchées et que la fenêtre est de nouveau au premier plan
+  win.setInterval(()=>{ try{ if(d.documentElement===root) wmDraw(d, win===window && !!$('home') && !$('home').hidden); }catch(e){}
+    if(root.classList.contains('cap-hide') && !meta && !printing && Date.now()>until && d.hasFocus()) root.classList.remove('cap-hide'); }, 150);
+  const wipe=()=>{ try{ win.navigator.clipboard.writeText(' ').catch(()=>{}); }catch(e){} };
+  win.addEventListener('keydown', ev=>{
+    if(!capActive()) return;
+    if(ev.key==='PrintScreen'){ hide(1500); wipe(); return; }
+    if(mac ? ev.metaKey && ev.shiftKey : ev.key==='Meta' || ev.key==='OS'){ meta=true; hide(1200); }
+    if((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase()==='p'){ ev.preventDefault(); ev.stopPropagation(); hide(1500); }
+  }, true);
+  win.addEventListener('keyup', ev=>{
+    if(ev.key==='PrintScreen' && capActive()){ hide(1500); wipe(); }
+    if(ev.key==='Meta' || ev.key==='OS' || (mac && ev.key==='Shift')) meta=false;
+  }, true);
+  // touches relâchées hors de la page (outil de capture, menu du système) : le premier geste sans la touche suffit
+  ['pointermove','pointerdown','focus'].forEach(t=>win.addEventListener(t, ev=>{ if(!ev.metaKey) meta=false; }, true));
+  win.addEventListener('beforeprint', ()=>{ if(capActive()){ printing=true; root.classList.add('cap-hide'); } });
+  win.addEventListener('afterprint', ()=>{ printing=false; });
+}
+capGuard(window);
 
 /* ---------- Séparation réglable sujet / documentation (mémorisée sur ce poste) ---------- */
 (function(){
