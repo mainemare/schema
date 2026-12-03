@@ -393,6 +393,9 @@ body.nodocs .qz-img.deco{max-height:200px;align-self:flex-start}
 .hm-sub .hm-h{flex-basis:0;min-width:min-content}
 @media (max-width:600px){.hm-ev+.hm-nb{display:none}.hm-sub .hm-ev{font-size:12.5px;padding:3px 7px}}
 .hm-sub .hm-list{padding:2px 14px 14px}
+.hm-grps{padding:2px 14px 14px}
+.hm-grps .hm-sub summary{font-size:16.5px;padding:10px 0 10px 14px}
+@media (max-width:600px){.hm-grps{padding:2px 8px 10px}}
 .hm-sub.vide{padding:12px 16px;color:var(--muted);font-size:18px}
 #quiz{grid-template-columns:minmax(0,var(--qa,1fr)) 12px minmax(0,var(--qb,1fr));gap:0}
 body.docext #quiz{grid-template-columns:minmax(0,1fr) 12px minmax(150px,var(--xb,200px))}
@@ -2240,7 +2243,7 @@ PARTS.forEach(p=>{ if(p.subs) p.ids=p.subs.flatMap(u=>u.ids); });
 /** Activités d'une partie (les exercices créés par le professeur forment une partie à part). */
 var PARTS_QCM = {"habitat":["qcm-1mq6nrg2","qcm-1hn0vfio"],"tertiaire":["qcm-1rb0gpse","qcm-1vzrl3pa","qcm-1d5cpuet","qcm-1jnsroey","qcm-1izybddq","qcm-1zpk7azy","qcm-1km-ijqv","qcm-1jdm2a50","qcm-1oksqpbh","qcm-1yhcs-af","qcm-1divsdbz"],"industrie":["qcm-142nzirx","qcm-1ufi4llv","qcm-1mz6mgv7","qcm-1hhrnbzs","qcm-110_s3fh","qcm-1oazg2t3","qcm-12fvrspu","qcm-1t_bjnk9"],"techno":["qcm-1cjdrhvv","qcm-14pvdbw9","qcm-11rc-aus","qcm-1app0qbl","qcm-11b9byzx","qcm-17znzj9d","qcm-1ckxgyub","qcm-1wk_b10p","qcm-1fwc5a1a"],"mes":["qcm-1_dhfeyw","qcm-19m0qbps","qcm-1piqc5av","qcm-14wcsq4v","qcm-1pg9tw1h","qcm-1-twrvnx","qcm-14ebohld","qcm-1m8rskac","qcm-1ym2fk8g","qcm-1hhiwcwc","qcm-1dlrkdfs","qcm-1erld1il","qcm-1vhoceyh","qcm-1nhehkdr","qcm-1qg-_uvb","qcm-1bzzcabm","qcm-1nivgm_e","qcm-1suj3re-","qcm-1rkdgx3l","qcm-12cp9pj0","qcm-1lujeiib","qcm-1vz8okfy","qcm-1ehec4xm"],"electro":["qcm-1q1jss-z","qcm-1rnilvqo","qcm-1ge13n2n","qcm-19axlqbb","qcm-1dqavcsu","qcm-1nglk33t"],"systeme":["qcm-111eqfzp","qcm-1z4ezwnx","qcm-1ghrrvp9"]};
 /* sous-rubriques des QCM */
-var QCM_SUBS = [{k:'habitat', t:'Habitat'}, {k:'tertiaire', t:'Tertiaire'}, {k:'industrie', t:'Industrie'}, {k:'techno', t:'Technologie'}, {k:'mes', t:'Mise en service'}, {k:'electro', t:'Électrotechnique'}, {k:'systeme', t:'Système'}];
+var QCM_SUBS = [{k:'habitat', t:'Habitat'}, {k:'tertiaire', t:'Tertiaire', grp:[['Centrale anti-intrusion', 1, 7], ['Système de sécurité incendie', 8, 13], ['Éclairage de sécurité', 14, 16]]}, {k:'industrie', t:'Industrie'}, {k:'techno', t:'Technologie'}, {k:'mes', t:'Mise en service'}, {k:'electro', t:'Électrotechnique'}, {k:'systeme', t:'Système'}];
 var hmOpen = {};
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
 function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)).filter(Boolean) : CUSTOM.slice(); }
@@ -2269,10 +2272,15 @@ function renderHome(){
     if(soon){ h+=`<section class="hm-part soon"><h2>${n}<span class="hm-h">${t}</span><span class="hm-soon">En construction</span></h2></section>`; return; }
     h+=`<details class="hm-part" name="hm-part" data-sub="${k}"${hmOpen[k] ?? ev ? ' open' : ''}><summary><h2>${n}<span class="hm-h">${t}</span>${ev?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${items.length} ${p && p.qcm ? 'QCM' : 'activité'+(items.length>1?'s':'')}</span></h2></summary><div class="hm-body">`;
     if(p && p.d) h+=`<p class="hm-d">${esc(p.d)}</p>`;
-    if(p && (p.qcm || p.subs)) h+=`<div class="hm-subs">${(p.subs||QCM_SUBS).map(u=>{ const L=items.filter(e=>p.subs ? u.ids.includes(e.id) : qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} ${p.qcm ? 'QCM' : 'activité'+(L.length>1?'s':'')}</span></summary><div class="hm-list">${L.map(btn).join('')}</div></details>`; }).join('')}</div>`;
+    if(p && (p.qcm || p.subs)) h+=`<div class="hm-subs">${(p.subs||QCM_SUBS).map(u=>{ const L=items.filter(e=>p.subs ? u.ids.includes(e.id) : qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} ${p.qcm ? 'QCM' : 'activité'+(L.length>1?'s':'')}</span></summary>${u.grp ? grpHTML(u, L) : `<div class="hm-list">${L.map(btn).join('')}</div>`}</details>`; }).join('')}</div>`;
     else h+=`<div class="hm-list">${items.map(btn).join('')}</div>`;
     h+=`</div></details>`;
   });
+  /* troisième niveau : groupes par numéro de fiche */
+  function grpHTML(u, L){
+    const nf=e=>+(String(e.title).match(/\bF(\d+)\b/)||[])[1]||0, G=u.grp.map(([t, a, b], i)=>({t, k:u.k+i, L:L.filter(e=>nf(e)>=a && nf(e)<=b)})), rest=L.filter(e=>!G.some(g=>g.L.includes(e)));
+    return `<div class="hm-subs hm-grps">${G.filter(g=>g.L.length).map(g=>`<details class="hm-sub" name="hm-grp" data-sub="${g.k}"${hmOpen[g.k] ?? evs(g.L) ? ' open' : ''}><summary><span class="hm-h">${esc(g.t)}</span>${evs(g.L)?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${g.L.length} QCM</span></summary><div class="hm-list">${g.L.map(btn).join('')}</div></details>`).join('')}${rest.length ? `<div class="hm-list">${rest.map(btn).join('')}</div>` : ''}</div>`;
+  }
   function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
   h+=`</div></div>`;
   box.innerHTML=h;
