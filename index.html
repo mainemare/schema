@@ -811,7 +811,7 @@ function buildTabs(){
   });
   [...box.children].sort((a, b)=>a.dataset.o-b.dataset.o).forEach(g=>box.append(g)); if(ex) box.value=ex.id;
   renderHome();
-  function exGroup(e){ const sub=qcmSub(e), p=(PARTS||[]).find(p=>p.ids.includes(e.parent||e.id)), k=sub?'Q'+sub.k:p?p.n:'perso'; if(!grp[k]){ const g=document.createElement('optgroup'); g.label=sub?`QCM – ${sub.t}`:p?`${p.n}. ${p.t}`:'Exercices du professeur'; g.dataset.o=sub ? 200+QCM_SUBS.indexOf(sub) : !p ? 50 : p.exam ? 100 : PARTS.indexOf(p); box.append(g); grp[k]=g; } return grp[k]; }
+  function exGroup(e){ const sub=qcmSub(e), p=(PARTS||[]).find(p=>p.ids.includes(e.parent||e.id)), u=p && p.subs && p.subs.find(u=>u.ids.includes(e.parent||e.id)), k=sub?'Q'+sub.k:p?p.n+(u?u.k:''):'perso'; if(!grp[k]){ const g=document.createElement('optgroup'); g.label=sub?`QCM – ${sub.t}`:p?`${p.n}. ${u?u.t:p.t}`:'Exercices du professeur'; g.dataset.o=sub ? 200+QCM_SUBS.indexOf(sub) : !p ? 50 : p.exam ? 100 : PARTS.indexOf(p)+(u ? p.subs.indexOf(u)/10 : 0); box.append(g); grp[k]=g; } return grp[k]; }
 }
 $('exsel').onchange=e=>{ if(viewing) exitCopy(false); selectEx(e.target.value); };
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2225,7 +2225,10 @@ const BRAND_LOGO = "img/e6b71834a217.jpg";
 var PARTS = [
   {n:1, t:'Schémas de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','ex10']},
   {n:2, t:'Installations électriques dans les bâtiments résidentiels', d:'', ids:[]},
-  {n:3, t:'Installations tertiaires CFA', d:'Alarme anti-intrusion, sécurité incendie et éclairage de sécurité : questions sur documents techniques.', ids:['qz-eclairage-securite','qz-f1-alarme','qz-f2-commande','qz-f3-detecteurs','qz-f4-technique','qz-f5-centrales','qz-f6-dissuasion','qz-f7-informer','qz-f8-ssi','qz-f9-dm','qz-f10-da','qz-f11-ea','qz-f12-das','qz-f13-daf','qz-f14-eclairage','qz-f15-baes','qz-f16-commande']},
+  {n:3, t:'Installations tertiaires CFA', d:'Questions sur documents techniques.', subs:[
+    {k:'intrusion', t:'Centrale anti-intrusion', ids:['qz-f1-alarme','qz-f2-commande','qz-f3-detecteurs','qz-f4-technique','qz-f5-centrales','qz-f6-dissuasion','qz-f7-informer']},
+    {k:'ssi', t:'Système de sécurité incendie', ids:['qz-f8-ssi','qz-f9-dm','qz-f10-da','qz-f11-ea','qz-f12-das','qz-f13-daf']},
+    {k:'eclairage', t:'Éclairage de sécurité', ids:['qz-eclairage-securite','qz-f14-eclairage','qz-f15-baes','qz-f16-commande']}]},
   {n:4, t:'Systèmes industriels', d:'', ids:[]},
   {n:5, t:'Puissance', d:'', ids:[]},
   {n:6, t:'Sécurité électrique', d:'', ids:[]},
@@ -2233,6 +2236,7 @@ var PARTS = [
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
+PARTS.forEach(p=>{ if(p.subs) p.ids=p.subs.flatMap(u=>u.ids); });
 /** Activités d'une partie (les exercices créés par le professeur forment une partie à part). */
 var PARTS_QCM = {"habitat":["qcm-1mq6nrg2","qcm-1hn0vfio"],"tertiaire":["qcm-1rb0gpse","qcm-1vzrl3pa","qcm-1d5cpuet","qcm-1jnsroey","qcm-1izybddq","qcm-1zpk7azy","qcm-1km-ijqv","qcm-1jdm2a50","qcm-1oksqpbh","qcm-1yhcs-af","qcm-1divsdbz"],"industrie":["qcm-142nzirx","qcm-1ufi4llv","qcm-1mz6mgv7","qcm-1hhrnbzs","qcm-110_s3fh","qcm-1oazg2t3","qcm-12fvrspu","qcm-1t_bjnk9"],"techno":["qcm-1cjdrhvv","qcm-14pvdbw9","qcm-11rc-aus","qcm-1app0qbl","qcm-11b9byzx","qcm-17znzj9d","qcm-1ckxgyub","qcm-1wk_b10p","qcm-1fwc5a1a"],"mes":["qcm-1_dhfeyw","qcm-19m0qbps","qcm-1piqc5av","qcm-14wcsq4v","qcm-1pg9tw1h","qcm-1-twrvnx","qcm-14ebohld","qcm-1m8rskac","qcm-1ym2fk8g","qcm-1hhiwcwc","qcm-1dlrkdfs","qcm-1erld1il","qcm-1vhoceyh","qcm-1nhehkdr","qcm-1qg-_uvb","qcm-1bzzcabm","qcm-1nivgm_e","qcm-1suj3re-","qcm-1rkdgx3l","qcm-12cp9pj0","qcm-1lujeiib","qcm-1vz8okfy","qcm-1ehec4xm"],"electro":["qcm-1q1jss-z","qcm-1rnilvqo","qcm-1ge13n2n","qcm-19axlqbb","qcm-1dqavcsu","qcm-1nglk33t"],"systeme":["qcm-111eqfzp","qcm-1z4ezwnx","qcm-1ghrrvp9"]};
 /* sous-rubriques des QCM */
@@ -2265,7 +2269,7 @@ function renderHome(){
     if(soon){ h+=`<section class="hm-part soon"><h2>${n}<span class="hm-h">${t}</span><span class="hm-soon">En construction</span></h2></section>`; return; }
     h+=`<details class="hm-part" name="hm-part" data-sub="${k}"${hmOpen[k] ?? ev ? ' open' : ''}><summary><h2>${n}<span class="hm-h">${t}</span>${ev?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${items.length} ${p && p.qcm ? 'QCM' : 'activité'+(items.length>1?'s':'')}</span></h2></summary><div class="hm-body">`;
     if(p && p.d) h+=`<p class="hm-d">${esc(p.d)}</p>`;
-    if(p && p.qcm) h+=`<div class="hm-subs">${QCM_SUBS.map(u=>{ const L=items.filter(e=>qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} QCM</span></summary><div class="hm-list">${L.map(btn).join('')}</div></details>`; }).join('')}</div>`;
+    if(p && (p.qcm || p.subs)) h+=`<div class="hm-subs">${(p.subs||QCM_SUBS).map(u=>{ const L=items.filter(e=>p.subs ? u.ids.includes(e.id) : qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} ${p.qcm ? 'QCM' : 'activité'+(L.length>1?'s':'')}</span></summary><div class="hm-list">${L.map(btn).join('')}</div></details>`; }).join('')}</div>`;
     else h+=`<div class="hm-list">${items.map(btn).join('')}</div>`;
     h+=`</div></details>`;
   });
