@@ -294,30 +294,42 @@ body.docext .qz-extbtns{display:flex;flex-direction:column;gap:6px;padding:8px 1
 #home{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:16px}
 .hm-in{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .hm-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.hm-head h1{font-size:22px;margin:0}
-.hm-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.hm-head h1{font-size:30px;margin:0;line-height:1.15}
+.hm-head p{margin:3px 0 0;color:var(--muted);font-size:16px}
 .hm-who{font-size:13px}
-.hm-parts{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
-.hm-part{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.hm-part h2{font-size:15px;margin:0;display:flex;gap:8px;align-items:flex-start;line-height:1.3}
-.hm-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
-.hm-part.soon{opacity:.75}
+.hm-parts{display:flex;flex-direction:column;gap:10px}
+.hm-part{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.hm-part h2{font-size:22px;font-weight:700;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;line-height:1.25;padding:14px 18px;flex:1;min-width:0}
+.hm-part summary,.hm-sub summary{list-style:none;cursor:pointer;display:flex;align-items:center}
+.hm-part summary::-webkit-details-marker{display:none}
+.hm-part summary::after{content:'';flex:none;width:10px;height:10px;margin:0 22px 4px 4px;border:solid var(--accent);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.hm-part[open]>summary::after,.hm-sub[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.hm-part>summary:hover,.hm-sub>summary:hover{background:var(--accent-soft)}
+.hm-part>summary{border-radius:11px}
+.hm-part summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.hm-part[open]{border-color:var(--accent)}
+.hm-h{flex:1 1 200px;min-width:0}
+.hm-nb{font-size:15px;font-weight:400;color:var(--muted);white-space:nowrap}
+.hm-ev{font-size:14px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:4px 10px}
+.hm-n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+.hm-part.soon h2{color:var(--muted)}
 .hm-part.soon .hm-n{background:var(--muted)}
-.hm-d{margin:0;color:var(--muted);font-size:13px}
-.hm-soon{margin:0;font-size:13px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:6px 10px;align-self:flex-start}
-.hm-list{display:flex;flex-direction:column;gap:6px}
-.hm-ex{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.hm-body{padding:2px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.hm-d{margin:0;color:var(--muted);font-size:15px}
+.hm-soon{font-size:14px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:4px 10px}
+.hm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.hm-ex{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 14px;cursor:pointer}
 .hm-ex:hover,.hm-ex:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
 .hm-ex.last{border-color:var(--accent)}
-.hm-k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.hm-t{font-size:14px;font-weight:600}
+.hm-k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.hm-t{font-size:16px;font-weight:600}
 .hm-t small{font-weight:400;color:var(--muted)}
-.hm-s{font-size:12px;color:var(--muted)}
+.hm-s{font-size:13.5px;color:var(--muted)}
 .hm-s.done{color:var(--ok);font-weight:600}
 .hm-s.cur{color:var(--warn);font-weight:600}
 body.home{overflow:hidden}
 .hm-logo{height:64px;width:auto;background:#fff;border-radius:10px;padding:6px 10px;box-sizing:content-box}
-@media (max-width:600px){.hm-logo{height:46px}}
+@media (max-width:600px){.hm-logo{height:46px}.hm-head h1{font-size:24px}.hm-part h2{font-size:19px;padding:12px;gap:4px 10px}.hm-h{flex-basis:calc(100% - 60px)}.hm-nb,.hm-ev,.hm-soon{margin-left:44px}.hm-n{width:34px;height:34px;font-size:18px}.hm-body{padding:2px 10px 12px}.hm-part summary::after{margin-right:14px}}
 .syn.plan select,.syn.plan input{font:inherit;font-size:13px;max-width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
 .syn.plan td{vertical-align:middle}
 .syn.plan td:first-child select{max-width:230px}
@@ -367,21 +379,21 @@ body.nodocs .qz-img{cursor:zoom-in}
 body.nodocs .qz-img.wide{max-width:100%}
 .qz-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,46%),1fr));gap:8px}body.nodocs .qz-gal .qz-img{max-width:100%;width:100%}
 body.nodocs .qz-img.deco{max-height:200px;align-self:flex-start}
-.hm-parts{grid-auto-flow:dense}
 .qz-text p{margin:0 0 6px;color:var(--muted)}
 .qz-zoom{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.88);display:flex;flex-direction:column;gap:8px;padding:10px}
 .qz-zoom .btn{align-self:flex-end}
 .qz-zoom div{flex:1;min-height:0;overflow:auto;display:flex}
 .qz-zoom img{margin:auto;width:min(100%,1400px);max-height:100%;object-fit:contain;cursor:zoom-in}
 .qz-zoom img.full{width:max(1800px,160vw);max-height:none;cursor:zoom-out}
-.hm-part.qcm{grid-column:1/-1}
-.hm-subs{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
-.hm-sub{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.hm-sub summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14.5px}
-.hm-sub summary small{font-weight:400;color:var(--muted)}
-.hm-sub summary:hover{color:var(--accent)}
-.hm-sub .hm-list{padding:0 10px 10px}
-.hm-sub.vide{padding:10px 12px;color:var(--muted);font-size:14.5px}
+.hm-subs{display:flex;flex-direction:column;gap:8px}
+.hm-sub{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.hm-sub summary{padding:12px 0 12px 16px;gap:6px 12px;font-weight:700;font-size:18px;border-radius:9px}
+.hm-part .hm-sub summary::after{width:8px;height:8px;margin-right:18px}
+.hm-sub .hm-nb,.hm-sub .hm-ev{margin-left:0}
+.hm-sub .hm-h{flex-basis:0;min-width:min-content}
+@media (max-width:600px){.hm-ev+.hm-nb{display:none}.hm-sub .hm-ev{font-size:12.5px;padding:3px 7px}}
+.hm-sub .hm-list{padding:2px 14px 14px}
+.hm-sub.vide{padding:12px 16px;color:var(--muted);font-size:18px}
 #quiz{grid-template-columns:minmax(0,var(--qa,1fr)) 12px minmax(0,var(--qb,1fr));gap:0}
 body.docext #quiz{grid-template-columns:minmax(0,1fr) 12px minmax(150px,var(--xb,200px))}
 #qz-split{cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;outline:none;user-select:none}
@@ -797,8 +809,9 @@ function buildTabs(){
     o.textContent=`${i+1}. ${e.title||'Sans titre'}${e.cal?' ('+e.cal+')':''}${e.custom?' · perso':''}${d?' ✓':''}`;
     o.selected = e===ex; exGroup(e).append(o);
   });
+  [...box.children].sort((a, b)=>a.dataset.o-b.dataset.o).forEach(g=>box.append(g)); if(ex) box.value=ex.id;
   renderHome();
-  function exGroup(e){ const sub=qcmSub(e), p=(PARTS||[]).find(p=>p.ids.includes(e.parent||e.id)), k=sub?'Q'+sub.k:p?p.n:'perso'; if(!grp[k]){ const g=document.createElement('optgroup'); g.label=sub?`QCM – ${sub.t}`:p?`${p.n}. ${p.t}`:'Exercices du professeur'; box.append(g); grp[k]=g; } return grp[k]; }
+  function exGroup(e){ const sub=qcmSub(e), p=(PARTS||[]).find(p=>p.ids.includes(e.parent||e.id)), k=sub?'Q'+sub.k:p?p.n:'perso'; if(!grp[k]){ const g=document.createElement('optgroup'); g.label=sub?`QCM – ${sub.t}`:p?`${p.n}. ${p.t}`:'Exercices du professeur'; g.dataset.o=sub ? 200+QCM_SUBS.indexOf(sub) : !p ? 50 : p.exam ? 100 : PARTS.indexOf(p); box.append(g); grp[k]=g; } return grp[k]; }
 }
 $('exsel').onchange=e=>{ if(viewing) exitCopy(false); selectEx(e.target.value); };
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2210,14 +2223,15 @@ function askTeacherKey(fromLogin){
 /* ---------- Page d'accueil : choix de l'activité, rangée par parties ---------- */
 const BRAND_LOGO = "img/e6b71834a217.jpg";
 var PARTS = [
-  {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl']},
-  {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
   {n:1, t:'Schémas de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','ex10']},
   {n:2, t:'Installations électriques dans les bâtiments résidentiels', d:'', ids:[]},
   {n:3, t:'Installations tertiaires CFA', d:'Alarme anti-intrusion, sécurité incendie et éclairage de sécurité : questions sur documents techniques.', ids:['qz-eclairage-securite','qz-f1-alarme','qz-f2-commande','qz-f3-detecteurs','qz-f4-technique','qz-f5-centrales','qz-f6-dissuasion','qz-f7-informer','qz-f8-ssi','qz-f9-dm','qz-f10-da','qz-f11-ea','qz-f12-das','qz-f13-daf','qz-f14-eclairage','qz-f15-baes','qz-f16-commande']},
   {n:4, t:'Systèmes industriels', d:'', ids:[]},
   {n:5, t:'Puissance', d:'', ids:[]},
   {n:6, t:'Sécurité électrique', d:'', ids:[]},
+  {n:7, t:'Électrotechnique', d:'', ids:[]},
+  {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl']},
+  {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
 /** Activités d'une partie (les exercices créés par le professeur forment une partie à part). */
 var PARTS_QCM = {"habitat":["qcm-1mq6nrg2","qcm-1hn0vfio"],"tertiaire":["qcm-1rb0gpse","qcm-1vzrl3pa","qcm-1d5cpuet","qcm-1jnsroey","qcm-1izybddq","qcm-1zpk7azy","qcm-1km-ijqv","qcm-1jdm2a50","qcm-1oksqpbh","qcm-1yhcs-af","qcm-1divsdbz"],"industrie":["qcm-142nzirx","qcm-1ufi4llv","qcm-1mz6mgv7","qcm-1hhrnbzs","qcm-110_s3fh","qcm-1oazg2t3","qcm-12fvrspu","qcm-1t_bjnk9"],"techno":["qcm-1cjdrhvv","qcm-14pvdbw9","qcm-11rc-aus","qcm-1app0qbl","qcm-11b9byzx","qcm-17znzj9d","qcm-1ckxgyub","qcm-1wk_b10p","qcm-1fwc5a1a"],"mes":["qcm-1_dhfeyw","qcm-19m0qbps","qcm-1piqc5av","qcm-14wcsq4v","qcm-1pg9tw1h","qcm-1-twrvnx","qcm-14ebohld","qcm-1m8rskac","qcm-1ym2fk8g","qcm-1hhiwcwc","qcm-1dlrkdfs","qcm-1erld1il","qcm-1vhoceyh","qcm-1nhehkdr","qcm-1qg-_uvb","qcm-1bzzcabm","qcm-1nivgm_e","qcm-1suj3re-","qcm-1rkdgx3l","qcm-12cp9pj0","qcm-1lujeiib","qcm-1vz8okfy","qcm-1ehec4xm"],"electro":["qcm-1q1jss-z","qcm-1rnilvqo","qcm-1ge13n2n","qcm-19axlqbb","qcm-1dqavcsu","qcm-1nglk33t"],"systeme":["qcm-111eqfzp","qcm-1z4ezwnx","qcm-1ghrrvp9"]};
@@ -2239,21 +2253,21 @@ function exState(e){
 function renderHome(){
   const box=$('home'); if(box.hidden) return;
   const num=e=>ALL().indexOf(e)+1;
-  let h=`<div class="hm-in"><header class="hm-head"><img class="hm-logo" src="${BRAND_LOGO}" alt="Queneau Électro – Électrotechnique et équipements connectés"><div><h1>Atelier électricité</h1><p>Choisissez une activité.</p></div><span class="spacer"></span>`;
+  let h=`<div class="hm-in"><header class="hm-head"><img class="hm-logo" src="${BRAND_LOGO}" alt="Queneau Électro – Électrotechnique et équipements connectés"><div><h1>Atelier électricité</h1><p>Ouvrez une rubrique, puis choisissez l'activité à faire.</p></div><span class="spacer"></span>`;
   h+=installHTML();
   if(session) h+=`<span class="hm-who"><b>${esc(session.eleve.prenom)} ${esc(session.eleve.nom.charAt(0))}.</b>${session.eleve.classe?' · '+esc(session.eleve.classe):''}</span><button class="btn sm" id="hm-out">Quitter</button>`;
   if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span>`;
   h+=`</header><div class="hm-parts">`;
-  const parts=[...PARTS]; if(CUSTOM.length) parts.push(null);
+  const parts=[...PARTS], evs=L=>L.some(e=>e.exam && session && examState(e).fin); if(CUSTOM.length) parts.splice(parts.findIndex(p=>p.exam), 0, null);
   parts.forEach(p=>{
-    const items=partItems(p), soon=!items.length;
+    const items=partItems(p), soon=!items.length, k=p?'p'+p.n:'perso', ev=evs(items), t=esc(p?p.t:'Exercices du professeur'), n=`<span class="hm-n">${p?p.n:'+'}</span>`;
     if(p && (p.exam || p.qcm) && soon) return;
-    h+=`<section class="hm-part${soon?' soon':''}${p && p.qcm?' qcm':''}"><h2><span class="hm-n">${p?p.n:'+'}</span>${esc(p?p.t:'Exercices du professeur')}</h2>`;
+    if(soon){ h+=`<section class="hm-part soon"><h2>${n}<span class="hm-h">${t}</span><span class="hm-soon">En construction</span></h2></section>`; return; }
+    h+=`<details class="hm-part" name="hm-part" data-sub="${k}"${hmOpen[k] ?? ev ? ' open' : ''}><summary><h2>${n}<span class="hm-h">${t}</span>${ev?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${items.length} ${p && p.qcm ? 'QCM' : 'activité'+(items.length>1?'s':'')}</span></h2></summary><div class="hm-body">`;
     if(p && p.d) h+=`<p class="hm-d">${esc(p.d)}</p>`;
-    if(soon) h+=`<p class="hm-soon">En construction</p>`;
-    else if(p && p.qcm) h+=`<div class="hm-subs">${QCM_SUBS.map(u=>{ const L=items.filter(e=>qcmSub(e)===u), ev=L.some(e=>session && examState(e).fin); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? (ev || L.includes(ex)) ? ' open' : ''}><summary>${esc(u.t)} <small>· ${L.length} QCM${ev?' · <b>évaluation ouverte</b>':''}</small></summary><div class="hm-list">${L.map(btn).join('')}</div></details>`; }).join('')}</div>`;
+    if(p && p.qcm) h+=`<div class="hm-subs">${QCM_SUBS.map(u=>{ const L=items.filter(e=>qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} QCM</span></summary><div class="hm-list">${L.map(btn).join('')}</div></details>`; }).join('')}</div>`;
     else h+=`<div class="hm-list">${items.map(btn).join('')}</div>`;
-    h+=`</section>`;
+    h+=`</div></details>`;
   });
   function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
   h+=`</div></div>`;
@@ -2263,7 +2277,7 @@ function renderHome(){
   if($('hm-out')) $('hm-out').onclick=logout;
   bindInstall();
 }
-function showHome(){ if(drawing) cancelDraw(); if(typeof examRefreshPlan==='function') examRefreshPlan(true); $('home').hidden=false; document.body.classList.add('home'); renderHome(); const f=$('home').querySelector('.hm-ex.last')||$('home').querySelector('.hm-ex'); if(f) f.focus({preventScroll:true}); }
+function showHome(){ if(drawing) cancelDraw(); if(typeof examRefreshPlan==='function') examRefreshPlan(true); $('home').hidden=false; document.body.classList.add('home'); renderHome(); const f=$('home').querySelector('details[open] .hm-ex.last')||$('home').querySelector('summary'); if(f){ f.focus({preventScroll:true}); if(f.classList.contains('last')) f.scrollIntoView({block:'center'}); } }
 function hideHome(){ $('home').hidden=true; document.body.classList.remove('home'); }
 $('homeBtn').onclick=showHome;
 
