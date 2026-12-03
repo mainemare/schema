@@ -2220,7 +2220,7 @@ var PARTS = [
 /** Activités d'une partie (les exercices créés par le professeur forment une partie à part). */
 var PARTS_QCM = {"tertiaire":["qcm-1yhcs-af","qcm-1divsdbz"],"techno":["qcm-1cjdrhvv","qcm-14pvdbw9","qcm-11b9byzx","qcm-17znzj9d","qcm-1ckxgyub"],"mes":["qcm-14wcsq4v","qcm-1-twrvnx","qcm-1m8rskac","qcm-1ym2fk8g","qcm-1dlrkdfs","qcm-1erld1il","qcm-1vhoceyh","qcm-1nhehkdr","qcm-1bzzcabm","qcm-1nivgm_e","qcm-12cp9pj0","qcm-1lujeiib","qcm-1ehec4xm"],"electro":["qcm-1rnilvqo"],"systeme":["qcm-111eqfzp","qcm-1z4ezwnx"]};
 /* sous-rubriques des QCM */
-var QCM_SUBS = [{k:'tertiaire', t:'Tertiaire'}, {k:'industrie', t:'Industrie'}, {k:'techno', t:'Technologie'}, {k:'mes', t:'Mise en service'}, {k:'electro', t:'Électrotechnique'}, {k:'systeme', t:'Système'}];
+var QCM_SUBS = [{k:'habitat', t:'Habitat'}, {k:'tertiaire', t:'Tertiaire'}, {k:'industrie', t:'Industrie'}, {k:'techno', t:'Technologie'}, {k:'mes', t:'Mise en service'}, {k:'electro', t:'Électrotechnique'}, {k:'systeme', t:'Système'}];
 var hmOpen = {};
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
 function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)).filter(Boolean) : CUSTOM.slice(); }
