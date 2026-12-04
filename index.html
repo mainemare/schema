@@ -406,6 +406,45 @@ body.qzdrag{cursor:col-resize;user-select:none}
 body.qzdrag #quiz iframe,body.qzdrag #quiz img{pointer-events:none}
 #qz-main{zoom:var(--qz-zoom,1)}
 @media (max-width:900px){#qz-split{display:none}#quiz,body.docext #quiz{grid-template-columns:minmax(0,1fr)}}
+#dz{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;font-size:14px}
+#dz[hidden],#dz [hidden]{display:none!important}
+.dz-top,.dz-foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface);padding:7px 12px;border-bottom:1px solid var(--line)}
+.dz-top .btn.sm{min-height:30px}
+#dz-name{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dz-zl{min-width:44px;text-align:center}
+#dz-eye[aria-pressed="false"]{background:var(--warn-soft);color:var(--warn)}
+.dz-foot{border:0;border-top:1px solid var(--line);color:var(--muted);min-height:26px}
+#dz-help{flex:1 1 300px}
+#dz-msg{color:var(--accent)}
+.dz-main{flex:1;min-height:0;display:grid;grid-template-columns:216px minmax(0,1fr)}
+.dz-side{overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:7px}
+.dz-side button{font:inherit;color:var(--ink);cursor:pointer}
+.dz-tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dz-tools button{display:flex;align-items:center;gap:6px;text-align:left;font-size:12.5px;line-height:1.15;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-height:38px}
+.dz-tools svg{flex:none}
+.dz-side button:hover{border-color:var(--accent)}
+.dz-tools button[aria-pressed="true"],.dz-syms button[aria-pressed="true"],.dz-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dz-l{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px;display:flex;flex-direction:column;gap:4px}
+.dz-cols{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.dz-cols .sw{width:20px;height:20px}
+.dz-cols .sw[aria-pressed="true"]{outline-width:2px;outline-offset:1px}
+.dz-seg{display:flex;gap:4px}
+.dz-seg button{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 4px;font-size:13px}
+.dz-ck{display:flex;gap:7px;align-items:center;font-size:13.5px}
+.dz-side input[type=range]{width:100%}
+.dz-side input[type=text]{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+#dz-psym,#dz-ptxt{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px 9px}
+.dz-syms{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.dz-syms button{background:#fff;color:#18202b;border:1px solid var(--line);border-radius:6px;padding:3px;display:flex;justify-content:center;min-height:42px;align-items:center}
+.dz-view{overflow:auto;min-width:0;position:relative;padding:14px;background:var(--line)}
+.dz-view.over{outline:4px dashed var(--accent);outline-offset:-10px}
+#dz-page{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25);margin:0 auto}
+#dz-bg,#dz-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#dz-svg{overflow:hidden;user-select:none;-webkit-user-select:none}
+#dz-txt{position:absolute;z-index:2;resize:none;overflow:hidden;border:1.5px solid #0b6bcb;background:rgba(255,255,255,.92);font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.2;padding:1px 2px;margin:0;white-space:pre}
+.dz-drop{max-width:560px;margin:6vh auto;background:var(--surface);border:2px dashed var(--line);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.6}
+.dz-drop h2{margin:0;font-size:24px}.dz-drop p{margin:0}.dz-drop .row{display:flex;flex-wrap:wrap;gap:10px}.dz-drop .btn{font-size:16px;padding:10px 16px}
+@media (max-width:760px){.dz-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,34%) minmax(0,1fr)}.dz-side{border-right:0;border-bottom:1px solid var(--line)}.dz-tools{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.dz-syms{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}}
 </style>
 
 </head><body>
@@ -461,6 +500,10 @@ body.qzdrag #quiz iframe,body.qzdrag #quiz img{pointer-events:none}
       <!-- Mode professeur -->
       <div class="tp teacher-only" id="tpanel">
         <h2>Mode professeur</h2>
+        <div class="tp"><h3>Dessiner une correction</h3>
+          <p class="note">Ouvrez un PDF sans solution, dessinez la solution par-dessus, puis générez la correction en PDF.</p>
+          <div class="row"><button class="btn prof" id="tp-draw">Dessiner sur un PDF</button></div></div>
+        <hr>
 
         <div id="tp-builtin" class="tp">
           <p class="note">Les montages fournis ne sont pas modifiables. Créez un nouvel exercice à partir de vos propres schémas, ou partez de ce montage pour réutiliser ses bornes.</p>
@@ -2263,7 +2306,7 @@ function renderHome(){
   let h=`<div class="hm-in"><header class="hm-head"><img class="hm-logo" src="${BRAND_LOGO}" alt="Queneau Électro – Électrotechnique et équipements connectés"><div><h1>Atelier électricité</h1><p>Ouvrez une rubrique, puis choisissez l'activité à faire.</p></div><span class="spacer"></span>`;
   h+=installHTML();
   if(session) h+=`<span class="hm-who"><b>${esc(session.eleve.prenom)} ${esc(session.eleve.nom.charAt(0))}.</b>${session.eleve.classe?' · '+esc(session.eleve.classe):''}</span><button class="btn sm" id="hm-out">Quitter</button>`;
-  if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span>`;
+  if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span><button class="btn prof" id="hm-draw">Dessiner sur un PDF</button>`;
   h+=`</header><div class="hm-parts">`;
   const parts=[...PARTS], evs=L=>L.some(e=>e.exam && session && examState(e).fin); if(CUSTOM.length) parts.splice(parts.findIndex(p=>p.exam), 0, null);
   parts.forEach(p=>{
@@ -2286,6 +2329,7 @@ function renderHome(){
   box.innerHTML=h;
   box.querySelectorAll('[data-sub]').forEach(d=>{ d.ontoggle=()=>{ hmOpen[d.dataset.sub]=d.open; }; });
   box.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.hm); });
+  if($('hm-draw')) $('hm-draw').onclick=dzOpen;
   if($('hm-out')) $('hm-out').onclick=logout;
   bindInstall();
 }
@@ -2874,6 +2918,437 @@ function qAnsHTML(f){
   });
   apply();
 })();
+
+/* ---------- Dessiner une correction sur un PDF (mode professeur) ----------
+   Le PDF reste en fond ; les fils, symboles et textes sont dessinés par-dessus, puis tout est enregistré dans un nouveau PDF.
+   Ce PDF contient aussi le document d'origine et le dessin en pièces jointes : rouvert ici, il reste modifiable.
+   Unités : points PDF de la page. Les traits et symboles grossissent avec le format (k = 1 pour un A4, 1,41 pour un A3). */
+const DZ_VJ='#2e9d3a', DZ_VJ2='#f2d40c';
+/* symboles : p = tracés, f = tracés pleins, d = tirets, t = textes [x, y, texte, taille], n = points de raccordement, b = encombrement [x1, y1, x2, y2] */
+const DZ_NO='M0-20V-9M0 20V9L-9-9', DZ_NC='M0-20V-8H10M0 20V9L9-12', DZ_V=[[0,-20],[0,20]];
+const DZ_SYM={
+  no:{t:'Contact à fermeture (NO)', p:[DZ_NO], n:DZ_V, b:[-10,-20,3,20]},
+  nc:{t:'Contact à ouverture (NC)', p:[DZ_NC], n:DZ_V, b:[-3,-20,11,20]},
+  bpno:{t:'Bouton-poussoir NO', p:[DZ_NO,'M-17-6H-21V6H-17'], d:['M-21 0H-5'], n:DZ_V, b:[-22,-20,3,20]},
+  bpnc:{t:'Bouton-poussoir NC', p:[DZ_NC,'M-15-6H-19V6H-15'], d:['M-19 0H4'], n:DZ_V, b:[-20,-20,11,20]},
+  au:{t:'Arrêt d\'urgence', p:[DZ_NC,'M-17-6A6 6 0 0 0-17 6Z','M-11-3L-8 3L-5-3'], d:['M-17 0H4'], n:DZ_V, b:[-24,-20,11,20]},
+  int:{t:'Interrupteur', p:[DZ_NO,'M-20-5V5M-20-5H-16M-20 5H-24'], d:['M-20 0H-5'], n:DZ_V, b:[-24,-20,3,20]},
+  va:{t:'Va-et-vient / inverseur', p:['M0 20V9L-8-8','M-9-20V-10M9-20V-10'], n:[[0,20],[-9,-20],[9,-20]], b:[-11,-20,11,20]},
+  fdc:{t:'Fin de course NO', p:[DZ_NO,'M-4.5 0L-11 3L-8-6'], n:DZ_V, b:[-12,-20,3,20]},
+  not:{t:'Contact temporisé NO', p:[DZ_NO,'M-5-1.5H-15M-4 1.5H-15M-15-6A7 7 0 0 1-15 6'], n:DZ_V, b:[-17,-20,3,20]},
+  pole:{t:'Pôle de contacteur', p:[DZ_NO,'M0-9A3.2 3.2 0 0 1 0-15.4'], n:DZ_V, b:[-10,-20,3,20]},
+  sect:{t:'Sectionneur', p:[DZ_NO,'M-5-9H5'], n:DZ_V, b:[-10,-20,6,20]},
+  disj:{t:'Disjoncteur', p:['M0-20V-9M0 20V17H5V12H0V9L-9-9','M-3.5-12.5L3.5-5.5M3.5-12.5L-3.5-5.5'], n:DZ_V, b:[-10,-20,6,20]},
+  fus:{t:'Fusible', p:['M0-20V20','M-4.5-11H4.5V11H-4.5Z'], n:DZ_V, b:[-5,-20,5,20]},
+  th:{t:'Relais thermique (pôle)', p:['M0-20V-6H7V6H0V20'], n:DZ_V, b:[-2,-20,8,20]},
+  bob:{t:'Bobine', p:['M0-20V-8M0 8V20','M-15-8H15V8H-15Z'], n:DZ_V, b:[-15,-20,15,20]},
+  bobt:{t:'Bobine temporisée', p:['M0-20V-8M0 8V20','M-15-8H15V8H-15Z','M-15-8H-27V8H-15M-27-8L-15 8M-27 8L-15-8'], n:DZ_V, b:[-27,-20,15,20]},
+  lampe:{t:'Lampe, voyant', p:['M0-20V-10M0 10V20','M-10 0A10 10 0 1 0 10 0A10 10 0 1 0-10 0Z','M-7-7L7 7M7-7L-7 7'], n:DZ_V, b:[-10,-20,10,20]},
+  sir:{t:'Sirène, avertisseur', p:['M-5-20V-8M5-20V-8','M-11-8H11A11 11 0 0 1-11-8Z'], n:[[-5,-20],[5,-20]], b:[-11,-20,11,5]},
+  mot:{t:'Moteur triphasé', p:['M-20 0A20 20 0 1 0 20 0A20 20 0 1 0-20 0Z','M0-30V-20M-12-30V-16M12-30V-16'], x:[[0,-1,'M',13],[0,12,'3 ~',10]], n:[[-12,-30],[0,-30],[12,-30]], b:[-20,-30,20,20]},
+  mot1:{t:'Moteur monophasé', p:['M-18 0A18 18 0 1 0 18 0A18 18 0 1 0-18 0Z','M-8-28V-16M8-28V-16'], x:[[0,-1,'M',12],[0,11,'1 ~',9]], n:[[-8,-28],[8,-28]], b:[-18,-28,18,18]},
+  tr:{t:'Transformateur', p:['M-10-7A10 10 0 1 0 10-7A10 10 0 1 0-10-7Z','M-10 7A10 10 0 1 0 10 7A10 10 0 1 0-10 7Z','M0-28V-17M0 17V28'], n:[[0,-28],[0,28]], b:[-10,-28,10,28]},
+  res:{t:'Résistance (RFL)', p:['M0-20V-11M0 11V20','M-4.5-11H4.5V11H-4.5Z'], n:DZ_V, b:[-5,-20,5,20]},
+  dio:{t:'Diode', p:['M0-20V20','M-7-6H7L0 6ZM-7 6H7'], n:DZ_V, b:[-7,-20,7,20]},
+  bat:{t:'Batterie', p:['M0-20V-3M0 3V20','M-10-3H10M-5 3H5'], n:DZ_V, b:[-10,-20,10,20]},
+  borne:{t:'Borne', p:['M-3.5 0A3.5 3.5 0 1 0 3.5 0A3.5 3.5 0 1 0-3.5 0Z'], n:[[0,0]], b:[-4,-4,4,4]},
+  pe:{t:'Terre', p:['M0-14V0M-10 0H10M-6.5 4H6.5M-3 8H3'], n:[[0,-14]], b:[-10,-14,10,8]},
+  pc:{t:'Prise de courant', p:['M-11-6H-8A8 8 0 0 0 8-6H11','M-9 2H9M0 2V14'], n:[[0,14]], b:[-11,-7,11,14]},
+};
+const DZ_TOOLS=[['sel','Sélection','V','M5 3L5 17L9 13.5L12 19L14 18L11 12.5L16.5 12Z'],['main','Déplacer la page','H','M3 10H17M10 3V17M6 7L3 10L6 13M14 7L17 10L14 13M7 6L10 3L13 6M7 14L10 17L13 14'],['fil','Fil','F','M3 15H10V5H17'],['libre','Crayon','C','M3 14C6 4 8 18 11 9S15 8 17 6'],
+  ['fl','Flèche','A','M3 16L16 4M16 4H10M16 4V10'],['rect','Cadre','R','M3 5H17V15H3Z'],['txt','Texte','T','M4 5H16M10 5V17'],['pt','Point de connexion','P','M10 6A4 4 0 1 0 10 14A4 4 0 1 0 10 6Z'],['cache','Cache blanc','B','M3 4H17V16H3ZM3 16L17 4'],['gom','Gomme','G','M7 16H16M4 12L11 4L16 9L9 16H7Z']];
+const DZ_HELP={sel:'Cliquez sur un élément pour le sélectionner, glissez pour le déplacer. Suppr : effacer. R : tourner. M : retourner. Flèches : réglage fin. Double-clic sur un texte : le modifier.',
+  main:'Glissez pour déplacer la page. Ctrl + molette : zoom.', fil:'Cliquez le départ, puis chaque coude, puis l\'arrivée. Le fil se termine sur une borne, avec Entrée ou un double-clic. Espace : changer le sens du coude. Échap : annuler.',
+  libre:'Dessinez à main levée.', fl:'Glissez du départ vers la pointe de la flèche.', rect:'Glissez pour tracer le cadre.', txt:'Cliquez à l\'endroit du texte, écrivez, puis Entrée.', pt:'Cliquez pour placer un point de connexion.', cache:'Glissez pour masquer en blanc une partie du document.', gom:'Cliquez sur un élément du dessin pour l\'effacer.', sym:'Cliquez pour placer le symbole. R : tourner, M : retourner. Échap : arrêter.'};
+let dz=null;
+const dzEsc = s => esc(String(s));
+const dzK = p => Math.max(.7, Math.max(p.w, p.h)/842);
+const dzR = x => Math.round(x*100)/100;
+const dzPage = () => dz.pages[dz.cur];
+const dzCss = c => c==='vj' ? DZ_VJ : c==='blanc' ? '#ffffff' : (COLOR[c]||{css:'#1c1c1e'}).css;
+
+/* ----- Brouillon gardé sur ce poste ----- */
+const dzStore={
+  db(){ return new Promise((res, rej)=>{ const r=indexedDB.open('atelier-dessin', 1); r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+  async put(v){ try{ const d=await this.db(); d.transaction('d','readwrite').objectStore('d').put(v, 'cur'); }catch(e){} },
+  async get(){ try{ const d=await this.db(); return await new Promise(res=>{ const r=d.transaction('d').objectStore('d').get('cur'); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null); }); }catch(e){ return null; } },
+};
+let dzSaveT=null;
+function dzSave(){ if(!dz.src) return; clearTimeout(dzSaveT); dzSaveT=setTimeout(()=>{ if(dz && dz.src) dzStore.put({name:dz.name, kind:dz.kind, src:dz.src, ann:dz.pages.map(p=>p.ann), cur:dz.cur, at:Date.now()}); }, 500); }
+
+/* ----- Ouverture de l'outil et du document ----- */
+async function dzOpen(){
+  if(!teacher){ flash('Outil réservé au professeur.'); return; }
+  if(!$('dz')) dzBuild();
+  dz ||= {src:null, pages:[], cur:0, zoom:1, tool:'fil', sym:null, rot:0, flip:false, color:'rouge', lw:1.6, size:1, txt:11, ortho:true, lab:'', sel:-1, undo:[], redo:[], show:true, draft:null, hv:null, dirty:false};
+  $('dz').hidden=false; document.body.classList.add('dzon'); dz.draft = dz.src ? null : await dzStore.get();
+  dzUI(); dzDrawBg();
+}
+function dzClose(){ if(dz){ dzEndWire(); dzEndText(); } $('dz').hidden=true; document.body.classList.remove('dzon'); }
+async function dzLoad(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()), pdf=/\.pdf$/i.test(file.name) || file.type==='application/pdf';
+  dzMsg('Lecture du document…');
+  try{
+    let name=file.name.replace(/\.[a-z0-9]+$/i,''), src=bytes, kind=pdf ? 'pdf' : (file.type||'image/jpeg'), ann=null;
+    if(pdf){ // PDF créé par cet outil : on retrouve le document d'origine et le dessin
+      await ensurePdf(); const d=await pdfjsLib.getDocument({data:bytes.slice()}).promise, at=await d.getAttachments().catch(()=>null);
+      if(at){ const f=n=>Object.values(at).find(a=>a.filename===n), j=f('atelier-dessin.json'), o=f('atelier-original.bin'); if(j && o){ const J=JSON.parse(new TextDecoder().decode(j.content)); src=new Uint8Array(o.content); kind=J.kind; ann=J.ann; name=J.name; } }
+      d.destroy();
+    }
+    await dzSet(name, kind, src, ann, 0);
+    if(ann) dzMsg('Correction rouverte : le dessin est modifiable.', 5000);
+  }catch(e){ dzMsg(e.message==='pdfjs' ? 'La lecture des PDF demande une connexion internet.' : 'Fichier illisible. Utilisez un PDF, un PNG ou un JPG.', 8000); }
+}
+async function dzSet(name, kind, src, ann, cur){
+  let pages=[], doc=null, img=null;
+  if(kind==='pdf'){
+    await ensurePdf(); doc=await pdfjsLib.getDocument({data:src.slice()}).promise;
+    for(let i=1;i<=doc.numPages;i++){ const v=(await doc.getPage(i)).getViewport({scale:1}); pages.push({w:v.width, h:v.height, ann:[]}); }
+  } else {
+    const u=URL.createObjectURL(new Blob([src], {type:kind})); img=await new Promise((res, rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('image')); i.src=u; });
+    const s=(img.naturalWidth>=img.naturalHeight ? 842 : 595)/img.naturalWidth; pages=[{w:img.naturalWidth*s, h:img.naturalHeight*s, ann:[]}];
+  }
+  if(ann) pages.forEach((p,i)=>{ p.ann=ann[i]||[]; });
+  if(dz.doc) dz.doc.destroy();
+  Object.assign(dz, {name, kind, src, doc, img, pages, cur:Math.min(cur||0, pages.length-1), sel:-1, undo:[], redo:[], wire:null, draft:null, dirty:false, show:true});
+  dzFit(); dzUI(); dzSave(); dzMsg('');
+}
+
+/* ----- Fond de page ----- */
+async function dzPaint(canvas, i, scale){
+  const p=dz.pages[i], g=canvas.getContext('2d'); canvas.width=Math.round(p.w*scale); canvas.height=Math.round(p.h*scale);
+  g.fillStyle='#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+  if(dz.kind!=='pdf'){ g.drawImage(dz.img, 0, 0, canvas.width, canvas.height); return; }
+  const pg=await dz.doc.getPage(i+1); await pg.render({canvasContext:g, viewport:pg.getViewport({scale})}).promise;
+}
+let dzBgN=0, dzBgT=null;
+function dzDrawBg(){
+  if(!dz || !dz.src) return; const p=dzPage(), box=$('dz-page');
+  box.style.width=p.w*dz.zoom+'px'; box.style.height=p.h*dz.zoom+'px'; clearTimeout(dzBgT);
+  dzBgT=setTimeout(async ()=>{
+    const n=++dzBgN, c=document.createElement('canvas'), s=Math.min(dz.zoom*(window.devicePixelRatio||1), 5200/Math.max(p.w, p.h));
+    try{ await dzPaint(c, dz.cur, s); }catch(e){ return; }
+    if(n!==dzBgN) return; c.id='dz-bg'; $('dz-bg').replaceWith(c);
+  }, 60);
+}
+function dzFit(){ const p=dzPage(), b=$('dz-view'); dz.zoom=Math.max(.2, Math.min((b.clientWidth-46)/p.w, 3)); }
+function dzZoom(f, cx, cy){
+  const v=$('dz-view'), r=v.getBoundingClientRect(), x=cx==null ? r.width/2 : cx-r.left, y=cy==null ? r.height/2 : cy-r.top, o=dz.zoom, z=Math.max(.2, Math.min(8, o*f));
+  const px=(v.scrollLeft+x)/o, py=(v.scrollTop+y)/o; dz.zoom=z; dzDrawBg(); dzBar(); dzRender(); v.scrollLeft=px*z-x; v.scrollTop=py*z-y;
+}
+
+/* ----- Éléments du dessin → tracés (écran et PDF utilisent la même description) ----- */
+function dzMat(a, k){ const s=(a.s||1)*k, t=(a.r||0)*Math.PI/180, c=Math.cos(t), n=Math.sin(t), f=a.f ? -1 : 1; return [c*s*f, n*s*f, -n*s, c*s, a.x, a.y]; }
+const dzAp = (m, [x,y]) => [m[0]*x+m[2]*y+m[4], m[1]*x+m[3]*y+m[5]];
+function dzPins(a, k){ const m=dzMat(a, k); return DZ_SYM[a.k].n.map(p=>dzAp(m, p)); }
+function dzBox(a, k){
+  if(a.t==='s'){ const m=dzMat(a, k), [x1,y1,x2,y2]=DZ_SYM[a.k].b, P=[[x1,y1],[x2,y1],[x1,y2],[x2,y2]].map(p=>dzAp(m, p)), X=P.map(p=>p[0]), Y=P.map(p=>p[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; }
+  if(a.t==='r' || a.t==='m') return [a.x, a.y, a.x+a.w, a.y+a.h];
+  if(a.t==='t'){ const L=a.txt.split('\n'); return [a.x, a.y-a.z*.85, a.x+Math.max(...L.map(l=>l.length))*a.z*.58+2, a.y-a.z*.85+L.length*a.z*1.2]; }
+  if(a.t==='d') return [a.x-3*k, a.y-3*k, a.x+3*k, a.y+3*k];
+  const X=a.p.map(p=>p[0]), Y=a.p.map(p=>p[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)];
+}
+/** Liste de tracés : {d, s:trait, w, fill, dash, m:matrice} ou {txt, x, y, z, c, mid}. */
+function dzPrims(a, k){
+  const c=dzCss(a.c), w=(a.e||1.6)*k, vj=a.c==='vj', out=[], line=(d, o={})=>{ out.push({d, s:c, w, ...o}); if(vj) out.push({d, s:DZ_VJ2, w:w*.75, dash:[w*2.6, w*2.6], ...o}); };
+  const path=P=>P.map((p,i)=>(i?'L':'M')+dzR(p[0])+' '+dzR(p[1])).join('');
+  if(a.t==='w') line(path(a.p));
+  else if(a.t==='p') line(path(a.p));
+  else if(a.t==='a'){ const [A,B]=a.p, t=Math.atan2(B[1]-A[1], B[0]-A[0]), h=7*k+w*1.5, e=s=>[B[0]-h*Math.cos(t+s), B[1]-h*Math.sin(t+s)]; line(path(a.p)); line(path([e(.42), B, e(-.42)])); }
+  else if(a.t==='r') line(`M${dzR(a.x)} ${dzR(a.y)}h${dzR(a.w)}v${dzR(a.h)}h${dzR(-a.w)}Z`);
+  else if(a.t==='m') out.push({d:`M${dzR(a.x)} ${dzR(a.y)}h${dzR(a.w)}v${dzR(a.h)}h${dzR(-a.w)}Z`, fill:'#ffffff', mask:true});
+  else if(a.t==='d') out.push({d:`M${dzR(a.x-2.4*k)} ${dzR(a.y)}a${2.4*k} ${2.4*k} 0 1 0 ${4.8*k} 0a${2.4*k} ${2.4*k} 0 1 0 ${-4.8*k} 0Z`, fill:c});
+  else if(a.t==='t') a.txt.split('\n').forEach((l,i)=>out.push({txt:l, x:a.x, y:a.y+i*a.z*1.2, z:a.z, c, b:a.b}));
+  else if(a.t==='s'){
+    const S=DZ_SYM[a.k], m=dzMat(a, k), sc=(a.s||1)*k, lw=Math.min(a.e||1.6, 2)*k/sc;
+    S.p.forEach(d=>line(d, {m, w:lw})); (S.d||[]).forEach(d=>out.push({d, s:c, w:lw*.8, dash:[2.6,2], m}));
+    (S.x||[]).forEach(([x,y,t,z])=>{ const q=dzAp(m, [x,y]), up=dzAp(m, [0,0]); out.push({txt:t, x:q[0], y:(a.r%180 ? up[1]+y*sc : q[1]), z:z*sc, c, mid:true}); });
+    if(a.lab){ const B=dzBox(a, k); out.push({txt:a.lab, x:B[2]+4*k, y:(B[1]+B[3])/2+3.6*k*(a.s||1), z:10*k*Math.sqrt(a.s||1), c, b:true}); }
+  }
+  return out;
+}
+function dzSvg(a, k){
+  return dzPrims(a, k).map(q=>q.txt!=null ? `<text x="${dzR(q.x)}" y="${dzR(q.y)}" font-size="${dzR(q.z)}" fill="${q.c}"${q.b?' font-weight="700"':''}${q.mid?' text-anchor="middle"':''} font-family="Arial,Helvetica,sans-serif" xml:space="preserve">${dzEsc(q.txt)}</text>`
+    : `<path d="${q.d}"${q.m?` transform="matrix(${q.m.map(v=>v.toFixed(4)).join(' ')})"`:''} fill="${q.fill||'none'}"${q.s?` stroke="${q.s}" stroke-width="${dzR(q.w)}"`:''}${q.dash?` stroke-dasharray="${q.dash.map(dzR).join(' ')}" stroke-linecap="butt"`:' stroke-linecap="round"'} stroke-linejoin="round"/>`).join('');
+}
+function dzCanvas(g, a, k, scale){
+  for(const q of dzPrims(a, k)){
+    g.save(); g.scale(scale, scale);
+    if(q.txt!=null){ g.fillStyle=q.c; g.font=`${q.b?'700 ':''}${q.z}px Arial, Helvetica, sans-serif`; g.textAlign=q.mid?'center':'left'; g.fillText(q.txt, q.x, q.y); }
+    else { if(q.m) g.transform(...q.m); const P=new Path2D(q.d); if(q.fill){ g.fillStyle=q.fill; g.fill(P); } if(q.s){ g.strokeStyle=q.s; g.lineWidth=q.w; g.lineCap=q.dash?'butt':'round'; g.lineJoin='round'; g.setLineDash(q.dash||[]); g.stroke(P); } }
+    g.restore();
+  }
+}
+const dzOrder = L => [...L.filter(a=>a.t==='m'), ...L.filter(a=>a.t!=='m')]; // les caches restent sous le dessin
+
+/* ----- Affichage ----- */
+function dzRender(){
+  const s=$('dz-svg'); if(!dz.src){ s.innerHTML=''; return; }
+  const p=dzPage(), k=dzK(p), px=1/dz.zoom; s.setAttribute('viewBox', `0 0 ${p.w} ${p.h}`);
+  let h='';
+  if(dz.show) dzOrder(p.ann).forEach(a=>{
+    const i=p.ann.indexOf(a), hit=a.t==='w'||a.t==='p'||a.t==='a' ? `<path d="${a.p.map((q,j)=>(j?'L':'M')+q[0]+' '+q[1]).join('')}" fill="none" stroke="transparent" stroke-width="${Math.max(12*px, (a.e||1)*k+4*px)}" pointer-events="stroke"/>`
+      : (()=>{ const b=dzBox(a, k), e=3*px, fr=a.t==='r'; return `<rect x="${b[0]-e}" y="${b[1]-e}" width="${b[2]-b[0]+2*e}" height="${b[3]-b[1]+2*e}" ${fr ? `fill="none" stroke="transparent" stroke-width="${12*px}" pointer-events="stroke"` : 'fill="transparent" pointer-events="all"'}/>`; })();
+    h+=`<g data-a="${i}">${dzSvg(a, k)}${a.t==='m' ? `<path d="M${a.x} ${a.y}h${a.w}v${a.h}h${-a.w}Z" fill="none" stroke="#9aa5b3" stroke-width="${px}" stroke-dasharray="${4*px} ${4*px}"/>` : ''}${hit}</g>`;
+  });
+  const a=p.ann[dz.sel];
+  if(a && dz.show){
+    const b=dzBox(a, k), e=5*px; h+=`<rect x="${b[0]-e}" y="${b[1]-e}" width="${b[2]-b[0]+2*e}" height="${b[3]-b[1]+2*e}" fill="none" stroke="#0b6bcb" stroke-width="${1.2*px}" stroke-dasharray="${5*px} ${3*px}" pointer-events="none"/>`;
+    const H=a.p && a.t!=='p' ? a.p : a.t==='r'||a.t==='m' ? [[a.x+a.w, a.y+a.h]] : []; H.forEach((q,j)=>{ h+=`<circle data-h="${j}" cx="${q[0]}" cy="${q[1]}" r="${6*px}" fill="#fff" stroke="#0b6bcb" stroke-width="${2*px}" style="cursor:move"/>`; });
+  }
+  s.innerHTML=h+'<g id="dz-prev" pointer-events="none"></g>'; dzPreview();
+}
+function dzPreview(){
+  const g=$('dz-prev'); if(!g) return; const p=dzPage(), k=dzK(p), px=1/dz.zoom, m=dz.mouse; let h='';
+  if(dz.wire){ const P=m ? [...dz.wire, ...dzLeg(dz.wire[dz.wire.length-1], m)] : dz.wire; h+=dzSvg({t:'w', p:P, c:dz.color, e:dz.lw}, k); h+=`<circle cx="${dz.wire[0][0]}" cy="${dz.wire[0][1]}" r="${4*px}" fill="none" stroke="#0b6bcb" stroke-width="${1.5*px}"/>`; }
+  else if(dz.drag && dz.drag.a) h+=dzSvg(dz.drag.a, k);
+  else if(dz.tool==='sym' && dz.sym && m) h+=`<g opacity=".55">${dzSvg({t:'s', k:dz.sym, x:m[0], y:m[1], r:dz.rot, f:dz.flip, s:dz.size, c:dz.color, e:dz.lw, lab:dz.lab}, k)}</g>`;
+  if(m && m.snap) h+=`<circle cx="${m[0]}" cy="${m[1]}" r="${7*px}" fill="rgba(11,107,203,.18)" stroke="#0b6bcb" stroke-width="${2*px}"/>`;
+  g.innerHTML=h;
+}
+
+/* ----- Accrochage : extrémités des fils, bornes des symboles, points, puis le fil le plus proche ----- */
+function dzSnap(x, y, skip){
+  const p=dzPage(), k=dzK(p), R=9/dz.zoom; let best=null, bd=R; const tryP=(q, on)=>{ const d=Math.hypot(q[0]-x, q[1]-y); if(d<bd){ bd=d; best=[q[0], q[1]]; best.snap=on; } };
+  p.ann.forEach((a,i)=>{ if(i===skip) return; if(a.t==='w') a.p.forEach(q=>tryP(q, 'pt')); else if(a.t==='s') dzPins(a, k).forEach(q=>tryP(q, 'pt')); else if(a.t==='d') tryP([a.x,a.y], 'pt'); });
+  if(best) return best;
+  p.ann.forEach((a,i)=>{ if(i===skip || a.t!=='w') return; for(let j=1;j<a.p.length;j++){ const [A,B]=[a.p[j-1],a.p[j]], L=(B[0]-A[0])**2+(B[1]-A[1])**2; if(!L) continue; const t=Math.max(0, Math.min(1, ((x-A[0])*(B[0]-A[0])+(y-A[1])*(B[1]-A[1]))/L)); tryP([A[0]+t*(B[0]-A[0]), A[1]+t*(B[1]-A[1])], 'fil'); } });
+  return best || [x, y];
+}
+/** Points à ajouter pour aller de a vers m : ligne droite, ou coude à angle droit. */
+function dzLeg(a, m){
+  const q=[m[0], m[1]]; if(!dz.ortho) return [q]; const dx=Math.abs(q[0]-a[0]), dy=Math.abs(q[1]-a[1]), e=m.snap ? .01 : 7/dz.zoom;
+  if(dx<=e) return [[a[0], q[1]]]; if(dy<=e) return [[q[0], a[1]]];
+  const h=dz.hv==null ? dx>=dy : dz.hv; return h ? [[q[0], a[1]], q] : [[a[0], q[1]], q];
+}
+function dzClean(P){ const o=[]; P.forEach(p=>{ const q=[dzR(p[0]), dzR(p[1])], l=o[o.length-1], b=o[o.length-2]; if(l && l[0]===q[0] && l[1]===q[1]) return; if(b && ((b[0]===l[0] && l[0]===q[0] && (l[1]-b[1])*(q[1]-l[1])>0) || (b[1]===l[1] && l[1]===q[1] && (l[0]-b[0])*(q[0]-l[0])>0))) o.pop(); o.push(q); }); return o; }
+
+/* ----- Modifications, annuler / rétablir ----- */
+function dzPush(){ dz.undo.push(JSON.stringify([dz.cur, dzPage().ann])); if(dz.undo.length>200) dz.undo.shift(); dz.redo=[]; dz.dirty=true; }
+function dzStep(from, to){ if(!dz[from].length) return; const [c, ann]=JSON.parse(dz[from].pop()); dz[to].push(JSON.stringify([c, dz.pages[c].ann])); dz.pages[c].ann=ann; const pg=c!==dz.cur; dz.cur=c; dz.sel=-1; dz.wire=null; if(pg) dzDrawBg(); dzUI(); dzSave(); }
+function dzAdd(a, keep){ dzPush(); dzPage().ann.push(a); dz.sel=keep ? dzPage().ann.length-1 : -1; dzUI(); dzSave(); }
+function dzDel(i){ if(!dzPage().ann[i]) return; dzPush(); dzPage().ann.splice(i, 1); dz.sel=-1; dzUI(); dzSave(); }
+function dzEdit(fn){ const a=dzPage().ann[dz.sel]; if(!a) return false; dzPush(); fn(a); dzRender(); dzBar(); dzSave(); return true; }
+function dzEndWire(){ if(!dz.wire) return; const P=dzClean(dz.wire); dz.wire=null; dz.hv=null; if(P.length>1) dzAdd({t:'w', p:P, c:dz.color, e:dz.lw}); else { dzRender(); dzBar(); } }
+function dzMove(a, dx, dy){ if(a.p) a.p=a.p.map(q=>[dzR(q[0]+dx), dzR(q[1]+dy)]); else { a.x=dzR(a.x+dx); a.y=dzR(a.y+dy); } }
+
+/* ----- Texte ----- */
+function dzText(x, y, i){
+  dzEndText(); const p=dzPage(), k=dzK(p), a=i!=null ? p.ann[i] : null, z=a ? a.z : dz.txt*k, t=document.createElement('textarea'); t.id='dz-txt'; t.rows=1; t.value=a ? a.txt : ''; t.setAttribute('aria-label', 'Texte à écrire');
+  const X=a ? a.x : x, Y=a ? a.y : y; t.style.cssText=`left:${X*dz.zoom-3}px;top:${(Y-z*.95)*dz.zoom-3}px;font-size:${z*dz.zoom}px;color:${dzCss(a ? a.c : dz.color)}`;
+  t.dataset.i=i!=null ? i : ''; t.dataset.x=X; t.dataset.y=Y; t.dataset.z=z;
+  const grow=()=>{ t.style.width='40px'; t.style.width=Math.max(60, t.scrollWidth+14)+'px'; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; }; t.oninput=grow;
+  t.onkeydown=e=>{ e.stopPropagation(); if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); dzEndText(); } if(e.key==='Escape'){ t.dataset.no=1; dzEndText(); } };
+  t.onpointerdown=e=>e.stopPropagation(); $('dz-page').append(t); grow(); setTimeout(()=>{ t.focus(); t.onblur=()=>dzEndText(); }, 0);
+}
+function dzEndText(){
+  const t=$('dz-txt'); if(!t) return; t.onblur=null; t.remove(); if(t.dataset.no) return; const v=t.value.replace(/\s+$/,''), i=t.dataset.i;
+  if(i!==''){ const a=dzPage().ann[+i]; if(a && a.txt!==v){ if(!v){ dzDel(+i); return; } dzPush(); a.txt=v; dzUI(); dzSave(); } }
+  else if(v) dzAdd({t:'t', x:dzR(+t.dataset.x), y:dzR(+t.dataset.y), z:dzR(+t.dataset.z), txt:v, c:dz.color, b:true});
+}
+
+/* ----- Souris, doigt, stylet ----- */
+function dzCap(e){ try{ $('dz-svg').setPointerCapture(e.pointerId); }catch(x){} }
+function dzPos(e){ const r=$('dz-svg').getBoundingClientRect(); return [(e.clientX-r.left)/dz.zoom, (e.clientY-r.top)/dz.zoom]; }
+function dzDown(e){
+  if(!dz.src || e.button>1) return;
+  if($('dz-txt')){ dzEndText(); e.preventDefault(); return; }
+  const v=$('dz-view'); if(dz.tool==='main' || e.button===1 || dz.space){ dz.pan=[e.clientX, e.clientY, v.scrollLeft, v.scrollTop]; dzCap(e); e.preventDefault(); return; }
+  const [x,y]=dzPos(e), g=e.target.closest('[data-a]'), i=g ? +g.dataset.a : -1, h=e.target.dataset.h, p=dzPage(), T=dz.tool; e.preventDefault();
+  if(T==='gom'){ if(i>=0) dzDel(i); return; }
+  if(T==='sel'){
+    if(h!=null && p.ann[dz.sel]) dz.drag={h:+h, i:dz.sel, snap:JSON.stringify([dz.cur, p.ann])};
+    else { dz.sel=i; if(i>=0) dz.drag={i, x, y, snap:JSON.stringify([dz.cur, p.ann])}; dzRender(); dzBar(); }
+    dzCap(e); return;
+  }
+  const m=dzSnap(x, y);
+  if(T==='fil'){
+    if(!dz.wire){ dz.wire=[[m[0], m[1]]]; dz.hv=null; dz.mouse=m; dzPreview(); dzBar(); return; }
+    const l=dz.wire[dz.wire.length-1]; if(Math.hypot(l[0]-m[0], l[1]-m[1])<3/dz.zoom){ dzEndWire(); return; }
+    dz.wire.push(...dzLeg(l, m)); dz.hv=null; if(m.snap){ dz.mouse=null; dzEndWire(); } else dzPreview(); return;
+  }
+  if(T==='sym' && dz.sym){ dzAdd({t:'s', k:dz.sym, x:dzR(m[0]), y:dzR(m[1]), r:dz.rot, f:dz.flip, s:dz.size, c:dz.color, e:dz.lw, lab:dz.lab}); return; }
+  if(T==='pt'){ dzAdd({t:'d', x:dzR(m[0]), y:dzR(m[1]), c:dz.color}); return; }
+  if(T==='txt'){ dzText(x, y); return; }
+  const a=T==='libre' ? {t:'p', p:[[dzR(x), dzR(y)]]} : T==='fl' ? {t:'a', p:[[dzR(x), dzR(y)], [dzR(x), dzR(y)]]} : {t:T==='cache'?'m':'r', x:dzR(x), y:dzR(y), w:0, h:0}; a.c=dz.color; a.e=dz.lw;
+  dz.drag={a, x, y}; dzCap(e);
+}
+function dzMoveEv(e){
+  if(!dz || !dz.src) return; const v=$('dz-view');
+  if(dz.pan){ v.scrollLeft=dz.pan[2]-(e.clientX-dz.pan[0]); v.scrollTop=dz.pan[3]-(e.clientY-dz.pan[1]); return; }
+  const [x,y]=dzPos(e), d=dz.drag, p=dzPage();
+  if(d && d.a){
+    const a=d.a; if(a.t==='p') a.p.push([dzR(x), dzR(y)]); else if(a.t==='a') a.p[1]=[dzR(x), dzR(y)]; else { a.x=dzR(Math.min(x, d.x)); a.y=dzR(Math.min(y, d.y)); a.w=dzR(Math.abs(x-d.x)); a.h=dzR(Math.abs(y-d.y)); }
+    dzPreview(); return;
+  }
+  if(d){
+    const a=p.ann[d.i]; if(!a) return; d.moved=true;
+    if(d.h!=null){ if(a.p){ const m=dzSnap(x, y, d.i); a.p[d.h]=[dzR(m[0]), dzR(m[1])]; } else { a.w=dzR(Math.max(4, x-a.x)); a.h=dzR(Math.max(4, y-a.y)); } }
+    else { dzMove(a, x-d.x, y-d.y); d.x=x; d.y=y; }
+    dzRender(); return;
+  }
+  if(dz.tool==='fil' || dz.tool==='sym' || dz.tool==='pt'){ dz.mouse=dzSnap(x, y); dzPreview(); }
+}
+function dzUp(){
+  if(!dz) return; if(dz.pan){ dz.pan=null; return; } const d=dz.drag; dz.drag=null; if(!d) return;
+  if(d.a){ const a=d.a, b=dzBox(a, 1); if(b[2]-b[0]+b[3]-b[1]>4/dz.zoom) dzAdd(a); else dzRender(); return; }
+  if(d.moved){ dz.undo.push(d.snap); dz.redo=[]; dz.dirty=true; dzUI(); dzSave(); }
+}
+function dzKey(e){
+  if(!dz || !$('dz') || $('dz').hidden || !$('ov').hidden) return;
+  const inp=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type!=='range'; if(inp){ if(e.type==='keydown') e.stopPropagation(); return; }
+  if(e.type==='keyup'){ if(e.key===' ') dz.space=false; return; }
+  const K=e.key.length===1 ? e.key.toLowerCase() : e.key, ctrl=e.ctrlKey||e.metaKey, done=()=>{ e.preventDefault(); e.stopPropagation(); };
+  if(ctrl && K==='z'){ done(); if(dz.wire){ dz.wire.pop(); if(!dz.wire.length) dz.wire=null; dzPreview(); dzBar(); } else dzStep(e.shiftKey?'redo':'undo', e.shiftKey?'undo':'redo'); return; }
+  if(ctrl && K==='y'){ done(); dzStep('redo', 'undo'); return; }
+  if(ctrl && K==='d'){ done(); const a=dzPage()?.ann[dz.sel]; if(a){ const b=JSON.parse(JSON.stringify(a)); dzMove(b, 12, 12); dzAdd(b, true); } return; }
+  if(ctrl || e.altKey){ e.stopPropagation(); return; }
+  if(K==='Enter' && dz.wire){ done(); dzEndWire(); return; }
+  if(K===' ' && e.target.tagName!=='BUTTON'){ done(); if(dz.wire){ const l=dz.wire[dz.wire.length-1], m=dz.mouse||l; dz.hv=!(dz.hv==null ? Math.abs(m[0]-l[0])>=Math.abs(m[1]-l[1]) : dz.hv); dzPreview(); } else dz.space=true; return; }
+  if(K==='Escape'){ done(); if(dz.wire){ dz.wire=null; dzPreview(); dzBar(); } else if(dz.tool==='sym') dzTool('sel'); else { dz.sel=-1; dzRender(); dzBar(); } return; }
+  if(K==='Delete' || K==='Backspace'){ done(); dzDel(dz.sel); return; }
+  if(/^Arrow/.test(K) && dz.sel>=0){ done(); const s=e.shiftKey ? 8 : .5, D={ArrowLeft:[-s,0], ArrowRight:[s,0], ArrowUp:[0,-s], ArrowDown:[0,s]}[K]; dzEdit(a=>dzMove(a, ...D)); return; }
+  if(K==='r' && (dz.tool==='sym' || dzPage()?.ann[dz.sel]?.t==='s')){ done(); dzTurn(); return; }
+  if(K==='m'){ done(); dzMirror(); return; }
+  if(e.target.tagName==='BUTTON' && K==='Enter') { e.stopPropagation(); return; }
+  const t=DZ_TOOLS.find(t=>t[2].toLowerCase()===K); if(t){ done(); dzTool(t[0]); return; }
+  e.stopPropagation();
+}
+function dzTurn(){ if(!dzEdit(a=>{ if(a.t==='s') a.r=((a.r||0)+90)%360; })) { dz.rot=(dz.rot+90)%360; dzPreview(); } }
+function dzMirror(){ if(!dzEdit(a=>{ if(a.t==='s') a.f=!a.f; })) { dz.flip=!dz.flip; dzPreview(); } }
+function dzTool(t, sym){ dzEndWire(); dzEndText(); dz.tool=t; dz.sym=sym||null; dz.mouse=null; if(t!=='sel') dz.sel=-1; dzUI(); }
+
+/* ----- Interface ----- */
+function dzMsg(t, ms){ const m=$('dz-msg'); if(!m) return; m.textContent=t; m.hidden=!t; clearTimeout(m._t); if(ms) m._t=setTimeout(()=>{ m.hidden=true; }, ms); }
+function dzBuild(){
+  const d=document.createElement('div'); d.id='dz'; d.hidden=true; d.setAttribute('role','region'); d.setAttribute('aria-label','Dessiner une correction sur un PDF');
+  const ic=p=>`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const sy=k=>{ const S=DZ_SYM[k], [x1,y1,x2,y2]=S.b, z=Math.max(x2-x1, y2-y1)+6, cx=(x1+x2)/2, cy=(y1+y2)/2; return `<svg viewBox="${cx-z/2} ${cy-z/2} ${z} ${z}" width="34" height="34" aria-hidden="true">${S.p.map(p=>`<path d="${p}" fill="none" stroke="currentColor" stroke-width="${z/26}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${(S.d||[]).map(p=>`<path d="${p}" fill="none" stroke="currentColor" stroke-width="${z/32}" stroke-dasharray="3 2"/>`).join('')}${(S.x||[]).map(([x,y,t,s])=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="currentColor">${t}</text>`).join('')}</svg>`; };
+  d.innerHTML=`<div class="dz-top">
+    <button class="btn" id="dz-x">← Fermer</button>
+    <label class="btn prof" for="dz-file">Ouvrir un PDF</label><input type="file" id="dz-file" accept=".pdf,application/pdf,image/png,image/jpeg" hidden>
+    <b id="dz-name"></b>
+    <span class="grp" id="dz-nav"><button class="btn sm" id="dz-prev-p" aria-label="Page précédente">◀</button><span id="dz-pn"></span><button class="btn sm" id="dz-next-p" aria-label="Page suivante">▶</button></span>
+    <span class="grp"><button class="btn sm" id="dz-zo" aria-label="Réduire">−</button><span id="dz-zl"></span><button class="btn sm" id="dz-zi" aria-label="Agrandir">+</button><button class="btn sm" id="dz-zf">Ajuster</button></span>
+    <span class="grp"><button class="btn sm" id="dz-u" title="Annuler (Ctrl+Z)">↶ Annuler</button><button class="btn sm" id="dz-r" title="Rétablir (Ctrl+Y)">↷ Rétablir</button></span>
+    <button class="btn sm" id="dz-eye" aria-pressed="true">Dessin affiché</button>
+    <span class="spacer"></span>
+    <button class="btn prof" id="dz-send" title="Créer un exercice de câblage avec cette page : document d'origine pour l'élève, correction pour le professeur">Envoyer dans l'atelier</button>
+    <button class="btn primary" id="dz-pdf">Générer la correction (PDF)</button></div>
+  <div class="dz-main"><div class="dz-side">
+    <div class="dz-tools" role="group" aria-label="Outils">${DZ_TOOLS.map(([k,t,s,p])=>`<button data-t="${k}" title="${t} (${s})">${ic(p)}<span>${t}</span></button>`).join('')}</div>
+    <div class="dz-l">Couleur</div><div class="dz-cols">${COLORS.map(c=>`<button class="sw${c.id==='vj'?' vj':''}" data-c="${c.id}" title="${c.name}" aria-label="${c.name}"${c.id==='vj'?'':` style="background:${c.css}"`}></button>`).join('')}</div>
+    <div class="dz-l">Épaisseur</div><div class="dz-seg" id="dz-lw">${[[.9,'Fin'],[1.6,'Moyen'],[2.8,'Épais']].map(([v,t])=>`<button data-w="${v}">${t}</button>`).join('')}</div>
+    <label class="dz-ck"><input type="checkbox" id="dz-or" checked> Fils à angles droits</label>
+    <div id="dz-psym"><div class="dz-l">Taille du symbole</div><input type="range" id="dz-sz" min="0.4" max="2.5" step="0.1" aria-label="Taille du symbole">
+      <label class="dz-l">Repère (KM1, S2…)<input type="text" id="dz-lab" maxlength="30" autocomplete="off"></label>
+      <div class="dz-seg"><button id="dz-turn">⟳ Tourner</button><button id="dz-mir">⇋ Retourner</button></div></div>
+    <div id="dz-ptxt"><label class="dz-l">Taille du texte<input type="range" id="dz-tz" min="6" max="40" step="1"></label></div>
+    <div class="dz-l">Symboles</div><div class="dz-syms" role="group" aria-label="Symboles">${Object.entries(DZ_SYM).map(([k,S])=>`<button data-s="${k}" title="${dzEsc(S.t)}" aria-label="${dzEsc(S.t)}">${sy(k)}</button>`).join('')}</div>
+  </div>
+  <div class="dz-view" id="dz-view"><div id="dz-empty"></div><div id="dz-page"><canvas id="dz-bg"></canvas><svg id="dz-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div></div>
+  <div class="dz-foot"><span id="dz-help"></span><button class="btn sm primary" id="dz-end" hidden>Terminer le fil</button><b id="dz-msg" hidden role="status"></b></div>`;
+  document.body.append(d);
+  const on=(i, f)=>{ $(i).onclick=f; };
+  on('dz-x', dzClose); on('dz-zo', ()=>dzZoom(1/1.25)); on('dz-zi', ()=>dzZoom(1.25)); on('dz-zf', ()=>{ dzFit(); dzDrawBg(); dzRender(); dzBar(); }); on('dz-u', ()=>dzStep('undo','redo')); on('dz-r', ()=>dzStep('redo','undo'));
+  on('dz-prev-p', ()=>dzGo(-1)); on('dz-next-p', ()=>dzGo(1)); on('dz-eye', ()=>{ dz.show=!dz.show; dz.sel=-1; dzUI(); }); on('dz-pdf', dzAskPdf); on('dz-send', dzSend); on('dz-turn', dzTurn); on('dz-mir', dzMirror); on('dz-end', dzEndWire);
+  $('dz-file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) dzAskLoad(f); };
+  d.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>dzTool(b.dataset.t)); d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>dzTool('sym', b.dataset.s));
+  d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ dz.color=b.dataset.c; dzEdit(a=>{ a.c=dz.color; }); dzBar(); dzPreview(); });
+  d.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ dz.lw=+b.dataset.w; dzEdit(a=>{ a.e=dz.lw; }); dzBar(); dzPreview(); });
+  $('dz-or').onchange=e=>{ dz.ortho=e.target.checked; };
+  $('dz-sz').onchange=e=>{ dz.size=+e.target.value; dzEdit(a=>{ if(a.t==='s') a.s=dz.size; }); }; $('dz-sz').oninput=e=>{ dz.size=+e.target.value; dzPreview(); };
+  $('dz-tz').onchange=e=>{ dz.txt=+e.target.value; dzEdit(a=>{ if(a.t==='t') a.z=dzR(dz.txt*dzK(dzPage())); }); };
+  $('dz-lab').oninput=e=>{ dz.lab=e.target.value; }; $('dz-lab').onchange=e=>{ const v=e.target.value.trim(); dz.lab=v; dzEdit(a=>{ if(a.t==='s') a.lab=v; }); };
+  const s=$('dz-svg'); s.onpointerdown=dzDown; s.onpointermove=dzMoveEv; s.onpointerup=dzUp; s.onpointercancel=()=>{ dz.drag=null; dz.pan=null; dzRender(); }; s.onpointerleave=()=>{ if(dz && !dz.drag && !dz.wire){ dz.mouse=null; dzPreview(); } };
+  s.ondblclick=e=>{ if(dz.wire){ dzEndWire(); return; } const g=e.target.closest('[data-a]'), a=g && dzPage().ann[+g.dataset.a]; if(a && a.t==='t' && dz.tool==='sel') dzText(0, 0, +g.dataset.a); };
+  s.oncontextmenu=e=>{ e.preventDefault(); dzEndWire(); };
+  const v=$('dz-view'); v.addEventListener('wheel', e=>{ if(!e.ctrlKey || !dz.src) return; e.preventDefault(); dzZoom(e.deltaY<0 ? 1.15 : 1/1.15, e.clientX, e.clientY); }, {passive:false});
+  v.ondragover=e=>{ e.preventDefault(); v.classList.add('over'); }; v.ondragleave=()=>v.classList.remove('over'); v.ondrop=e=>{ e.preventDefault(); v.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) dzAskLoad(f); };
+  document.addEventListener('keydown', dzKey, true); document.addEventListener('keyup', dzKey, true);
+}
+function dzGo(n){ const i=dz.cur+n; if(i<0 || i>=dz.pages.length) return; dzEndWire(); dzEndText(); dz.cur=i; dz.sel=-1; $('dz-view').scrollTop=0; dzDrawBg(); dzUI(); dzSave(); }
+function dzBar(){
+  const on=!!dz.src, a=on ? dzPage().ann[dz.sel] : null, T=dz.tool, d=$('dz');
+  $('dz-name').textContent=on ? dz.name : ''; $('dz-pn').textContent=on ? `page ${dz.cur+1} / ${dz.pages.length}` : ''; $('dz-zl').textContent=on ? Math.round(dz.zoom*100)+' %' : '';
+  $('dz-nav').hidden=!on || dz.pages.length<2; $('dz-zl').parentNode.hidden=!on; $('dz-u').parentNode.hidden=!on; $('dz-eye').hidden=!on; $('dz-prev-p').disabled=!dz.cur; $('dz-next-p').disabled=dz.cur>=dz.pages.length-1; ['dz-zo','dz-zi','dz-zf','dz-eye','dz-pdf','dz-send'].forEach(i=>{ $(i).disabled=!on; });
+  $('dz-u').disabled=!dz.undo.length; $('dz-r').disabled=!dz.redo.length; $('dz-eye').setAttribute('aria-pressed', dz.show); $('dz-eye').textContent=dz.show ? 'Dessin affiché' : 'Dessin masqué';
+  d.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===T)); d.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed', T==='sym' && b.dataset.s===dz.sym));
+  const c=a && a.c || dz.color, w=a && a.e || dz.lw; d.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.c===c)); d.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.w===w));
+  $('dz-psym').hidden=!(T==='sym' || a && a.t==='s'); $('dz-ptxt').hidden=!(T==='txt' || a && a.t==='t');
+  if(document.activeElement!==$('dz-lab')) $('dz-lab').value=a && a.t==='s' ? a.lab||'' : dz.lab; $('dz-sz').value=a && a.t==='s' ? a.s : dz.size; $('dz-tz').value=a && a.t==='t' ? a.z/dzK(dzPage()) : dz.txt;
+  $('dz-help').textContent=on ? (T==='sym' && dz.sym ? DZ_SYM[dz.sym].t+' : ' : '')+DZ_HELP[T] : ''; $('dz-end').hidden=!dz.wire; $('dz-svg').style.cursor={sel:'default', main:'grab', txt:'text', gom:'pointer'}[T]||'crosshair'; $('dz-svg').style.touchAction='none';
+}
+function dzUI(){
+  const on=!!dz.src, e=$('dz-empty'); $('dz-page').hidden=!on; e.hidden=on;
+  if(!on){
+    const r=dz.draft; e.innerHTML=`<div class="dz-drop"><h2>Dessiner une correction</h2><p>1. Ouvrez le PDF sans la solution (ou une image), ou glissez-le ici.<br>2. Dessinez la solution par-dessus : fils, symboles, textes.<br>3. Générez la correction en PDF, ou envoyez la page dans l'atelier.</p>
+      <div class="row"><label class="btn primary" for="dz-file">Ouvrir un PDF</label>${r ? `<button class="btn" id="dz-back">Reprendre « ${dzEsc(r.name)} »</button>` : ''}</div><p class="note">Pour modifier une correction déjà générée, ouvrez son PDF : le dessin redevient modifiable.</p></div>`;
+    if(r) $('dz-back').onclick=()=>dzSet(r.name, r.kind, r.src, r.ann, r.cur).catch(()=>dzMsg('Le brouillon n\'a pas pu être ouvert (connexion internet nécessaire).', 8000));
+  } else if($('dz-page').clientWidth===0 || !$('dz-page').style.width || Math.abs(parseFloat($('dz-page').style.width)-dzPage().w*dz.zoom)>1) dzDrawBg();
+  dzRender(); dzBar();
+}
+const dzAny = () => dz.pages.some(p=>p.ann.length);
+function dzAskLoad(f){
+  if(!dz.src || !dz.dirty || !dzAny()){ dzLoad(f); return; }
+  modal(`<h2 id="ovtitle">Ouvrir un autre document ?</h2><p>Le dessin en cours sur « ${dzEsc(dz.name)} » n'a pas été enregistré en PDF depuis sa dernière modification. Il sera perdu.</p><div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn danger" data-x="yes">Ouvrir quand même</button></div>`, {no:closeModal, yes:()=>{ closeModal(); dzLoad(f); }}, 'no');
+}
+
+/* ----- Correction en PDF ----- */
+async function dzImage(i, max, withDraw, stamp){
+  const p=dz.pages[i], k=dzK(p), c=document.createElement('canvas'), s=max/Math.max(p.w, p.h); await dzPaint(c, i, s); const g=c.getContext('2d');
+  if(withDraw) dzOrder(p.ann).forEach(a=>dzCanvas(g, a, k, s)); else p.ann.filter(a=>a.t==='m').forEach(a=>dzCanvas(g, a, k, s));
+  if(stamp){ g.fillStyle='#e3241f'; g.font=`700 ${15*k*s}px Arial, Helvetica, sans-serif`; g.textAlign='right'; g.fillText('CORRIGÉ', (p.w-14*k)*s, 22*k*s); }
+  return c;
+}
+/** PDF : une image par page, plus le document d'origine et le dessin en pièces jointes. */
+function dzPdfBytes(pages, files, title){
+  const enc=new TextEncoder(), parts=[], off=[]; let len=0; const add=x=>{ const b=typeof x==='string' ? enc.encode(x) : x; parts.push(b); len+=b.length; }, obj=(n, f)=>{ off[n]=len; add(n+' 0 obj\n'); f(); add('\nendobj\n'); };
+  const hex=s=>'<FEFF'+[...Array(s.length)].map((_,i)=>s.charCodeAt(i).toString(16).padStart(4,'0')).join('').toUpperCase()+'>', n0=4, np=pages.length, nf=n0+3*np, total=nf+2*files.length;
+  add('%PDF-1.7\n'); add(new Uint8Array([37,226,227,207,211,10]));
+  obj(1, ()=>add(`<</Type/Catalog/Pages 2 0 R/Names<</EmbeddedFiles<</Names[${files.map((f,i)=>`(${f.name}) ${nf+2*i} 0 R`).join(' ')}]>>>>>>`));
+  obj(2, ()=>add(`<</Type/Pages/Count ${np}/Kids[${pages.map((_,i)=>`${n0+3*i} 0 R`).join(' ')}]>>`));
+  obj(3, ()=>add(`<</Title ${hex(title)}/Producer(Queneau Electro - Atelier electricite)>>`));
+  pages.forEach((p,i)=>{
+    const a=n0+3*i, w=p.w.toFixed(2), h=p.h.toFixed(2), s=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+    obj(a, ()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`));
+    obj(a+1, ()=>add(`<</Length ${s.length}>>stream\n${s}\nendstream`));
+    obj(a+2, ()=>{ add(`<</Type/XObject/Subtype/Image/Width ${p.iw}/Height ${p.ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpg.length}>>stream\n`); add(p.jpg); add('\nendstream'); });
+  });
+  files.forEach((f,i)=>{ const a=nf+2*i; obj(a, ()=>add(`<</Type/Filespec/F(${f.name})/UF(${f.name})/EF<</F ${a+1} 0 R>>>>`)); obj(a+1, ()=>{ add(`<</Type/EmbeddedFile/Length ${f.data.length}/Params<</Size ${f.data.length}>>>>stream\n`); add(f.data); add('\nendstream'); }); });
+  const x=len; add(`xref\n0 ${total}\n0000000000 65535 f \n`); for(let i=1;i<total;i++) add(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  add(`trailer\n<</Size ${total}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${x}\n${'%%'}EOF\n`);
+  const out=new Uint8Array(len); let o=0; parts.forEach(b=>{ out.set(b, o); o+=b.length; }); return out;
+}
+async function dzMakePdf(list, stamp){
+  const P=[]; for(const i of list){ const p=dz.pages[i], c=await dzImage(i, Math.min(4200, Math.max(p.w, p.h)*300/72), true, stamp), b=await new Promise(r=>c.toBlob(r, 'image/jpeg', .9)); P.push({w:p.w, h:p.h, iw:c.width, ih:c.height, jpg:new Uint8Array(await b.arrayBuffer())}); c.width=c.height=1; }
+  const J=new TextEncoder().encode(JSON.stringify({format:'atelier-dessin', version:1, name:dz.name, kind:dz.kind, ann:dz.pages.map(p=>p.ann)}));
+  return dzPdfBytes(P, [{name:'atelier-dessin.json', data:J}, {name:'atelier-original.bin', data:dz.src}], dz.name+' - correction');
+}
+function dzAskPdf(){
+  dzEndWire(); dzEndText(); const drawn=dz.pages.map((p,i)=>p.ann.length ? i : -1).filter(i=>i>=0), many=dz.pages.length>1;
+  if(!drawn.length){ dzMsg('Dessinez d\'abord la solution sur le document.', 5000); return; }
+  modal(`<h2 id="ovtitle">Générer la correction</h2><label class="field">Nom du fichier<input type="text" id="dzf-n" value="${dzEsc(dz.name)} - correction" maxlength="120"></label>
+    ${many ? `<div class="field">Pages<label class="check"><input type="radio" name="dzf-p" value="all" checked> Tout le document (${dz.pages.length} pages)</label><label class="check"><input type="radio" name="dzf-p" value="some"> Seulement les pages dessinées (${drawn.map(i=>i+1).join(', ')})</label></div>` : ''}
+    <label class="check"><input type="checkbox" id="dzf-s" checked> Ajouter la mention « CORRIGÉ » en haut à droite</label><p class="err" id="dzf-e"></p>
+    <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes" id="dzf-go">Générer le PDF</button></div>`,
+    {no:closeModal, yes:async ()=>{
+      const some=many && $('ovbox').querySelector('[name=dzf-p]:checked').value==='some', stamp=$('dzf-s').checked, n=($('dzf-n').value.trim()||'correction').replace(/[\\/:*?"<>|]+/g,' ').replace(/\.pdf$/i,''); $('dzf-go').disabled=true; $('dzf-go').textContent='Préparation…';
+      try{ const b=await dzMakePdf(some ? drawn : dz.pages.map((_,i)=>i), stamp); closeModal(); download(b, n+'.pdf', 'application/pdf'); dz.dirty=false; dzMsg(`« ${n}.pdf » créé (${(b.length/1e6).toFixed(1).replace('.',',')} Mo).`, 8000); }
+      catch(e){ if($('dzf-e')){ $('dzf-e').textContent='Le PDF n\'a pas pu être créé : '+e.message; $('dzf-go').disabled=false; $('dzf-go').textContent='Générer le PDF'; } }
+    }}, 'no');
+}
+/** Nouvel exercice de câblage : page d'origine pour l'élève, page corrigée pour le professeur. */
+async function dzSend(){
+  dzEndWire(); dzEndText(); if(!dzPage().ann.length){ dzMsg('Dessinez d\'abord la solution sur cette page.', 5000); return; }
+  dzMsg('Envoi dans l\'atelier…');
+  try{
+    const p=dzPage(), s=1440/p.w, E=await dzImage(dz.cur, Math.max(p.w, p.h)*s, false), P=await dzImage(dz.cur, Math.max(p.w, p.h)*s, true), pg=dz.pages.length>1 ? ` (page ${dz.cur+1})` : '';
+    newExo(null); Object.assign(ex, {title:dz.name+pg, imgE:E.toDataURL('image/jpeg',.88), imgP:P.toDataURL('image/jpeg',.88), w:E.width, h:E.height, srcE:dz.name+pg, srcP:dz.name+pg+' – correction'});
+    persist(ex); buildTabs(); dzMsg(''); dzClose(); hideHome(); selectEx(ex.id); refreshTeacher(true); flash('Exercice créé. Placez les bornes, puis tracez la solution.');
+  }catch(e){ dzMsg('L\'envoi n\'a pas pu se faire : '+e.message, 8000); }
+}
+if($('tp-draw')) $('tp-draw').onclick=dzOpen;
 
 /* ---------- Démarrage ---------- */
 (async function start(){
