@@ -470,8 +470,9 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 .iv-hint{font-size:14px}
 .iv-msg{flex-basis:100%;margin:0;padding:6px 10px;border-radius:6px;font-size:14.5px;font-weight:600}
 .iv-msg.vide{visibility:hidden}.iv-msg.ok{background:var(--ok-soft);color:var(--ok)}.iv-msg.bad{background:var(--bad-soft);color:var(--bad)}.iv-msg.warn{background:var(--warn-soft);color:var(--warn)}.iv-msg.info{background:var(--bg)}
-.iv-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
-.iv-main:has(#iv-res:not([hidden])){grid-template-columns:minmax(0,.8fr) minmax(0,1fr) 290px}
+.iv-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--s,45fr)) 14px minmax(0,var(--p,55fr));grid-template-rows:minmax(0,1fr)}
+.iv-main:has(#iv-res:not([hidden])){grid-template-columns:minmax(0,var(--s,45fr)) 14px minmax(0,var(--p,55fr)) 298px}#iv-res{margin-left:8px}
+#iv-split{cursor:col-resize;touch-action:none;display:grid;place-items:center;border-radius:6px}#iv-split::before{content:'';width:6px;height:64px;border-radius:3px;background:var(--muted);opacity:.55}#iv-split:hover::before,#iv-split.on::before,#iv-split:focus-visible::before{background:var(--accent);opacity:1;height:120px}#iv-split:focus-visible{outline:2px solid var(--accent)}
 .iv-pane{position:relative;background:#fff;border:2px solid var(--line);border-radius:8px;min-width:0;min-height:0;overflow:hidden}
 .iv-pane.pen,.iv-pane.act{border-color:var(--accent)}
 .iv-pane svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Arial,Helvetica,sans-serif}
@@ -502,7 +503,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 #iv-res .ok{background:var(--ok-soft)}#iv-res .warn{background:var(--warn-soft)}#iv-res .bad{background:var(--bad-soft)}
 .iv-sc{display:flex;justify-content:space-between;gap:8px}
 .iv-tab{border-collapse:collapse}.iv-tab td{border:1px solid var(--line);padding:4px 10px}
-@media (max-width:860px){.iv-tabs{display:inline-flex}.iv-main,.iv-main:has(#iv-res:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.iv-main:has(#iv-res:not([hidden])){grid-template-rows:minmax(0,1fr) minmax(0,38%)}.iv[data-pane="p"] #iv-s,.iv[data-pane="s"] #iv-p{display:none}.iv-c{padding:4px 7px}.iv-steps span{width:20px;height:20px}}
+@media (max-width:860px){#iv-split{display:none}#iv-res{margin:8px 0 0}.iv-tabs{display:inline-flex}.iv-main,.iv-main:has(#iv-res:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.iv-main:has(#iv-res:not([hidden])){grid-template-rows:minmax(0,1fr) minmax(0,38%)}.iv[data-pane="p"] #iv-s,.iv[data-pane="s"] #iv-p{display:none}.iv-c{padding:4px 7px}.iv-steps span{width:20px;height:20px}}
 #iv-pv{pointer-events:none}#iv-pv path{fill:none;stroke-linejoin:round;stroke-linecap:round}#iv-pv .gh{stroke:#0b6bcb;stroke-width:3;stroke-dasharray:7 6}#iv-pv circle{fill:#fff;stroke:#0b6bcb;stroke-width:2}
 </style>
 
@@ -3819,18 +3820,19 @@ function indRender(){
   if(iv.ex!==key){ Object.assign(iv, {ex:key, from:null, pts:[], mouse:null, sel:-1, msg:null, bad:null, pane:mode==='work' ? 'p' : 'p', z:{}}); if(mode==='work' && iWs().some(w=>!w.d)) iv.pane=iStepOf(iPend(iWs()))===3 ? 's' : 'p'; }
   const m=$('qz-main');
   m.innerHTML=`<div class="iv">${mode==='copy' ? copyHeadHTML() : ''}<div class="iv-top"><b>${esc(ex.title)}</b>${iTitleMeta(mode, d)}<span class="spacer"></span><button class="btn sm" id="iv-rule">Règles</button><span class="iv-tabs"><button class="btn sm" data-pane="s">Schéma</button><button class="btn sm" data-pane="p">Platine</button></span></div>
-    <div id="iv-bar"></div><div class="iv-main"><div class="iv-pane" id="iv-s"><svg viewBox="0 0 ${A.w} ${A.h}" aria-label="Schéma à surligner">${iSchema(A)}</svg></div><div class="iv-pane" id="iv-p"><svg viewBox="${IND_VB.join(' ')}" aria-label="Platine à câbler"><image href="${IND_IMG}" x="336" y="0" width="1240" height="1336" preserveAspectRatio="none"/>
+    <div id="iv-bar"></div><div class="iv-main"><div class="iv-pane" id="iv-s"><svg viewBox="0 0 ${A.w} ${A.h}" aria-label="Schéma à surligner">${iSchema(A)}</svg></div><div id="iv-split" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Séparation entre le schéma et la platine" aria-valuemin="15" aria-valuemax="85" title="Glisser pour agrandir le schéma ou la platine (double-clic : réglage d'origine)"></div><div class="iv-pane" id="iv-p"><svg viewBox="${IND_VB.join(' ')}" aria-label="Platine à câbler"><image href="${IND_IMG}" x="336" y="0" width="1240" height="1336" preserveAspectRatio="none"/>
       <g class="tag"><rect x="1484" y="246" width="42" height="24"/><text x="1505" y="265" text-anchor="middle">Q0</text>${['2','4','6'].map((t, i)=>`<text class="tn" x="${1482+35*i}" y="222" text-anchor="middle">${t}</text>`).join('')}<rect x="1150" y="288" width="1" height="1" opacity="0"/></g><g id="iv-w"></g><g id="iv-pv"></g><g id="iv-l"></g><g id="iv-t"></g></svg></div><div id="iv-res"></div></div></div>`;
   if(mode==='copy') bindCopyHead();
   if($('qz-test')) $('qz-test').onclick=()=>setTeacher(false, true);
   if($('qz-again')) $('qz-again').onclick=qcmAgain;
   $('iv-rule').onclick=iRules;
   m.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{ iv.pane=b.dataset.pane; iPane(); });
+  iSplit();
   iZoom('s', [0, 0, A.w, A.h]); iZoom('p', IND_VB);
   iUpd();
   if(mode==='work' && !d.a[iQ().id].w.length && !d.ivu){ d.ivu=1; iRules(); }
 }
-function iPane(){ const v=$('qz-main').querySelector('.iv'); if(!v) return; v.dataset.pane=iv.pane; v.querySelectorAll('[data-pane]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pane===iv.pane)); }
+function iPane(){ const v=$('qz-main').querySelector('.iv'); if(!v) return; setTimeout(iFit, 0); v.dataset.pane=iv.pane; v.querySelectorAll('[data-pane]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pane===iv.pane)); }
 /* numéros proposés : ceux du schéma et quelques intrus */
 function iNums(A){ const s=new Set(A.nets.map(n=>n.n)); (A.nets.some(n=>n.n==='1') ? ['3','10','11'] : ['L14','N']).forEach(x=>s.add(x)); return [...s].sort((a, b)=>(/^\d/.test(a) ? 1 : 0)-(/^\d/.test(b) ? 1 : 0) || a.localeCompare(b, 'fr', {numeric:true})); }
 function iBar(mode, ws){
@@ -3873,7 +3875,7 @@ function iUpd(){
   ws.forEach((w, i)=>w.h.forEach(t=>{ hl.set(t, 1); if(iv.mark && !iv.mark.w[i].h) badH.add(t); }));
   $('iv-hl').innerHTML=[...hl.keys()].filter(t=>A.tr[t]).map(t=>`<path d="M${A.tr[t].pts.map(q=>q.join(' ')).join(' L')}" class="${cur.has(t) ? 'cur' : ''}${badH.has(t) ? ' ko' : ''}"/>`).join('');
   $('iv-s').classList.toggle('pen', st===3); $('iv-p').classList.toggle('act', st===1 || st===2);
-  $('iv-res').innerHTML=iv.mark ? iResults(A, ws, iv.mark) : ''; $('iv-res').hidden=!iv.mark;
+  $('iv-res').innerHTML=iv.mark ? iResults(A, ws, iv.mark) : ''; $('iv-res').hidden=!iv.mark; iFit();
   $('iv-res').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ iv.sel=iv.sel===+b.dataset.i ? -1 : +b.dataset.i; iUpd(); });
 }
 function iResults(A, ws, R){
@@ -3896,15 +3898,37 @@ function iRules(){
     <div class="actions"><button class="btn primary" data-x="ok">Compris</button></div>`, {ok:closeModal}, 'ok');
 }
 
+/* ----- séparation mobile : part du schéma en %, retenue sur ce poste ----- */
+const IND_SPLIT0 = 45;
+function iFit(){ Object.values(iv.rs||{}).forEach(f=>f()); }
+function iSplit(){
+  const g=$('qz-main').querySelector('.iv-main'), b=$('iv-split'); let on=false, v=IND_SPLIT0;
+  try{ v=+localStorage.getItem('atelier-ind-split')||IND_SPLIT0; }catch(e){}
+  const put=(x, keep)=>{ v=Math.max(15, Math.min(85, Math.round(x*10)/10)); g.style.setProperty('--s', v+'fr'); g.style.setProperty('--p', (100-v)+'fr'); b.setAttribute('aria-valuenow', Math.round(v)); iFit(); if(keep) try{ localStorage.setItem('atelier-ind-split', v); }catch(e){} };
+  put(v);
+  b.onpointerdown=e=>{ if(e.button>0) return; e.preventDefault(); on=true; b.classList.add('on'); try{ b.setPointerCapture(e.pointerId); }catch(x){} };
+  b.onpointermove=e=>{ if(!on) return; const l=$('iv-s').getBoundingClientRect().left, q=$('iv-p').getBoundingClientRect().right; put((e.clientX-l)/(q-l)*100); };
+  b.onpointerup=b.onpointercancel=()=>{ if(!on) return; on=false; b.classList.remove('on'); put(v, true); };
+  b.ondblclick=()=>put(IND_SPLIT0, true);
+  b.onkeydown=e=>{ const d={ArrowLeft:-3, ArrowRight:3}[e.key]; if(d){ e.preventDefault(); put(v+d, true); } else if(e.key==='Home'){ e.preventDefault(); put(IND_SPLIT0, true); } };
+}
+
 /* ----- zoom, déplacement, clics ----- */
 function iZoom(k, base){
-  const box=$('iv-'+k), svg=box.querySelector('svg'), cur=iv.z[k] || (iv.z[k]=base.slice()), pts=new Map(); let pin=null, dn=null, pen=false;
-  const set=()=>{ const z=iv.z[k]; z[2]=Math.min(base[2], Math.max(base[2]/8, z[2])); z[3]=z[2]*base[3]/base[2]; z[0]=Math.max(base[0], Math.min(base[0]+base[2]-z[2], z[0])); z[1]=Math.max(base[1], Math.min(base[1]+base[3]-z[3], z[1])); svg.setAttribute('viewBox', z.join(' ')); };
+  const box=$('iv-'+k), svg=box.querySelector('svg'), pts=new Map(); let pin=null, dn=null, pen=false;
+  /* vue = [x, y, largeur, hauteur] ; fit = vue entière ; pw = largeur du volet quand la vue a été réglée */
+  if(!iv.z[k]){ iv.z[k]=base.slice(); iv.z[k].fit=true; }
+  const wMax=()=>{ const h=svg.clientHeight/Math.max(1, svg.clientWidth); return Math.max(base[2], base[3]/h); };
+  const set=()=>{ const z=iv.z[k], W=svg.clientWidth, H=svg.clientHeight; if(!W || !H) return; const m=wMax();
+    z[2]=z.fit ? m : Math.min(m, Math.max(base[2]/8, z[2])); if(z[2]>=m-.01) z.fit=true; z[3]=z[2]*H/W; z.pw=W;
+    [0,1].forEach(i=>{ const t=base[i+2], v=z[i+2]; z[i]=v>=t ? base[i]-(v-t)/2 : Math.max(base[i], Math.min(base[i]+t-v, z[i])); });
+    svg.setAttribute('viewBox', z.join(' ')); };
   const at=e=>{ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; const r=p.matrixTransform(svg.getScreenCTM().inverse()); return [r.x, r.y]; };
-  const zoom=(f, c)=>{ const z=iv.z[k], w=Math.min(base[2], Math.max(base[2]/8, z[2]/f)), r=w/z[2]; z[0]=c[0]-(c[0]-z[0])*r; z[1]=c[1]-(c[1]-z[1])*r; z[2]=w; set(); };
+  const zoom=(f, c)=>{ const z=iv.z[k], w=Math.min(wMax(), Math.max(base[2]/8, z[2]/f)), r=w/z[2]; z.fit=false; z[0]=c[0]-(c[0]-z[0])*r; z[1]=c[1]-(c[1]-z[1])*r; z[2]=w; set(); };
   set();
   const b=document.createElement('div'); b.className='iv-z'; b.innerHTML='<button class="btn sm" aria-label="Agrandir">+</button><button class="btn sm" aria-label="Réduire">−</button><button class="btn sm" aria-label="Vue entière">⤢</button>'; box.append(b);
-  const mid=()=>{ const z=iv.z[k]; return [z[0]+z[2]/2, z[1]+z[3]/2]; }, B=b.children; B[0].onclick=()=>zoom(1.5, mid()); B[1].onclick=()=>zoom(1/1.5, mid()); B[2].onclick=()=>{ iv.z[k]=base.slice(); set(); };
+  const mid=()=>{ const z=iv.z[k]; return [z[0]+z[2]/2, z[1]+z[3]/2]; }, B=b.children; B[0].onclick=()=>zoom(1.5, mid()); B[1].onclick=()=>zoom(1/1.5, mid()); B[2].onclick=()=>{ iv.z[k].fit=true; set(); };
+  const fit=(iv.rs ||= {})[k]=()=>{ const z=iv.z[k], W=svg.clientWidth; if(!svg.isConnected || !W) return; if(!z.fit && z.pw && z.pw!==W){ const n=z[2]*W/z.pw; z[0]-=(n-z[2])/2; z[2]=n; } set(); }; new ResizeObserver(fit).observe(box); // même échelle, plus de surface visible
   svg.addEventListener('wheel', e=>{ e.preventDefault(); zoom(e.deltaY<0 ? 1.2 : 1/1.2, at(e)); }, {passive:false});
   const near=p=>{ const u=1/svg.getScreenCTM().a; let b=null, d=(iv.from ? Math.min(13, Math.max(9, 10*u)) : Math.max(13, 16*u))**2; // rayon réduit pendant le tracé, pour placer les coudes près des appareils
     for(const id in IND_T){ const t=IND_T[id], q=(t.x-p[0])**2+(t.y-p[1])**2; if(q<d){ d=q; b=id; } } return b; };
@@ -3912,7 +3936,7 @@ function iZoom(k, base){
   svg.addEventListener('pointerdown', e=>{
     if(e.button>0) return; pts.set(e.pointerId, [e.clientX, e.clientY]); try{ svg.setPointerCapture(e.pointerId); }catch(x){}
     if(pts.size===2){ const [p, q]=[...pts.values()]; pin={d:Math.hypot(p[0]-q[0], p[1]-q[1])}; dn=null; pen=false; return; }
-    const t=k==='s' ? tr(e, 5) : null; dn={x:e.clientX, y:e.clientY, z:iv.z[k].slice(), mv:false, t};
+    const t=k==='s' ? tr(e, 5) : null; dn={x:e.clientX, y:e.clientY, z:[iv.z[k][0], iv.z[k][1]], mv:false, t};
     if(t){ const ws=iWs(), p=qMode()==='work' ? iPend(ws) : null; pen=!!p && iStepOf(p)===3; iMark(t, false); }
   });
   svg.addEventListener('pointermove', e=>{
