@@ -503,6 +503,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 .iv-sc{display:flex;justify-content:space-between;gap:8px}
 .iv-tab{border-collapse:collapse}.iv-tab td{border:1px solid var(--line);padding:4px 10px}
 @media (max-width:860px){.iv-tabs{display:inline-flex}.iv-main,.iv-main:has(#iv-res:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.iv-main:has(#iv-res:not([hidden])){grid-template-rows:minmax(0,1fr) minmax(0,38%)}.iv[data-pane="p"] #iv-s,.iv[data-pane="s"] #iv-p{display:none}.iv-c{padding:4px 7px}.iv-steps span{width:20px;height:20px}}
+#iv-pv{pointer-events:none}#iv-pv path{fill:none;stroke-linejoin:round;stroke-linecap:round}#iv-pv .gh{stroke:#0b6bcb;stroke-width:3;stroke-dasharray:7 6}#iv-pv circle{fill:#fff;stroke:#0b6bcb;stroke-width:2}
 </style>
 
 </head><body>
@@ -954,14 +955,16 @@ function indCheck(A, ws, a, b){
   if(!N.orders.some(o=>indAdj(o, ka, kb))) return 'far';
   return N.orders.some(o=>indAdj(o, ka, kb) && E.every(([x, y])=>indAdj(o, x, y))) ? '' : 'back';
 }
-/** Copie reçue : seules les données valides sont gardées. w = {a, b, c couleur, s section, n:[repère a, repère b], o:[sens], h:[tronçons surlignés], d:1 fini} */
+/** Copie reçue : seules les données valides sont gardées. w = {a, b, c couleur, s section, n:[repère a, repère b], o:[sens], h:[tronçons surlignés], d:1 fini, p:[[x, y]…] tracé de l'élève} */
 function indClean(v, A){
   if(!A || !Array.isArray(v)) return [];
   const T=(x, n)=>typeof x==='string' && x.length<=n ? x : '', S=[];
   v.slice(0, 80).forEach(w=>{
     if(!w || typeof w!=='object' || !IND_T[w.a] || !IND_T[w.b] || w.a===w.b || !IND_COL[w.c] || IND_SEC.indexOf(+w.s)<0) return;
     if(indUse(S, w.a)>=IND_T[w.a].cap || indUse(S, w.b)>=IND_T[w.b].cap) return;
-    S.push({a:w.a, b:w.b, c:w.c, s:+w.s, n:[0,1].map(i=>T((w.n||[])[i], 4)), o:[0,1].map(i=>(w.o||[])[i]==='u' ? 'u' : (w.o||[])[i]==='d' ? 'd' : ''), h:[...new Set((Array.isArray(w.h) ? w.h : []).filter(t=>typeof t==='string' && A.tr[t]))].slice(0, 60), d:w.d ? 1 : 0});
+    const A0=IND_T[w.a], B0=IND_T[w.b], p=Array.isArray(w.p) && w.p.length>1 && w.p.length<=60 && w.p.every(q=>Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])) ? w.p.map(q=>[0,1].map(i=>Math.round(Math.max(0, Math.min(1600, +q[i]))*10)/10)) : null;
+    if(p){ p[0]=[A0.x, A0.y]; p[p.length-1]=[B0.x, B0.y]; }
+    S.push({...(p ? {p} : {}), a:w.a, b:w.b, c:w.c, s:+w.s, n:[0,1].map(i=>T((w.n||[])[i], 4)), o:[0,1].map(i=>(w.o||[])[i]==='u' ? 'u' : (w.o||[])[i]==='d' ? 'd' : ''), h:[...new Set((Array.isArray(w.h) ? w.h : []).filter(t=>typeof t==='string' && A.tr[t]))].slice(0, 60), d:w.d ? 1 : 0});
   });
   return S;
 }
@@ -2523,7 +2526,7 @@ var PARTS = [
     {k:'intrusion', t:'Centrale anti-intrusion', ids:['qz-f1-alarme','qz-f2-commande','qz-f3-detecteurs','qz-f4-technique','qz-f5-centrales','qz-f6-dissuasion','qz-f7-informer']},
     {k:'ssi', t:'Système de sécurité incendie', ids:['qz-f8-ssi','qz-f9-dm','qz-f10-da','qz-f11-ea','qz-f12-das','qz-f13-daf']},
     {k:'eclairage', t:'Éclairage de sécurité', ids:['qz-eclairage-securite','qz-f14-eclairage','qz-f15-baes','qz-f16-commande']}]},
-  {n:4, t:'Systèmes industriels', d:'Câblage guidé de la platine industrielle : poser le fil, le repérer, le surligner sur le schéma. Entraînement libre, sans note ; noté seulement pendant un créneau planifié par le professeur.', ids:['ind1','ind2','ind3','ind4']},
+  {n:4, t:'Systèmes industriels', d:'Câblage guidé de la platine industrielle : tracer le fil, le repérer, le surligner sur le schéma. Entraînement libre, sans note ; noté seulement pendant un créneau planifié par le professeur.', ids:['ind1','ind2','ind3','ind4']},
   {n:5, t:'Puissance', d:'', ids:[]},
   {n:6, t:'Sécurité électrique', d:'', ids:[]},
   {n:7, t:'Électrotechnique', d:'', ids:[]},
@@ -3600,12 +3603,12 @@ async function dzSend(){
 if($('tp-draw')) $('tp-draw').onclick=dzOpen;
 
 /* ---------- Câblage industriel guidé (e.ind) ----------
-   Pour chaque fil : 1. le poser entre deux bornes, 2. enfiler le repère à chaque extrémité, 3. le surligner sur le schéma.
+   Pour chaque fil : 1. le tracer d'une borne à l'autre (un clic par coude), 2. enfiler le repère à chaque extrémité, 3. le surligner sur le schéma.
    Entraînement : chaque geste est contrôlé tout de suite (règle rappelée, jamais la solution). Évaluation : même méthode imposée, sans contrôle. */
 const IND_IMG = "img/078a809d9404.jpg";
 const IND_VB = [336, 0, 1240, 1336];
 const IND_HEX = {noir:'#1a1a1a', bleu:'#3aa0e8', vj:'#2e9d3a', rouge:'#d8232a', blanc:'#ffffff', bleuf:'#1b3c9c'};
-const iv = {ex:null, col:'', sec:0, from:null, num:'', dir:'', sel:-1, msg:null, bad:null, pane:'s', z:{}, undoH:null};
+const iv = {ex:null, col:'', sec:0, from:null, num:'', dir:'', sel:-1, msg:null, bad:null, pts:[], mouse:null, pane:'s', z:{}, undoH:null};
 const iA = () => indAct(ex.ind);
 const iQ = () => ex.qs[0];
 function iWs(){ const mode=qMode(); if(mode==='corrige') return indSolution(iA()); const d=qData(), a=(d.a[iQ().id] ||= {}); if(mode==='copy') return indClean(a.w, iA()); return Array.isArray(a.w) ? a.w : (a.w=[]); }
@@ -3634,13 +3637,13 @@ function iClickTerm(id){
     iSay('warn', `Terminez d'abord le fil ${indName(p.a)} → ${indName(p.b)} : ${iStepOf(p)===2 ? 'posez un repère à chaque extrémité.' : 'surlignez-le sur le schéma.'}`); iUpd(); return;
   }
   if(!iv.col || !iv.sec){ iSay('warn', 'Choisissez d\'abord la couleur et la section du fil.'); iUpd(); return; }
-  if(iv.from===id){ iv.from=null; iUpd(); return; }
+  if(iv.from===id){ iNoDraw(); iUpd(); return; }
   if(indUse(ws, id)>=t.cap){
     const m=t.cap===1 ? `Un seul fil par trou : ${indName(id)} est déjà occupé.` : `Jamais plus de 2 fils par borne : ${id} en a déjà deux. Repiquez depuis une autre borne du même conducteur.`;
     if(iLive()) iErr('cap', m, [id]); else { iv.msg={c:'bad', t:m}; iv.bad=[id]; } iUpd(); return;
   }
-  if(!iv.from){ iv.from=id; iUpd(); return; }
-  const a=iv.from, b=id; iv.from=null;
+  if(!iv.from){ iv.from=id; iv.pts=[[t.x, t.y]]; iUpd(); return; }
+  const a=iv.from, b=id; // en cas de refus, le tracé reste : l'élève choisit une autre borne ou un autre fil
   if(iLive()){
     const e=indCheck(A, ws, a, b);
     if(e){ iErr(e, IND_MSG[e](indName(a), indName(b)), [a, b]); iUpd(); return; }
@@ -3650,8 +3653,25 @@ function iClickTerm(id){
       iErr('col', `La liaison est bonne, mais ${N.c!==iv.col && N.s!==iv.sec ? 'la couleur et la section du fil ne sont pas celles' : N.c!==iv.col ? 'la couleur du fil n\'est pas celle' : 'la section du fil n\'est pas celle'} ${what}.`, [a, b]); iUpd(); return;
     }
   }
-  ws.push({a, b, c:iv.col, s:iv.sec, n:['',''], o:['',''], h:[], d:0}); iSave();
+  const pts=simplify([...iv.pts, ...iTail(id)]); iNoDraw();
+  ws.push({p:pts, a, b, c:iv.col, s:iv.sec, n:['',''], o:['',''], h:[], d:0}); iSave();
   iSay('ok', 'Fil posé. Choisissez le repère, puis enfilez-le à chaque extrémité du fil.'); iUpd();
+}
+/* tracé en cours : un clic par coude, traits horizontaux ou verticaux (Maj : trait libre) */
+function iNoDraw(){ iv.from=null; iv.pts=[]; }
+function iTail(id, p){
+  const last=iv.pts[iv.pts.length-1], prev=iv.pts[iv.pts.length-2], t=id && IND_T[id];
+  if(!t) return [ortho(last, p)];
+  const e=[t.x, t.y]; if(shift || last[0]===e[0] || last[1]===e[1]) return [e];
+  const hz=prev ? prev[0]===last[0] : false; // on quitte la première borne à la verticale
+  return [hz ? [e[0], last[1]] : [last[0], e[1]], e];
+}
+function iBend(p){ const last=iv.pts[iv.pts.length-1], n=ortho(last, p); if(iv.pts.length<55 && (n[0]!==last[0] || n[1]!==last[1])) iv.pts.push(n); iUpd(); }
+function iBack(){ if(iv.pts.length>1) iv.pts.pop(); else iNoDraw(); iUpd(); }
+function iPv(){
+  const g=$('iv-pv'); if(!g) return; if(!iv.from || !iv.pts.length){ g.innerHTML=''; return; }
+  const m=iv.mouse, d=P=>'M'+P.map(q=>q.join(' ')).join(' L'), W=iv.sec>=1.5 ? 4 : 2.8, L=iv.pts[iv.pts.length-1];
+  g.innerHTML=(iv.pts.length>1 ? `<path d="${d(iv.pts)}" stroke="${iv.col==='noir' ? '#fff' : '#3a3a3a'}" stroke-width="${W+1.6}"/><path d="${d(iv.pts)}" stroke="${IND_HEX[iv.col]}" stroke-width="${W}"/>` : '')+(m ? `<path class="gh" d="${d([L, ...iTail(m.id!==iv.from && m.id, m.p)])}"/>` : '')+iv.pts.slice(1).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4"/>`).join('');
 }
 /* repère sur l'extrémité k du fil en cours */
 function iPut(k){
@@ -3685,12 +3705,12 @@ function iMark(t, drag){
   iSave(); iUpd();
 }
 function iDone(p){
-  p.d=1; iv.from=null; iv.pane='p'; const A=iA(), ws=iWs(), n=A.need-ws.length;
+  p.d=1; iNoDraw(); iv.pane='p'; const A=iA(), ws=iWs(), n=A.need-ws.length;
   if(iLive()) iSay('ok', n>0 ? `Fil ${indName(p.a)} → ${indName(p.b)} terminé. Encore ${n} fil${n>1?'s':''}.` : `Câblage terminé, bravo ! ${qData().ierr ? `${qData().ierr} erreur${qData().ierr>1?'s':''} corrigée${qData().ierr>1?'s':''} en cours de route.` : 'Aucune erreur.'} Cliquez sur « Terminer ».`);
   else iSay('info', 'Fil terminé. Passez au suivant, ou cliquez sur « Terminer » pour rendre la copie.');
   iSave();
 }
-function iRemove(i){ const ws=iWs(); if(qMode()!=='work' || !ws[i]) return; ws.splice(i, 1); iv.sel=-1; iv.from=null; iSay('info', 'Fil retiré, ainsi que ses repères et son surlignage.'); iSave(); iUpd(); }
+function iRemove(i){ const ws=iWs(); if(qMode()!=='work' || !ws[i]) return; ws.splice(i, 1); iv.sel=-1; iNoDraw(); iSay('info', 'Fil retiré, ainsi que ses repères et son surlignage.'); iSave(); iUpd(); }
 
 /* ----- dessin du schéma ----- */
 function iSym(s){
@@ -3734,6 +3754,7 @@ function iSchema(A){
 /* ----- fils sur la platine : sortie verticale, goulotte la plus proche, goulotte verticale si besoin ----- */
 const IND_G = {0:46, 1:398, 2:398, 3:761, 4:761, 5:1132, 6:1132};
 function iPath(w, i){
+  if(w.p) return w.p;
   const a=IND_T[w.a], b=IND_T[w.b], k=(i*5)%13-6, gy=t=>IND_G[t.l]+k*3.4, vx=(m)=>(m<850 ? 388 : 1304)+k*2.6, off=(t, e)=>iShift(w, i, e);
   const A=[a.x+off(a, 'a'), a.y], B=[b.x+off(b, 'b'), b.y], P=[[a.x, a.y], A], q=[[b.x, b.y], B], ga=gy(a), gb=gy(b);
   const out=(t, p, L)=>{ if(t.ext){ const y=262+(i%9)*5; L.push([p[0], y], [1304+k*2.6, y]); return 1304+k*2.6; } L.push([p[0], gy(t)]); return p[0]; };
@@ -3747,6 +3768,14 @@ function iPath(w, i){
 function iShift(w, i, e){ const ws=iv.ws||[], id=w[e]; const o=ws.findIndex((x, j)=>j!==i && (x.a===id || x.b===id)); return o<0 ? 0 : i<o ? -5.8 : 5.8; }
 function iSleeve(w, i, e){
   const t=IND_T[w[e]], k=e==='a' ? 0 : 1, n=w.n[k]; if(!n) return '';
+  if(w.p){ // repère enfilé sur le tracé, juste après l'appareil ; lecture de gauche à droite ou de bas en haut
+    const P=k ? w.p.slice().reverse() : w.p, L=9+6.6*n.length, len=P.slice(1).reduce((s, q, j)=>s+Math.hypot(q[0]-P[j][0], q[1]-P[j][1]), 0), two=(iv.ws||[]).some((x, j)=>j<i && (x.a===w[e] || x.b===w[e]));
+    let s=Math.min(len*(two ? .46 : .3), Math.abs(t.ed-t.y)+4+(t.ln ? 27 : 0)+L/2+(two ? L+3 : 0)), j=0; if(len<130) s=Math.min(len/2-L/2-1, Math.max(s, L/2+9));
+    s=Math.max(0, s); for(; j<P.length-2; j++){ const q=Math.hypot(P[j+1][0]-P[j][0], P[j+1][1]-P[j][1]); if(s<=q) break; s-=q; }
+    const dx=P[j+1][0]-P[j][0], dy=P[j+1][1]-P[j][1], q=Math.hypot(dx, dy)||1; let an=Math.atan2(dy, dx)*180/Math.PI; if(an>=89.9) an-=180; if(an<-90.1) an+=180;
+    const m=iv.mark && iv.mark.w[i], bad=m && m.ok && !(m.n[k] && m.o[k]);
+    return `<g transform="translate(${P[j][0]+dx/q*s} ${P[j][1]+dy/q*s}) rotate(${an+(w.o[k]==='d' ? 180 : 0)})" class="sl${bad ? ' ko' : ''}"><rect x="${-L/2}" y="-6" width="${L}" height="12" rx="2"/><text y="3.8" text-anchor="middle">${esc(n)}</text></g>`;
+  }
   const up=t.l%2===0, L=9+6.6*n.length, d=3+(t.ln ? 27 : 0)+L/2, x=t.x+iShift(w, i, e), y=up ? t.ed-d : t.ed+d;
   const m=iv.mark && iv.mark.w[i], bad=m && m.ok && !(m.n[k] && m.o[k]);
   return `<g transform="translate(${x} ${y}) rotate(${w.o[k]==='d' ? 90 : -90})" class="sl${bad ? ' ko' : ''}"><rect x="${-L/2}" y="-6" width="${L}" height="12" rx="2"/><text y="3.8" text-anchor="middle">${esc(n)}</text></g>`;
@@ -3767,11 +3796,11 @@ function iTitleMeta(mode, d){
 }
 function indRender(){
   const mode=qMode(), A=iA(), d=qData(), key=ex.id+mode+(viewing ? viewing.i : '')+(mode==='work' ? iLive() : '');
-  if(iv.ex!==key){ Object.assign(iv, {ex:key, from:null, sel:-1, msg:null, bad:null, pane:mode==='work' ? 'p' : 'p', z:{}}); if(mode==='work' && iWs().some(w=>!w.d)) iv.pane=iStepOf(iPend(iWs()))===3 ? 's' : 'p'; }
+  if(iv.ex!==key){ Object.assign(iv, {ex:key, from:null, pts:[], mouse:null, sel:-1, msg:null, bad:null, pane:mode==='work' ? 'p' : 'p', z:{}}); if(mode==='work' && iWs().some(w=>!w.d)) iv.pane=iStepOf(iPend(iWs()))===3 ? 's' : 'p'; }
   const m=$('qz-main');
   m.innerHTML=`<div class="iv">${mode==='copy' ? copyHeadHTML() : ''}<div class="iv-top"><b>${esc(ex.title)}</b>${iTitleMeta(mode, d)}<span class="spacer"></span><button class="btn sm" id="iv-rule">Règles</button><span class="iv-tabs"><button class="btn sm" data-pane="s">Schéma</button><button class="btn sm" data-pane="p">Platine</button></span></div>
     <div id="iv-bar"></div><div class="iv-main"><div class="iv-pane" id="iv-s"><svg viewBox="0 0 ${A.w} ${A.h}" aria-label="Schéma à surligner">${iSchema(A)}</svg></div><div class="iv-pane" id="iv-p"><svg viewBox="${IND_VB.join(' ')}" aria-label="Platine à câbler"><image href="${IND_IMG}" x="336" y="0" width="1240" height="1336" preserveAspectRatio="none"/>
-      <g class="tag"><rect x="1484" y="246" width="42" height="24"/><text x="1505" y="265" text-anchor="middle">Q0</text>${['2','4','6'].map((t, i)=>`<text class="tn" x="${1482+35*i}" y="222" text-anchor="middle">${t}</text>`).join('')}<rect x="1150" y="288" width="1" height="1" opacity="0"/></g><g id="iv-w"></g><g id="iv-l"></g><g id="iv-t"></g></svg></div><div id="iv-res"></div></div></div>`;
+      <g class="tag"><rect x="1484" y="246" width="42" height="24"/><text x="1505" y="265" text-anchor="middle">Q0</text>${['2','4','6'].map((t, i)=>`<text class="tn" x="${1482+35*i}" y="222" text-anchor="middle">${t}</text>`).join('')}<rect x="1150" y="288" width="1" height="1" opacity="0"/></g><g id="iv-w"></g><g id="iv-pv"></g><g id="iv-l"></g><g id="iv-t"></g></svg></div><div id="iv-res"></div></div></div>`;
   if(mode==='copy') bindCopyHead();
   if($('qz-test')) $('qz-test').onclick=()=>setTeacher(false, true);
   if($('qz-again')) $('qz-again').onclick=qcmAgain;
@@ -3786,13 +3815,13 @@ function iPane(){ const v=$('qz-main').querySelector('.iv'); if(!v) return; v.da
 function iNums(A){ const s=new Set(A.nets.map(n=>n.n)); (A.nets.some(n=>n.n==='1') ? ['3','10','11'] : ['L14','N']).forEach(x=>s.add(x)); return [...s].sort((a, b)=>(/^\d/.test(a) ? 1 : 0)-(/^\d/.test(b) ? 1 : 0) || a.localeCompare(b, 'fr', {numeric:true})); }
 function iBar(mode, ws){
   const p=iPend(ws), st=iStepOf(p), S=(n, t)=>`<li class="${st===n ? 'on' : n<st ? 'ok' : ''}"${st===n ? ' aria-current="step"' : ''}><span>${n<st ? '✓' : n}</span>${t}</li>`;
-  let h=`<ol class="iv-steps">${S(1, 'Poser le fil')}${S(2, 'Repérer')}${S(3, 'Surligner')}</ol><div class="iv-ctl">`;
+  let h=`<ol class="iv-steps">${S(1, 'Tracer le fil')}${S(2, 'Repérer')}${S(3, 'Surligner')}</ol><div class="iv-ctl">`;
   if(st===1){
     h+=`<span class="iv-g" role="group" aria-label="Couleur du fil">${Object.keys(IND_COL).map(c=>`<button class="iv-c" data-c="${c}" aria-pressed="${iv.col===c}"><i class="k-${c}"></i>${IND_COL[c]}</button>`).join('')}</span><span class="iv-g" role="group" aria-label="Section">${IND_SEC.map(s=>`<button class="iv-c" data-s="${s}" aria-pressed="${iv.sec===s}">${iNum(s)} mm²</button>`).join('')}</span>`;
-    h+=`<span class="iv-hint">${iv.from ? `Départ : <b>${indName(iv.from)}</b>. Cliquez sur la borne d'arrivée.` : !iv.col || !iv.sec ? 'Choisissez la couleur et la section, puis cliquez sur deux bornes.' : 'Cliquez sur la borne de départ, puis sur la borne d\'arrivée.'}</span>`;
+    h+=`<span class="iv-hint">${iv.from ? `Départ : <b>${indName(iv.from)}</b>. Cliquez à chaque coude, puis sur la borne d'arrivée. <button class="btn sm" id="iv-back">↶ Dernier coude</button> <button class="btn sm danger" id="iv-nod">Annuler le tracé</button>` : !iv.col || !iv.sec ? 'Choisissez la couleur et la section, puis tracez le fil d\'une borne à l\'autre.' : 'Cliquez sur la borne de départ, puis tracez le fil dans les goulottes.'}</span>`;
     if(iv.sel>=0 && ws[iv.sel]){ const w=ws[iv.sel]; h+=`<span class="iv-hint">Fil sélectionné : <b>${indName(w.a)} → ${indName(w.b)}</b> <button class="btn sm danger" id="iv-del">Retirer ce fil</button></span>`; }
   } else if(st===2){
-    h+=`<span class="iv-g" role="group" aria-label="Numéro du repère">${iNums(iA()).map(n=>`<button class="iv-c iv-num" data-n="${n}" aria-pressed="${iv.num===n}">${n}</button>`).join('')}</span><span class="iv-g" role="group" aria-label="Sens de lecture">${[['u','de bas en haut'],['d','de haut en bas']].map(([o, t])=>`<button class="iv-c" data-o="${o}" aria-pressed="${iv.dir===o}" title="Lecture ${t}"><i class="dir ${o}">${esc(iv.num||'12')}</i>${t}</button>`).join('')}</span>
+    h+=`<span class="iv-g" role="group" aria-label="Numéro du repère">${iNums(iA()).map(n=>`<button class="iv-c iv-num" data-n="${n}" aria-pressed="${iv.num===n}">${n}</button>`).join('')}</span><span class="iv-g" role="group" aria-label="Sens de lecture">${[['u','↑ ou →'],['d','↓ ou ←']].map(([o, t])=>`<button class="iv-c" data-o="${o}" aria-pressed="${iv.dir===o}" title="Lecture ${o==='u' ? 'de bas en haut ou de gauche à droite' : 'de haut en bas ou de droite à gauche'}"><i class="dir ${o}">${esc(iv.num||'12')}</i>${t}</button>`).join('')}</span>
       <span class="iv-g">${[0,1].map(k=>{ const t=indName(k ? p.b : p.a); return p.n[k] ? `<span class="iv-set">✓ ${t}</span>` : `<button class="btn sm primary" data-put="${k}">Poser à ${t}</button>`; }).join('')}</span><button class="btn sm danger" id="iv-del">Retirer ce fil</button>`;
   } else h+=`<span class="iv-hint">Sur le schéma, passez le surligneur sur le fil <b>${indName(p.a)} → ${indName(p.b)}</b>.</span>${iLive() ? '' : `<button class="btn sm primary" id="iv-ok"${p.h.length ? '' : ' disabled'}>Fil terminé</button>`}<button class="btn sm danger" id="iv-del">Retirer ce fil</button>`;
   return h+'</div>'+`<p class="iv-msg ${iv.msg ? iv.msg.c : 'vide'}" role="status">${iv.msg ? esc(iv.msg.t) : '&nbsp;'}</p>`;
@@ -3809,12 +3838,14 @@ function iUpd(){
     bar.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ iv.dir=b.dataset.o; iUpd(); });
     bar.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>iPut(+b.dataset.put));
     if($('iv-del')) $('iv-del').onclick=()=>iRemove(p ? ws.length-1 : iv.sel);
+    if($('iv-back')) $('iv-back').onclick=iBack;
+    if($('iv-nod')) $('iv-nod').onclick=()=>{ iNoDraw(); iv.msg=null; iv.bad=null; iUpd(); };
     if($('iv-ok')) $('iv-ok').onclick=()=>{ iDone(p); iUpd(); };
     if($('iv-n')) $('iv-n').textContent=ws.filter(w=>w.d).length;
     if($('iv-e')) $('iv-e').textContent=qData().ierr||0;
   }
   iPane();
-  $('iv-w').innerHTML=ws.map(iWire).join('');
+  $('iv-w').innerHTML=ws.map(iWire).join(''); iPv();
   $('iv-l').innerHTML=ws.map((w, i)=>iSleeve(w, i, 'a')+iSleeve(w, i, 'b')).join('');
   const ring=(id, c)=>{ const t=IND_T[id]; return `<circle cx="${t.x}" cy="${t.y}" r="11" class="${c}"/>`; };
   $('iv-t').innerHTML=(iv.from ? ring(iv.from, 'fr') : '')+(iv.bad||[]).map(x=>ring(x, 'ko')).join('')+(st===2 ? [0,1].filter(k=>!p.n[k]).map(k=>ring(k ? p.b : p.a, 'go')).join('') : st===3 ? ring(p.a, 'dn')+ring(p.b, 'dn') : '')+`<g id="iv-hv"></g>`;
@@ -3838,7 +3869,7 @@ function iResults(A, ws, R){
 function iRules(){
   const ev=qcmEval(ex);
   modal(`<h2 id="ovtitle">Méthode de câblage</h2><p>Chaque fil se fait en entier avant de passer au suivant :</p>
-    <p><b>1. Poser le fil</b> : choisissez la couleur et la section, puis cliquez sur les deux bornes de la platine.<br><b>2. Repérer</b> : enfilez le numéro du conducteur à chaque extrémité, dans le même sens partout : de gauche à droite, ou de bas en haut quand le fil est vertical.<br><b>3. Surligner</b> : passez le surligneur sur ce fil du schéma, d'une borne à l'autre.</p>
+    <p><b>1. Tracer le fil</b> : choisissez la couleur et la section, cliquez sur la borne de départ, puis à chaque coude, et enfin sur la borne d'arrivée. Faites passer les fils dans les goulottes. La touche Retour arrière enlève le dernier coude, Échap annule le tracé.<br><b>2. Repérer</b> : enfilez le numéro du conducteur à chaque extrémité, dans le même sens partout : de gauche à droite, ou de bas en haut quand le fil est vertical.<br><b>3. Surligner</b> : passez le surligneur sur ce fil du schéma, d'une borne à l'autre.</p>
     <p><b>Règles</b><br>• Jamais plus de 2 fils sur une borne, un seul par trou de bornier.<br>• Règle de proximité : pour un même numéro, allez à la borne la plus proche, niveau après niveau jusqu'au bornier, sans descendre puis remonter.<br>• Conducteurs de protection : chacun va directement au bornier de terre.</p>
     <table class="iv-tab"><tr><td>Puissance</td><td>Noir</td><td>1,5 mm²</td></tr><tr><td>Protection (PE)</td><td>Vert/jaune</td><td>1,5 mm²</td></tr><tr><td>Commande 24 V~</td><td>Rouge</td><td>0,75 mm²</td></tr><tr><td>Commande 0 V~</td><td>Blanc</td><td>0,75 mm²</td></tr></table>
     <p>${ev ? 'Évaluation : vos gestes ne sont pas corrigés pendant le câblage. La note est envoyée à EvalQ.' : 'Entraînement : chaque geste est contrôlé tout de suite. Un fil faux est refusé, avec la règle à revoir. Rien n\'est envoyé au professeur.'}</p>
@@ -3855,7 +3886,8 @@ function iZoom(k, base){
   const b=document.createElement('div'); b.className='iv-z'; b.innerHTML='<button class="btn sm" aria-label="Agrandir">+</button><button class="btn sm" aria-label="Réduire">−</button><button class="btn sm" aria-label="Vue entière">⤢</button>'; box.append(b);
   const mid=()=>{ const z=iv.z[k]; return [z[0]+z[2]/2, z[1]+z[3]/2]; }, B=b.children; B[0].onclick=()=>zoom(1.5, mid()); B[1].onclick=()=>zoom(1/1.5, mid()); B[2].onclick=()=>{ iv.z[k]=base.slice(); set(); };
   svg.addEventListener('wheel', e=>{ e.preventDefault(); zoom(e.deltaY<0 ? 1.2 : 1/1.2, at(e)); }, {passive:false});
-  const near=p=>{ let b=null, d=Math.max(13, 16*iv.z[k][2]/svg.getBoundingClientRect().width)**2; for(const id in IND_T){ const t=IND_T[id], q=(t.x-p[0])**2+(t.y-p[1])**2; if(q<d){ d=q; b=id; } } return b; };
+  const near=p=>{ const u=1/svg.getScreenCTM().a; let b=null, d=(iv.from ? Math.min(13, Math.max(9, 10*u)) : Math.max(13, 16*u))**2; // rayon réduit pendant le tracé, pour placer les coudes près des appareils
+    for(const id in IND_T){ const t=IND_T[id], q=(t.x-p[0])**2+(t.y-p[1])**2; if(q<d){ d=q; b=id; } } return b; };
   const tr=(e, r)=>{ for(const [x, y] of r ? [[0,0],[0,r],[0,-r],[r,0],[-r,0]] : [[0,0]]){ const o=document.elementFromPoint(e.clientX+x, e.clientY+y); if(o && o.dataset && o.dataset.t && svg.contains(o)) return o.dataset.t; } return null; };
   svg.addEventListener('pointerdown', e=>{
     if(e.button>0) return; pts.set(e.pointerId, [e.clientX, e.clientY]); try{ svg.setPointerCapture(e.pointerId); }catch(x){}
@@ -3868,17 +3900,19 @@ function iZoom(k, base){
     if(pin && pts.size===2){ const [p, q]=[...pts.values()], d=Math.hypot(p[0]-q[0], p[1]-q[1]); if(d>0){ zoom(d/pin.d, at({clientX:(p[0]+q[0])/2, clientY:(p[1]+q[1])/2})); pin.d=d; } return; }
     if(pen){ const t=tr(e, 0); if(t){ const ws=iWs(), p=iPend(ws); if(p && iStepOf(p)===3 && !p.h.includes(t)) iMark(t, true); } return; }
     if(dn){ const dx=e.clientX-dn.x, dy=e.clientY-dn.y; if(!dn.mv && Math.hypot(dx, dy)<6) return; dn.mv=true; const c=svg.getScreenCTM(); iv.z[k][0]=dn.z[0]-dx/c.a; iv.z[k][1]=dn.z[1]-dy/c.d; set(); return; }
-    if(k==='p' && $('iv-hv')){ const id=near(at(e)), t=id && IND_T[id], n=id ? indName(id) : ''; $('iv-hv').innerHTML=t ? `<circle cx="${t.x}" cy="${t.y}" r="11" class="hv"/><g class="tip" transform="translate(${Math.min(1480, Math.max(400, t.x))} ${t.y<70 ? t.y+30 : t.y-22})"><rect x="${-8-n.length*4.6}" y="-15" width="${16+n.length*9.2}" height="21" rx="4"/><text text-anchor="middle">${esc(n)}</text></g>` : ''; }
+    if(k==='p' && $('iv-hv')){ const mp=at(e), id=near(mp); if(iv.from && e.pointerType!=='touch'){ iv.mouse={p:mp, id}; iPv(); } const t=id && IND_T[id], n=id ? indName(id) : ''; $('iv-hv').innerHTML=t ? `<circle cx="${t.x}" cy="${t.y}" r="11" class="hv"/><g class="tip" transform="translate(${Math.min(1480, Math.max(400, t.x))} ${t.y<70 ? t.y+30 : t.y-22})"><rect x="${-8-n.length*4.6}" y="-15" width="${16+n.length*9.2}" height="21" rx="4"/><text text-anchor="middle">${esc(n)}</text></g>` : ''; }
   });
   const end=e=>{
     pts.delete(e.pointerId); if(pin){ if(!pts.size) pin=null; return; }
     const d=dn; dn=null; pen=false; if(!d || d.mv || e.type==='pointercancel' || k!=='p') return;
     const id=near(at(e)); if(id && qMode()==='work'){ iClickTerm(id); return; }
+    if(iv.from){ iBend(at(e)); return; }
     const o=document.elementFromPoint(e.clientX, e.clientY), g=o && o.closest && o.closest('[data-w]'); const i=g ? +g.dataset.w : -1; if(i!==iv.sel || iv.from){ iv.sel=i===iv.sel ? -1 : i; if(!g) iv.from=null; iUpd(); }
   };
+  if(k==='p'){ svg.addEventListener('contextmenu', e=>{ e.preventDefault(); if(iv.from){ iNoDraw(); iUpd(); } }); svg.addEventListener('pointerleave', ()=>{ iv.mouse=null; iPv(); }); }
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 }
-document.addEventListener('keydown', e=>{ if(e.key!=='Escape' || !ex || !ex.ind || !iv.from || !$('ov').hidden) return; iv.from=null; iUpd(); });
+document.addEventListener('keydown', e=>{ if(!ex || !ex.ind || !iv.from || !$('ov').hidden || !$('home').hidden) return; if(e.key==='Escape'){ iNoDraw(); iUpd(); } else if(e.key==='Backspace'){ e.preventDefault(); iBack(); } });
 
 /* ----- textes propres au câblage guidé ----- */
 function indFinishAsk(){
