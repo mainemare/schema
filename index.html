@@ -644,6 +644,8 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
         <div class="tp">
           <h3>Copies des élèves</h3>
           <p class="note">Voir le câblage rendu par chaque élève avec ses erreurs, et la synthèse des erreurs de la classe.</p>
+          <p class="note" id="tp-who"></p>
+          <div class="row"><button class="btn prof" id="tp-classes">Mes classes</button> <button class="btn prof" id="tp-profs" hidden>Professeurs</button></div>
           <div class="row"><button class="btn prof" id="tp-copies">Copies et synthèse</button></div>
           <div class="row"><button class="btn prof" id="tp-plan">Planning des épreuves</button></div>
         </div>
@@ -1857,6 +1859,7 @@ function showResults(){
 /* ---------- Mode professeur ---------- */
 $('teacherBtn').onclick=()=>{ if(viewing){ exitCopy(); return; } if(teacher || testing || !CFG.api || teacherKey) setTeacher(!teacher); else askTeacherKey(); };
 function setTeacher(on, test=false){
+  if(on && teacherKey && !PROF) profLoad();
   if(SECURE && (on||test) && teacherKey && !KEYS_ALL) loadAllKeys().then(()=>{ if(teacher||testing) selectEx(ex.id); }).catch(err=>flash(err.message));
   teacher=on; testing=!on && test; document.body.classList.toggle('testing', testing);
   if(!on && !testing && CFG.api && !session){ load(); showLogin(); }
@@ -2125,14 +2128,14 @@ async function apiT(action, data){
 }
 function askCopiesKey(msg=''){
   modal(`<h2 id="ovtitle">Clé professeur</h2>
-    <p>Pour voir les copies, saisissez la clé professeur (onglet <b>Reglages</b> de la feuille Google).</p>
+    <p>Saisissez votre clé professeur : celle que l’administrateur vous a donnée, ou la clé de l’onglet <b>Reglages</b> de la feuille Google si vous êtes l’administrateur.</p>
     <label class="field">Clé professeur<input type="password" id="ck-key" autocomplete="off"></label>
     <p class="err" id="ck-err">${esc(msg)}</p>
     <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Valider</button></div>`,
     { no: closeModal, yes: async ()=>{
       const key=$('ck-key').value.trim(); if(!key) return;
       $('ck-err').textContent='Vérification…';
-      try{ await apiT('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} const nx=afterKey||openCopies; afterKey=null; nx(); }
+      try{ await apiT('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} PROF=null; profLoad(); const nx=afterKey||openCopies; afterKey=null; nx(); }
       catch(e){ $('ck-err').textContent=e.message; }
     } }, 'no');
   $('ck-key').onkeydown=ev=>{ if(ev.key==='Enter') modalKeys.handlers.yes(); };
@@ -2234,6 +2237,76 @@ function exitCopy(){
 }
 $('tp-copies').onclick=()=>openCopies();
 $('tp-plan').onclick=()=>openPlanning();
+$('tp-classes').onclick=()=>openMyClasses();
+$('tp-profs').onclick=()=>openProfs();
+/* ----- Professeurs : chacun gère ses classes ; l'administrateur (clé de l'onglet Reglages) gère les comptes ----- */
+var PROF=null; // var : setTeacher() peut être appelé avant cette ligne
+async function profLoad(){
+  if(!teacherKey || !teacherApi()) return null;
+  try{ PROF=await apiT('whoami',{key:teacherKey}); }catch(e){ PROF=null; }
+  profShow(); return PROF;
+}
+function profShow(){
+  const w=$('tp-who'); if(!w) return;
+  w.textContent = !PROF ? '' : PROF.admin ? 'Connecté : administrateur (toutes les classes).' : `Connecté : ${PROF.nom} · classes : ${PROF.classes.length ? PROF.classes.join(', ') : 'aucune (cliquez sur « Mes classes »)'}`;
+  $('tp-profs').hidden = !(PROF && PROF.admin);
+}
+const classBoxes=(toutes, on, attr)=>toutes.length ? `<div class="pl-grid">${toutes.map(c=>`<label class="pl-st"><input type="checkbox" ${attr}="${esc(c)}"${on.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')}</div>` : '<p class="note">Aucune classe pour l’instant : importez d’abord la liste des élèves depuis EvalQ.</p>';
+const checkedOf=attr=>[...document.querySelectorAll(`#ovbox [${attr}]`)].filter(x=>x.checked).map(x=>x.getAttribute(attr));
+async function openMyClasses(){
+  if(!teacherApi()){ flash('Renseignez d\'abord l\'adresse du serveur de notes (plus bas dans le panneau).'); return; }
+  if(!teacherKey){ afterKey=openMyClasses; askCopiesKey(); return; }
+  const p=await profLoad(); if(!p){ flash('Impossible de joindre le serveur de notes.'); return; }
+  if(p.admin){ modal(`<h2 id="ovtitle">Mes classes</h2><p>Vous êtes connecté avec la clé <b>administrateur</b> : vous gérez toutes les classes (${esc(p.toutes.join(', ')||'aucune pour l’instant')}).</p><p class="note">Pour donner un accès limité à un collègue, utilisez le bouton <b>Professeurs</b>.</p><div class="actions"><button class="btn" data-x="profs">Professeurs</button><button class="btn primary" data-x="ok">OK</button></div>`, {ok:closeModal, profs:openProfs}, 'ok'); return; }
+  modal(`<h2 id="ovtitle">Mes classes</h2><p>Cochez les classes que vous gérez. Vous ne verrez que leurs élèves, leurs copies et leurs notes, et vous ne planifierez des épreuves que pour elles.</p>
+    ${classBoxes(p.toutes, p.classes, 'data-mc')}<p class="err" id="mc-err"></p>
+    <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="save">Enregistrer</button></div>`,
+    {no:closeModal, save:async ()=>{
+      $('mc-err').textContent='Enregistrement…';
+      try{ const j=await apiT('setMyClasses',{key:teacherKey, classes:checkedOf('data-mc')}); PROF.classes=j.classes; profShow(); closeModal(); flash('Classes enregistrées.'); }
+      catch(e){ $('mc-err').textContent=/Action inconnue/.test(e.message) ? 'Le script Google n’est pas à jour : collez le nouveau Code.gs, puis déployez une nouvelle version.' : e.message; }
+    }}, 'no');
+}
+function profKeyModal(nom, key){
+  modal(`<h2 id="ovtitle">Clé de ${esc(nom)}</h2>
+    <p>Donnez cette clé à votre collègue. Il la saisit dans le mode professeur de l’atelier (et dans EvalQ s’il l’utilise).</p>
+    <p style="font:700 22px/1.4 ui-monospace,Consolas,monospace;letter-spacing:2px;user-select:all">${esc(key)}</p>
+    <p class="err">Notez-la maintenant : elle ne sera plus affichée. En cas de perte, créez-en une nouvelle.</p>
+    <div class="actions"><button class="btn primary" data-x="ok">J’ai noté la clé</button></div>`, {ok:()=>openProfs()}, null);
+}
+async function openProfs(){
+  if(!teacherKey){ afterKey=openProfs; askCopiesKey(); return; }
+  modal('<h2 id="ovtitle">Professeurs</h2><p>Chargement…</p>', {}, null, true);
+  let j; try{ j=await apiT('listProfs',{key:teacherKey}); }
+  catch(e){ modal(`<h2 id="ovtitle">Professeurs</h2><p class="err">${esc(/Action inconnue/.test(e.message) ? 'Le script Google n’est pas à jour : collez le nouveau Code.gs, puis déployez une nouvelle version.' : e.message)}</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, {ok:closeModal}, 'ok', true); return; }
+  const P=j.profs||[], T=j.toutes||[];
+  let edit=-1;
+  const draw=(msg='')=>{
+    const rows=P.map((p,i)=>`<tr><td><b>${esc(p.nom)}</b></td><td>${p.classes.length ? esc(p.classes.join(', ')) : '<span class="note">aucune</span>'}</td>
+      <td class="num"><button class="btn sm" data-pe="${i}">Classes</button> <button class="btn sm" data-pk="${i}">Nouvelle clé</button> <button class="btn sm" data-pd="${i}">Supprimer</button></td></tr>${edit===i ? `<tr class="pl-pick"><td colspan="3">${classBoxes(T, p.classes, 'data-pc')}<div class="pl-tools"><button class="btn sm primary" data-ps="${i}">Enregistrer ses classes</button></div></td></tr>` : ''}`).join('');
+    modal(`<h2 id="ovtitle">Professeurs</h2>
+      <p class="note">Vous êtes l’administrateur (clé de l’onglet <b>Reglages</b>) : vous voyez toutes les classes. Chaque collègue reçoit sa propre clé et ne voit que les classes qui lui sont attribuées. Il peut aussi choisir lui-même ses classes avec « Mes classes ».</p>
+      <table class="syn"><thead><tr><th>Professeur</th><th>Classes gérées</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="3" class="note">Aucun collègue pour l’instant.</td></tr>'}</tbody></table>
+      <div class="sect"><h3>Ajouter un professeur</h3><label class="field">Nom<input id="pf-nom" maxlength="60" placeholder="ex. M. Martin"></label>${classBoxes(T, [], 'data-pn')}</div>
+      <p class="err" id="pf-err">${esc(msg)}</p>
+      <div class="actions"><button class="btn" data-x="close">Fermer</button><button class="btn primary" data-x="add">Créer le compte</button></div>`,
+      {close:closeModal, add:async ()=>{
+        const nom=$('pf-nom').value.trim(); if(!nom){ $('pf-err').textContent='Indiquez le nom du professeur.'; return; }
+        $('pf-err').textContent='Création…';
+        try{ const r=await apiT('addProf',{key:teacherKey, nom, classes:checkedOf('data-pn')}); profKeyModal(r.prof.nom, r.key); }catch(e){ $('pf-err').textContent=e.message; }
+      }}, 'close', true);
+    const ov=$('ovbox');
+    ov.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{ edit = edit===+b.dataset.pe ? -1 : +b.dataset.pe; draw(); });
+    ov.querySelectorAll('[data-ps]').forEach(b=>b.onclick=async ()=>{ const p=P[+b.dataset.ps]; try{ const r=await apiT('setProfClasses',{key:teacherKey, id:p.id, classes:checkedOf('data-pc')}); P.splice(0, P.length, ...r.profs); edit=-1; draw(); flash('Classes enregistrées.'); }catch(e){ draw(e.message); } });
+    ov.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pk];
+      modal(`<h2 id="ovtitle">Nouvelle clé pour ${esc(p.nom)} ?</h2><p>L’ancienne clé ne fonctionnera plus.</p><div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Créer une nouvelle clé</button></div>`,
+        {no:()=>draw(), yes:async ()=>{ try{ const r=await apiT('resetProfKey',{key:teacherKey, id:p.id}); profKeyModal(r.prof.nom, r.key); }catch(e){ draw(e.message); } }}, 'no'); });
+    ov.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pd];
+      modal(`<h2 id="ovtitle">Supprimer ${esc(p.nom)} ?</h2><p>Sa clé ne fonctionnera plus. Les élèves, les copies, les notes et le planning de ses classes sont conservés.</p><div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Supprimer le compte</button></div>`,
+        {no:()=>draw(), yes:async ()=>{ try{ const r=await apiT('delProf',{key:teacherKey, id:p.id}); P.splice(0, P.length, ...r.profs); draw(); flash('Compte supprimé.'); }catch(e){ draw(e.message); } }}, 'no'); });
+  };
+  draw();
+}
 
 
 /* ---------- Activité « questions sur documents techniques » ---------- */
@@ -2771,7 +2844,7 @@ function askTeacherKey(fromLogin){
   $('kf').onsubmit=async ev=>{
     ev.preventDefault(); $('k-go').disabled=true;
     const key=$('k-key').value.trim();
-    try{ await api('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} closeModal(); setTeacher(true); }
+    try{ await api('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} closeModal(); PROF=null; setTeacher(true); }
     catch(e){ $('k-err').textContent=e.message; $('k-go').disabled=false; }
   };
 }
@@ -3066,6 +3139,7 @@ async function openPlanning(){
     PLAN_ROSTER=((r&&r.roster)||[]).slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr')||String(a.prenom).localeCompare(String(b.prenom),'fr'));
     PLAN_OPEN=-1;
     PLAN_CLASSES=[...new Set(((r&&r.roster)||[]).map(s=>s.classe).filter(Boolean))].sort();
+    if(await profLoad() && !PROF.admin) PLAN_CLASSES=PROF.classes.slice().sort();
     renderPlanning();
   }catch(e){
     const msg=/Action inconnue/.test(e.message) ? 'Le script Google n\'est pas à jour : collez les nouveaux Code.gs et Correction, puis déployez une nouvelle version.' : e.message;
@@ -3083,7 +3157,7 @@ function planOpts(exams, v, opt){
 function renderPlanning(msg=''){
   const exams=ALL().filter(e=>e.exam || isBaseEx(e)), now=Date.now();
   const opt=(list, v)=>list.map(([val,lab])=>`<option value="${esc(val)}"${String(v)===String(val)?' selected':''}>${esc(lab)}</option>`).join('');
-  const classes=[['','Toutes les classes'], ...PLAN_CLASSES.map(c=>[c,c])];
+  const classes=[...(PROF && !PROF.admin ? [] : [['','Toutes les classes']]), ...PLAN_CLASSES.map(c=>[c,c])];
   const rows=PLAN.map((p,i)=>{
     const d=new Date(p.debut).getTime(), f=new Date(p.fin).getTime();
     const etat = now<d ? 'À venir' : now<=f ? '<b style="color:var(--ok)">Ouverte</b>' : 'Terminée';
@@ -3095,6 +3169,7 @@ function renderPlanning(msg=''){
   }).join('');
   modal(`<h2 id="ovtitle">Planning des épreuves</h2>
     <p class="note">Un élève ne peut faire une épreuve que pendant un créneau prévu pour sa classe. Dans la colonne <b>Élèves</b>, vous pouvez réserver un créneau à quelques élèves de la classe : les autres ne voient pas l'épreuve s'ouvrir. En dehors, l'épreuve est fermée et le serveur refuse la copie. Le corrigé n'est envoyé aux élèves qu'après la fin du créneau.<br><b>QCM et câblages industriels :</b> ils restent ouverts en entraînement, sans note. Pendant un créneau, la classe passe en évaluation et la note est envoyée à EvalQ.<br><b>Schémas de base :</b> pendant un créneau, la vérification d'entraînement est désactivée, seule la copie rendue pendant le créneau compte et le corrigé n'est donné qu'à la fin. En dehors des créneaux, rien ne change.</p>
+    ${PROF && !PROF.admin && !PLAN_CLASSES.length ? '<p class="err">Vous ne gérez aucune classe : choisissez-les d’abord avec le bouton « Mes classes » du panneau professeur.</p>' : ''}
     ${exams.length ? '' : '<p class="err">Aucune épreuve dans cette version de l\'atelier.</p>'}
     <div class="qz-gridwrap"><table class="syn plan"><thead><tr><th>Épreuve</th><th>Classe</th><th>Date</th><th>Début</th><th>Fin</th><th>Élèves</th><th>État</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="note">Aucun créneau.</td></tr>'}</tbody></table></div>
     <p class="err" id="pl-err">${esc(msg)}</p>
