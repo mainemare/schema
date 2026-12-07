@@ -1513,6 +1513,7 @@ $('check').onclick=()=>{
   if(!srvEx(ex) && (!ex.nets || !ex.nets.length)){ flash('Cet exercice n\'a pas encore de solution : le professeur doit la tracer.'); return; }
   if(testing){ lastResult=grade(); stale=false; showResults(); render(); return; }
   if(isLocked()){ finishedModal(); return; }
+  if(baseEnded(ex)){ modal('<h2 id="ovtitle">Évaluation terminée</h2><p>Le créneau d’évaluation de ce schéma est terminé : la copie ne peut plus être rendue aujourd’hui.</p><p class="note">Vous pouvez continuer à vous entraîner avec « Vérifier (entraînement) ».</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>', {ok:closeModal}, 'ok'); return; }
   const n=W().length, bw=baseWin(ex);
   modal(`<h2 id="ovtitle">${bw ? 'Rendre l\'évaluation ?' : 'Terminer l\'exercice ?'}</h2>
     ${bw ? `<p><b>Évaluation planifiée par votre professeur</b> (fin à ${fmtHour(bw.f)}). La correction sera disponible à la fin du créneau.</p>` : ''}
@@ -3012,9 +3013,35 @@ function examRefreshBase(){
   if(!CFG.api || !session) return;
   api('me',{token:session.token}).then(s=>{ session.plan=s.plan||{}; setSession(session); if(isBaseEx(ex)){ baseFresh(ex); refreshTools(); refreshLockbar(); } }).catch(()=>{});
 }
+const EXAM_MARGE=10*60000;
+/** Créneau de ce schéma terminé aujourd'hui, marge comprise : plus de copie ce jour-là. */
+function baseEnded(e){
+  if(!isBaseEx(e) || teacher || testing || viewing || !session || baseWin(e)) return false;
+  const now=Date.now(), today=new Date().toDateString();
+  return examWins(e).some(w=>{ const f=new Date(w.fin); return f.toDateString()===today && f.getTime()+EXAM_MARGE<now; });
+}
+/** Fin du créneau : les schémas ouverts pendant l'évaluation et pas encore rendus sont rendus automatiquement. */
+let baseAutoBusy=false;
+async function baseAuto(){
+  if(baseAutoBusy || !session || teacher || testing || !SECURE) return;
+  const now=Date.now();
+  for(const e of ALL().filter(isBaseEx)){
+    const st=store[e.id]; if(!st || st.done || !st.evalSeen || !(st.wires||[]).length) continue;
+    const w=examWins(e).map(x=>({d:new Date(x.debut).getTime(), f:new Date(x.fin).getTime()})).find(x=>x.d===st.evalSeen);
+    if(!w || !(w.f<now && now-w.f<EXAM_MARGE)) continue;
+    baseAutoBusy=true;
+    try{
+      if(ex===e && !isLocked()){ flash('Fin de l’évaluation : votre câblage est rendu automatiquement.'); await finishExerciseSrv(); }
+      else { const r=await api('finish',{token:session.token, exoId:e.id, cablage:st.wires}); st.checked=true; st.done={note:r.note, date:new Date().toISOString(), sent:true, title:e.title||e.id}; if(r.key) applyKey(e.id, r.key); save(); buildTabs(); flash('Fin de l’évaluation : « '+esc(e.title)+' » est rendu automatiquement.'); }
+    }catch(err){ flash(err.message); st.evalSeen=0; save(); }
+    finally{ baseAutoBusy=false; }
+  }
+}
 let examWasOpen=null;
 setInterval(()=>{
-  if(isBaseEx(ex) && session && !teacher && !testing){ if(Date.now()-examPlanAt>60000){ examPlanAt=Date.now(); examRefreshBase(); } const bw=!!baseWin(ex); if(bw!==!!ex._bw){ ex._bw=bw; baseFresh(ex); refreshTools(); refreshLockbar(); } }
+  baseAuto();
+  if(isBaseEx(ex) && session && !teacher && !testing){ if(Date.now()-examPlanAt>60000){ examPlanAt=Date.now(); examRefreshBase(); } const bwo=baseWin(ex); if(bwo && store[ex.id] && !store[ex.id].done && store[ex.id].evalSeen!==bwo.d){ store[ex.id].evalSeen=bwo.d; save(); }
+    const bw=!!bwo; if(bw!==!!ex._bw){ ex._bw=bw; baseFresh(ex); refreshTools(); refreshLockbar(); } }
   if(!ex || !ex.exam || qMode()!=='work' && !ex.libre || viewing || teacher || testing) return;
   if(ex.libre){ if(session && CFG.api) qcmTick(); return; }
   const st=examState(ex);
@@ -3022,7 +3049,7 @@ setInterval(()=>{
   examWasOpen=st.open;
   if(!st.open) examRefreshPlan(false);
   // fin du créneau : l'épreuve est rendue automatiquement
-  if(!st.open && !st.next && srvEx(ex) && !examAuto && qFilled && ex.qs.some(q=>qFilled(q, qData().a[q.id])) && examWins(ex).some(w=>{ const f=new Date(w.fin).getTime(); return f<Date.now() && Date.now()-f<15*60000; })){
+  if(!st.open && !st.next && srvEx(ex) && !examAuto && qFilled && ex.qs.some(q=>qFilled(q, qData().a[q.id])) && examWins(ex).some(w=>{ const f=new Date(w.fin).getTime(); return f<Date.now() && Date.now()-f<EXAM_MARGE; })){
     examAuto=true; flash('Fin de l\'épreuve : votre copie est rendue automatiquement.'); quizFinishSrv().finally(()=>{ examAuto=false; });
   }
 }, 5000);
