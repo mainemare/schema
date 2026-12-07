@@ -511,6 +511,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 .qz-chrono .gr{stroke:#a9d8e6;stroke-dasharray:3 3}.qz-chrono .ax{stroke:#222;stroke-width:1.4}.qz-chrono .gv{stroke:#dc1f26;stroke-width:3}.qz-chrono .an{stroke:#1d4ed8;stroke-width:3.4}.qz-chrono .so{stroke:#12903f;stroke-width:3.4;stroke-dasharray:8 5}
 .qz-chrono .hit{fill:transparent;cursor:pointer}.qz-chrono .hit:hover{fill:rgba(29,78,216,.1)}.qz-chrono .hit:focus-visible{outline:none;stroke:#1d4ed8;stroke-width:2}
 .qz-orig{display:inline-flex;margin:0 6px 10px 0;text-decoration:none}
+.pl-pick td{background:var(--bg2,#f4f6f9)}.pl-tools{margin:4px 0 8px}.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}.pl-st{display:flex;gap:6px;align-items:center;font-size:14px}.pl-st small{color:#667}
 </style>
 
 </head><body>
@@ -534,6 +535,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
     </div>
     <div class="grp student-only">
       <span class="lockbar" id="lockbar" hidden></span>
+      <button class="btn" id="train" title="Voir sa note et ses erreurs sans la solution. Rien n'est envoyé au professeur.">Vérifier (entraînement)</button>
       <button class="btn primary" id="check">Terminer</button>
       <button class="btn testing-only" id="sol">Voir la solution</button>
     </div>
@@ -1245,6 +1247,7 @@ function refreshTools(){
   SECTIONS.forEach(s=>$('s-'+String(s).replace('.','_')).setAttribute('aria-pressed', s===section));
   const lk=isLocked();
   $('del').disabled = !selected || lk; $('undo').disabled=lk; $('clear').disabled=lk;
+  $('train').hidden=lk || !!ex.parent || ex.type==='quiz' || teacher || testing || !!viewing;
   $('check').hidden=lk && !ex.parent; $('check').textContent = ex.parent ? '← Retour aux questions' : 'Terminer'; refreshLockbar();
   const placing = teacher && ex.custom && step==='bornes';
   $('cur').innerHTML = placing ? `Mode professeur : <b>placement des bornes</b>` : selected ? `Fil sélectionné : <b>${COLOR[sel().color].name}</b>, <b>${fmtS(sel().section)}</b>` : `Fil à poser : <b>${COLOR[color].name}</b>, <b>${fmtS(section)}</b>`;
@@ -1408,7 +1411,7 @@ function flash(msg){ const h=$('hover'); h.innerHTML=`<span class="flash">${msg}
 function pushUndo(){ undoStack.push(JSON.stringify(W())); if(undoStack.length>100) undoStack.shift(); }
 function changed(){
   if(ex.custom && teacher){ derive(ex); persist(ex); refreshTeacher(); }
-  if(lastResult) stale=true; save(); render(); refreshTools(); if(lastResult) showResults();
+  if(lastResult) stale=true; if(practiceR && practiceR.id===ex.id && !practiceR.stale){ practiceR.stale=true; showResults(); } save(); render(); refreshTools(); if(lastResult) showResults();
 }
 function cancelDraw(){ drawing=null; gP.innerHTML=''; if(typeof applyVB==='function' && ex) svg.classList.toggle('canpan', ex.w/vb.w>1.001); }
 
@@ -1502,6 +1505,7 @@ $('clear').onclick=()=>{
   clearArmed=false; $('clear').textContent='Tout effacer'; pushUndo(); setW([]); selected=null; changed();
 };
 $('toggleTerms').onclick=()=>{ const h=svg.classList.toggle('hideterms'); $('toggleTerms').setAttribute('aria-pressed', h); };
+$('train').onclick=()=>practiceCheck();
 $('check').onclick=()=>{
   if(ex.parent){ wireBackToQuiz(); return; }
   if(ex.type==='quiz'){ quizFinishAsk(); return; }
@@ -1514,10 +1518,51 @@ $('check').onclick=()=>{
     <p>Une fois l'exercice <b>terminé</b>, vous ne pourrez plus modifier votre câblage aujourd'hui. Vous pourrez le refaire un autre jour, en repartant de zéro.</p>
     <p>${CFG.api ? 'Votre note sera <b>envoyée à l\'application EvalQ</b> de votre professeur.' : 'Aucune application EvalQ n\'est reliée à ce poste : la note ne sera pas envoyée.'}</p>
     ${n ? '' : '<p class="err">Vous n\'avez posé aucun fil.</p>'}
-    <div class="actions"><button class="btn" data-x="no">Continuer le câblage</button><button class="btn primary" data-x="yes">${CFG.api?'Terminer et envoyer ma note':'Terminer l\'exercice'}</button></div>`,
-    { yes: ()=>{ closeModal(); finishExercise(); }, no: closeModal }, 'no');
+    <p class="note">Pour seulement voir votre note et vos erreurs, sans rien envoyer, choisissez <b>Vérifier (entraînement)</b> : vous pourrez corriger et vérifier autant de fois que vous voulez.</p>
+    <div class="actions"><button class="btn" data-x="no">Continuer le câblage</button><button class="btn" data-x="train">Vérifier (entraînement)</button><button class="btn primary" data-x="yes">${CFG.api?'Terminer et envoyer ma note':'Terminer l\'exercice'}</button></div>`,
+    { yes: ()=>{ closeModal(); finishExercise(); }, train: ()=>{ closeModal(); practiceCheck(); }, no: closeModal }, 'no');
 };
+let practiceR=null;
+async function practiceCheck(){
+  const e=ex; cancelDraw();
+  if(isLocked()) return;
+  if(!W().length){ flash('Posez d\'abord des fils.'); return; }
+  let R;
+  if(srvEx(e)){
+    if(!session){ showLogin(); return; }
+    flash('Vérification…');
+    let r; try{ r=await api('finish',{token:session.token, exoId:e.id, cablage:W(), libre:true}); }catch(err){ flash(err.message); return; }
+    if(!r.libre || !r.r){ flash('Le serveur de notes n\'est pas à jour : prévenez le professeur.'); return; }
+    R=r.r;
+  } else {
+    if(!e.nets || !e.nets.length){ flash('Cet exercice n\'a pas encore de solution : le professeur doit la tracer.'); return; }
+    R=practiceOf(grade());
+  }
+  if(ex!==e) return;
+  practiceR={id:e.id, R, stale:false, n:((practiceR && practiceR.id===e.id) ? practiceR.n : 0)+1};
+  showResults();
+  const b=$('results'); if(b && !b.hidden) b.scrollTop=0;
+}
+function practiceHTML(box){
+  const P=practiceR, R=P.R, S=R.scores, pct=x=>Math.round(x*100), item=itemHTML, den=Math.max(S.nWires,S.expWires);
+  const nErr=R.nets.length+R.shorts.length+R.extras.length+R.colorErr.length+R.sectErr.length;
+  let h=`<div><h2>Entraînement · ${esc(ex.title||'')}</h2><div class="note">Vérification n° ${P.n} · note <b>non transmise</b> au professeur.</div>${P.stale?'<div class="stale">Vous avez modifié le câblage : cliquez à nouveau sur « Vérifier (entraînement) ».</div>':''}</div>`;
+  h+=`<div class="score"><span class="n">${String(R.note).replace('.',',')}</span><span class="d">/ 20</span></div>
+  <div class="bars">
+    <span>Liaisons</span><span class="bar"><i style="width:${pct(S.conn)}%"></i></span><span>${S.okNets}/${S.nNets}</span>
+    <span>Couleurs</span><span class="bar"><i style="width:${pct(S.col)}%"></i></span><span>${S.okCol}/${den}</span>
+    <span>Sections</span><span class="bar"><i style="width:${pct(S.sec)}%"></i></span><span>${String(S.okSec).replace('.',',')}/${den}</span>
+  </div>`;
+  if(R.shorts.length||R.extras.length) h+=`<div class="sect"><h3>Erreurs de liaison</h3><ul class="res">${R.shorts.map(s=>item('bad',s.msg,s.detail,{w:s.flagW})).join('')}${R.extras.map(s=>item('bad',s.msg,[],{w:s.flagW})).join('')}</ul></div>`;
+  if(R.nets.length) h+=`<div class="sect"><h3>Circuits à revoir (${R.nets.length} sur ${S.nNets})</h3><ul class="res">${R.nets.map(n=>item('bad', esc(n.name), ['Liaison fausse ou incomplète : comparez avec le schéma.'], {w:n.flagW})).join('')}</ul></div>`;
+  if(R.colorErr.length) h+=`<div class="sect"><h3>Couleurs des conducteurs</h3><ul class="res">${R.colorErr.map(e=>item('bad',e.msg,[e.detail],{w:e.flagW})).join('')}</ul></div>`;
+  if(R.sectErr.length||R.sectWarn.length) h+=`<div class="sect"><h3>Sections des conducteurs</h3><ul class="res">${R.sectErr.map(e=>item('bad',e.msg,[e.detail],{w:e.flagW})).join('')}${R.sectWarn.map(e=>item('warn',e.msg,[e.detail],{w:e.flagW})).join('')}</ul></div>`;
+  h+= nErr ? '<div class="help">Corrigez votre câblage, puis vérifiez à nouveau. Cliquez sur une erreur pour repérer vos fils concernés. La solution n\'est pas affichée en entraînement.</div>'
+           : `<ul class="res">${item('ok','Câblage conforme. Quand vous êtes prêt, cliquez sur « Terminer » pour envoyer votre note.')}</ul>`;
+  box.hidden=false; box.innerHTML=h; bindFlags(box);
+}
 function finishExercise(){
+  practiceR=null;
   if(srvEx(ex)){ finishExerciseSrv(); return; }
   const R=grade(); lastResult=R; stale=false;
   const st=(store[ex.id] ||= {wires:[], checked:false});
@@ -1551,6 +1596,16 @@ function finishedModal(){
     ${(()=>{ const n=lastResult?errCount(lastResult):0; return n ? `<p>Vous avez <b>${n} erreur${n>1?'s':''}</b>. Leur explication s'affiche à droite du schéma et les fils concernés sont entourés en rouge.</p>` : '<p class="okmsg">Aucune erreur : bravo !</p>'; })()}
     <p class="note">Vous pourrez refaire cet exercice un autre jour : il repartira de zéro et la nouvelle note sera aussi envoyée.</p>
     <div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, { ok: closeModal }, 'ok');
+}
+function practiceOf(R){
+  const L=x=>Array.from(x||[]), S=R.scores;
+  return {note:R.note, scores:{conn:S.conn, col:S.col, sec:S.sec, okNets:S.okNets, nNets:S.nNets, okCol:S.okCol, okSec:S.okSec, nWires:S.nWires, expWires:S.expWires},
+    nets:R.nets.filter(n=>!n.ok).map(n=>({name:n.name, flagW:L(n.flagW)})),
+    shorts:R.shorts.map(s=>({msg:s.msg, detail:L(s.detail), flagW:L(s.flagW)})),
+    extras:R.extras.map(s=>({msg:s.msg, flagW:L(s.flagW)})),
+    colorErr:R.colorErr.map(e=>({msg:e.msg, detail:e.detail, flagW:L(e.flagW)})),
+    sectErr:R.sectErr.map(e=>({msg:e.msg, detail:e.detail, flagW:L(e.flagW)})),
+    sectWarn:R.sectWarn.map(e=>({msg:e.msg, detail:e.detail, flagW:L(e.flagW)}))};
 }
 function detailOf(R){ const S=R.scores; return {liaisons:`${S.okNets}/${S.nNets}`, couleurs:`${S.okCol}/${Math.max(S.nWires,S.expWires)}`, sections:`${S.okSec}/${Math.max(S.nWires,S.expWires)}`, courtsCircuits:R.shorts.length, bornesEnTrop:R.extras.length, fils:S.nWires}; }
 async function sendNote(id){
@@ -1767,6 +1822,7 @@ function showResults(){
   refreshLockbar();
   const rv = !testing && reviewing();
   document.body.classList.toggle('review', !!lastResult && rv);
+  if(practiceR && practiceR.id===ex.id && !testing && !teacher && !viewing && !rv){ document.body.classList.add('review'); practiceHTML(box); return; }
   if(!lastResult || !(testing || rv)){ box.hidden=true; $('sol').textContent='Voir la solution'; return; }
   box.hidden=false;
   const R=lastResult, S=R.scores, pct=x=>Math.round(x*100), item=itemHTML;
@@ -2126,12 +2182,25 @@ function showSynth(k){
       : `<p class="okmsg">Aucune erreur dans cette classe.</p>`;
     h+=`</div><div class="sect"><h3>Réussite par circuit</h3><table class="syn"><thead><tr><th>Circuit</th><th>Réussi par</th></tr></thead><tbody>${nets.map(n=>`<tr><td>${esc(n.name)}</td><td class="num"><span class="bar"><i style="width:${pct(n.ok)}%"></i></span>${n.ok} / ${nGraded}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  if(!(e && e.type==='quiz')) h+=`<div class="sect"><h3>Copies</h3><table class="syn"><thead><tr><th>Élève</th><th>Note</th><th>Erreurs</th><th></th></tr></thead><tbody>${graded.map(({c,R},i)=>`<tr><td>${esc(c.nom)} ${esc(c.prenom)}</td><td class="num">${fmtNote(c.note)} / 20</td><td class="num">${R?errCount(R):'–'}</td><td class="num">${e && c.cablage?`<button class="btn sm" data-copy="${i}">Voir</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+  if(!(e && e.type==='quiz')) h+=`<div class="sect"><h3>Copies</h3><table class="syn"><thead><tr><th>Élève</th><th>Note</th><th>Erreurs</th><th></th></tr></thead><tbody>${graded.map(({c,R},i)=>`<tr><td>${esc(c.nom)} ${esc(c.prenom)}</td><td class="num">${fmtNote(c.note)} / 20</td><td class="num">${R?errCount(R):'–'}</td><td class="num">${e && c.cablage?`<button class="btn sm" data-copy="${i}">Voir</button> `:''}<button class="btn sm" data-delnote="${i}" title="${c.importe ? 'Note déjà importée dans EvalQ' : 'Supprimer cette note : elle ne sera pas transmise à EvalQ'}">Supprimer</button></td></tr>`).join('')}</tbody></table>`;
   if(missing.length) h+=`<p class="note">N'ont pas rendu cet exercice ce jour-là : ${missing.map(s=>esc(s.prenom+' '+s.nom)).join(', ')}.</p>`;
   h+=`</div><div class="actions"><button class="btn" data-x="reload">Actualiser</button><button class="btn primary" data-x="close">Fermer</button></div>`;
   modal(h, { close: closeModal, reload: ()=>openCopies(k) }, 'close', true);
   $('sy-g').onchange=ev=>showSynth(ev.target.value);
   $('ovbox').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>openCopy(list, +b.dataset.copy, k));
+  $('ovbox').querySelectorAll('[data-delnote]').forEach(b=>b.onclick=()=>deleteCopyNote(graded[+b.dataset.delnote].c, k));
+}
+function deleteCopyNote(c, k){
+  const who=esc(c.prenom+' '+c.nom), what=esc(c.exercice||c.exoId);
+  modal(`<h2 id="ovtitle">Supprimer cette note ?</h2>
+    <p><b>${who}</b> · ${what} · ${fmtDay(String(c.date).slice(0,10))} · <b>${fmtNote(c.note)} / 20</b></p>
+    ${c.importe ? '<p class="err">Cette note a déjà été importée dans EvalQ : la supprimer ici ne l\'enlève pas d\'EvalQ. Supprimez-la aussi dans EvalQ.</p>' : '<p>La note et la copie sont effacées du serveur : elles ne seront <b>pas transmises à EvalQ</b>.</p>'}
+    <p class="note">L'élève pourra refaire cet exercice aujourd'hui. Cette suppression est définitive.</p>
+    <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Supprimer la note</button></div>`,
+    { no: ()=>showSynth(k), yes: async ()=>{
+      try{ await apiT('deleteNote',{key:teacherKey, rowId:c.rowId}); }catch(err){ flash(err.message); showSynth(k); return; }
+      COPIES=(COPIES||[]).filter(x=>x.rowId!==c.rowId); showSynth(k); flash('Note supprimée : elle ne sera pas transmise à EvalQ.');
+    } }, 'no', true);
 }
 function openCopy(list, i, group){
   const c=list[i]; const e=ALL().find(x=>x.id===c.exoId); if(!e) return;
@@ -2938,14 +3007,16 @@ setInterval(()=>{
 }, 5000);
 
 /* ----- Planning des épreuves (professeur) ----- */
-let PLAN=[], PLAN_CLASSES=[], afterKey=null;
+let PLAN=[], PLAN_CLASSES=[], PLAN_ROSTER=[], PLAN_OPEN=-1, afterKey=null;
 async function openPlanning(){
   if(!teacherApi()){ flash('Renseignez d\'abord l\'adresse du serveur de notes (plus bas dans le panneau).'); return; }
   if(!teacherKey){ afterKey=openPlanning; askCopiesKey(); return; }
   modal(`<h2 id="ovtitle">Planning des épreuves</h2><p>Chargement…</p>`, {}, null, true);
   try{
     const [p, r] = await Promise.all([apiT('getPlanning',{key:teacherKey}), apiT('getRoster',{key:teacherKey}).catch(()=>null)]);
-    PLAN=(p.planning||[]).map(x=>({...x}));
+    PLAN=(p.planning||[]).map(x=>({...x, eleves:Array.isArray(x.eleves) ? x.eleves : []}));
+    PLAN_ROSTER=((r&&r.roster)||[]).slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr')||String(a.prenom).localeCompare(String(b.prenom),'fr'));
+    PLAN_OPEN=-1;
     PLAN_CLASSES=[...new Set(((r&&r.roster)||[]).map(s=>s.classe).filter(Boolean))].sort();
     renderPlanning();
   }catch(e){
@@ -2971,24 +3042,38 @@ function renderPlanning(msg=''){
     return `<tr data-i="${i}"><td><select data-f="exoId">${planOpts(exams, p.exoId, opt)}</select></td>
       <td><select data-f="classe">${opt(classes.some(c=>c[0]===p.classe)?classes:[...classes,[p.classe,p.classe]], p.classe)}</select></td>
       <td><input type="date" data-f="date" value="${isoDate(d)}"></td><td><input type="time" data-f="h1" value="${isoTime(d)}"></td><td><input type="time" data-f="h2" value="${isoTime(f)}"></td>
-      <td class="num">${etat}</td><td><button class="btn sm" data-del="${i}" aria-label="Supprimer le créneau">✕</button></td></tr>`;
+      <td><button class="btn sm" data-el="${i}" aria-expanded="${PLAN_OPEN===i}">${planWho(p)} ${PLAN_OPEN===i?'▴':'▾'}</button></td>
+      <td class="num">${etat}</td><td><button class="btn sm" data-del="${i}" aria-label="Supprimer le créneau">✕</button></td></tr>${PLAN_OPEN===i ? planPick(p, i) : ''}`;
   }).join('');
   modal(`<h2 id="ovtitle">Planning des épreuves</h2>
-    <p class="note">Un élève ne peut faire une épreuve que pendant un créneau prévu pour sa classe. En dehors, l'épreuve est fermée et le serveur refuse la copie. Le corrigé n'est envoyé aux élèves qu'après la fin du créneau.<br><b>QCM et câblages industriels :</b> ils restent ouverts en entraînement, sans note. Pendant un créneau, la classe passe en évaluation et la note est envoyée à EvalQ.</p>
+    <p class="note">Un élève ne peut faire une épreuve que pendant un créneau prévu pour sa classe. Dans la colonne <b>Élèves</b>, vous pouvez réserver un créneau à quelques élèves de la classe : les autres ne voient pas l'épreuve s'ouvrir. En dehors, l'épreuve est fermée et le serveur refuse la copie. Le corrigé n'est envoyé aux élèves qu'après la fin du créneau.<br><b>QCM et câblages industriels :</b> ils restent ouverts en entraînement, sans note. Pendant un créneau, la classe passe en évaluation et la note est envoyée à EvalQ.</p>
     ${exams.length ? '' : '<p class="err">Aucune épreuve dans cette version de l\'atelier.</p>'}
-    <div class="qz-gridwrap"><table class="syn plan"><thead><tr><th>Épreuve</th><th>Classe</th><th>Date</th><th>Début</th><th>Fin</th><th>État</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="note">Aucun créneau.</td></tr>'}</tbody></table></div>
+    <div class="qz-gridwrap"><table class="syn plan"><thead><tr><th>Épreuve</th><th>Classe</th><th>Date</th><th>Début</th><th>Fin</th><th>Élèves</th><th>État</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="note">Aucun créneau.</td></tr>'}</tbody></table></div>
     <p class="err" id="pl-err">${esc(msg)}</p>
     <div class="actions"><button class="btn" data-x="add">+ Ajouter un créneau</button><button class="btn" data-x="now">Ouvrir maintenant (2 h)</button><span class="spacer"></span><button class="btn" data-x="close">Fermer</button><button class="btn primary" data-x="save">Enregistrer</button></div>`,
     {add:()=>{ planRead(); const t=new Date(); t.setDate(t.getDate()+1); t.setHours(8,0,0,0); PLAN.push({exoId:(exams[0]||{}).id, classe:PLAN_CLASSES[0]||'', debut:t.toISOString(), fin:new Date(t.getTime()+2*3600000).toISOString()}); renderPlanning(); },
      now:()=>{ planRead(); const t=new Date(); t.setSeconds(0,0); PLAN.push({exoId:(exams[0]||{}).id, classe:PLAN_CLASSES[0]||'', debut:t.toISOString(), fin:new Date(t.getTime()+2*3600000).toISOString()}); renderPlanning('Choisissez la classe, puis cliquez sur Enregistrer.'); },
      close:closeModal, save:planSave}, 'close', true);
-  $('ovbox').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ planRead(); PLAN.splice(+b.dataset.del,1); renderPlanning(); });
+  $('ovbox').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ planRead(); PLAN.splice(+b.dataset.del,1); PLAN_OPEN=-1; renderPlanning(); });
+  $('ovbox').querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>{ planRead(); const i=+b.dataset.el; PLAN_OPEN = PLAN_OPEN===i ? -1 : i; renderPlanning(); });
+  $('ovbox').querySelectorAll('[data-pall]').forEach(b=>b.onclick=()=>{ planRead(); const p=PLAN[+b.dataset.pall]; p.eleves=[]; p._none = b.dataset.v==='aucun'; renderPlanning(); });
+}
+/** Élèves que l'on peut choisir pour ce créneau : ceux de sa classe (ou tous si « Toutes les classes »). */
+function planList(p){ return PLAN_ROSTER.filter(e=>!p.classe || e.classe===p.classe); }
+function planWho(p){ const n=(p.eleves||[]).length; return n ? `${n} élève${n>1?'s':''}` : (p._none ? '0 élève' : 'Toute la classe'); }
+function planPick(p, i){
+  const L=planList(p), on=new Set((p.eleves||[]).map(String)), all=!(p.eleves||[]).length && !p._none;
+  if(!PLAN_ROSTER.length) return `<tr class="pl-pick"><td colspan="8" class="note">Liste des élèves indisponible : importez d'abord la liste depuis EvalQ.</td></tr>`;
+  const box=L.map(e=>`<label class="pl-st"><input type="checkbox" data-ev="${esc(String(e.evalqId))}"${all||on.has(String(e.evalqId))?' checked':''}> ${esc(e.nom)} ${esc(e.prenom)}${p.classe?'':` <small>${esc(e.classe)}</small>`}</label>`).join('');
+  return `<tr class="pl-pick"><td colspan="8"><div class="pl-tools"><b>${all ? 'Toute la classe passe l\'épreuve.' : 'Seuls les élèves cochés passent l\'épreuve.'}</b> <button class="btn sm" data-pall="${i}" data-v="tous">Toute la classe</button> <button class="btn sm" data-pall="${i}" data-v="aucun">Tout décocher</button></div><div class="pl-grid">${box || '<span class="note">Aucun élève dans cette classe.</span>'}</div></td></tr>`;
 }
 /** Relit le tableau (les heures saisies sont celles du poste du professeur). */
 function planRead(){
   $('ovbox').querySelectorAll('tr[data-i]').forEach(tr=>{
     const p=PLAN[+tr.dataset.i]; if(!p) return; const v=k=>tr.querySelector(`[data-f="${k}"]`).value;
-    p.exoId=v('exoId'); p.classe=v('classe');
+    p.exoId=v('exoId'); if(p.classe!==v('classe')){ p.eleves=[]; p._none=false; } p.classe=v('classe');
+    const pk=tr.nextElementSibling && tr.nextElementSibling.classList.contains('pl-pick') ? [...tr.nextElementSibling.querySelectorAll('[data-ev]')] : null;
+    if(pk && pk.length){ const c=pk.filter(x=>x.checked).map(x=>x.dataset.ev); p.eleves = c.length===pk.length ? [] : c; p._none = !c.length; }
     const d=new Date(`${v('date')}T${v('h1')||'00:00'}`), f=new Date(`${v('date')}T${v('h2')||'00:00'}`);
     if(!isNaN(d)) p.debut=d.toISOString(); if(!isNaN(f)) p.fin=f.toISOString();
   });
@@ -2997,8 +3082,10 @@ async function planSave(){
   planRead();
   const bad=PLAN.find(p=>!(new Date(p.fin)>new Date(p.debut)));
   if(bad){ renderPlanning('Chaque créneau doit finir après son début.'); return; }
+  const vide=PLAN.find(p=>p._none && !(p.eleves||[]).length);
+  if(vide){ PLAN_OPEN=PLAN.indexOf(vide); renderPlanning('Un créneau n\'a aucun élève coché : cochez au moins un élève, ou choisissez « Toute la classe ».'); return; }
   $('pl-err').textContent='Enregistrement…';
-  try{ const j=await apiT('setPlanning',{key:teacherKey, planning:PLAN}); PLAN=j.planning||PLAN; renderPlanning(''); flash('Planning enregistré.'); }
+  try{ const j=await apiT('setPlanning',{key:teacherKey, planning:PLAN.map(({_none, ...p})=>p)}); PLAN=(j.planning||PLAN).map(x=>({...x, eleves:Array.isArray(x.eleves) ? x.eleves : []})); renderPlanning(''); flash('Planning enregistré.'); }
   catch(e){ $('pl-err').textContent=e.message; }
 }
 
