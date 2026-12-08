@@ -512,6 +512,17 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 .qz-chrono .hit{fill:transparent;cursor:pointer}.qz-chrono .hit:hover{fill:rgba(29,78,216,.1)}.qz-chrono .hit:focus-visible{outline:none;stroke:#1d4ed8;stroke-width:2}
 .qz-orig{display:inline-flex;margin:0 6px 10px 0;text-decoration:none}
 .pl-pick td{background:var(--bg2,#f4f6f9)}.pl-tools{margin:4px 0 8px}.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}.pl-st{display:flex;gap:6px;align-items:center;font-size:14px}.pl-st small{color:#667}
+#console{position:fixed;inset:0;z-index:44;background:var(--bg);overflow:auto;padding:16px}
+#console[hidden],#consoleBtn[hidden]{display:none!important}
+.cs-in{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.cs-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cs-head h1{font-size:30px;margin:0;line-height:1.15}.cs-head p{margin:3px 0 0;color:var(--muted);font-size:16px}
+.cs-sec h2{font-size:19px;margin:0 0 10px}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cs-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.cs-card:hover,.cs-card:focus-visible{border-color:#7a3ea6;box-shadow:0 2px 10px rgba(122,62,166,.18)}
+.cs-t{font-weight:700;font-size:17px;color:#7a3ea6}.cs-d{color:var(--muted);font-size:14px;line-height:1.35}
+.cs-chips{display:flex;flex-wrap:wrap;gap:8px}.cs-chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface);font-size:14px}
 </style>
 
 </head><body>
@@ -544,6 +555,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
     <button class="btn" id="helpBtn" title="Aide" aria-label="Aide">?</button>
     <label class="btn student-only" for="openFile" title="Ouvrir un exercice préparé par le professeur (.json)">Ouvrir</label>
     <input type="file" id="openFile" accept=".json,application/json" multiple hidden>
+    <button class="btn prof" id="consoleBtn" title="Console professeur en pleine page" hidden>Console</button>
     <button class="btn prof" id="teacherBtn" aria-pressed="false" title="Mode professeur">Prof.</button>
   </div>
 
@@ -665,6 +677,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 </div>
 
 <div id="home" hidden></div>
+<div id="console" hidden></div>
 <div class="overlay" id="ov" hidden><div class="modal" id="ovbox" role="dialog" aria-modal="true" aria-labelledby="ovtitle"></div></div>
 <script id="embedded" type="application/json">{"exos":[],"studentOnly":false,"api":"https://script.google.com/macros/s/AKfycbyL6mmRKgI1J3WMj8SJ8MreM3TDioG4PsBVLWTyBBOq4SnIaYQdC2QvOCzzJEZ2F84/exec"}</script>
 <script>
@@ -1869,7 +1882,7 @@ function setTeacher(on, test=false){
   if(on && ex.custom && (!ex.imgE || !ex.terms.length)) step='bornes';
   if(ex.custom) derive(ex);
   if(reviewing() && ex.nets && ex.nets.length){ try{ lastResult=grade(); }catch(e){} }
-  render(); refreshTools(); showResults(); refreshTeacher(true);
+  render(); refreshTools(); showResults(); refreshTeacher(true); consoleBtnShow();
   qzCur=0; qzFb=null; renderQuiz();
 }
 function setStep(s){ step=s; cancelDraw(); selected=null; picked=null; undoStack=[]; render(); refreshTools(); refreshTeacher(); }
@@ -2346,6 +2359,7 @@ function profShow(){
   const w=$('tp-who'); if(!w) return;
   w.textContent = !PROF ? '' : PROF.admin ? 'Connecté : administrateur (toutes les classes).' : `Connecté : ${PROF.nom} · classes : ${PROF.classes.length ? PROF.classes.join(', ') : 'aucune (cliquez sur « Mes classes »)'}`;
   $('tp-profs').hidden = !(PROF && PROF.admin);
+  consoleBtnShow();
 }
 const classBoxes=(toutes, on, attr)=>toutes.length ? `<div class="pl-grid">${toutes.map(c=>`<label class="pl-st"><input type="checkbox" ${attr}="${esc(c)}"${on.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')}</div>` : '<p class="note">Aucune classe pour l’instant : importez d’abord la liste des élèves depuis EvalQ.</p>';
 const checkedOf=attr=>[...document.querySelectorAll(`#ovbox [${attr}]`)].filter(x=>x.checked).map(x=>x.getAttribute(attr));
@@ -2920,7 +2934,7 @@ function showLogin(msg, mode='login'){
       <div class="actions"><button class="btn primary" type="submit" id="l-go">${reg?'Créer mon compte':'Se connecter'}</button></div>
     </form>
     <p class="note" style="text-align:right"><button class="linkbtn" data-x="prof">Accès professeur</button></p>`,
-  { 'm-login':()=>showLogin('', 'login'), 'm-reg':()=>showLogin('', 'register'), prof:()=>askTeacherKey(true) });
+  { 'm-login':()=>showLogin('', 'login'), 'm-reg':()=>showLogin('', 'register'), prof:()=>{ if(teacherKey){ closeModal(); setTeacher(true); openConsole(); } else askTeacherKey(true); } });
   $('l-id').focus();
   $('lf').onsubmit=async ev=>{
     ev.preventDefault();
@@ -2940,7 +2954,7 @@ function askTeacherKey(fromLogin){
   $('kf').onsubmit=async ev=>{
     ev.preventDefault(); $('k-go').disabled=true;
     const key=$('k-key').value.trim();
-    try{ await api('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} closeModal(); PROF=null; setTeacher(true); }
+    try{ await api('checkKey',{key}); teacherKey=key; try{ sessionStorage.setItem('atelier-prof',key); }catch(e){} closeModal(); PROF=null; setTeacher(true); if(fromLogin) openConsole(); }
     catch(e){ $('k-err').textContent=e.message; $('k-go').disabled=false; }
   };
 }
@@ -2987,6 +3001,7 @@ function renderHome(){
   h+=installHTML();
   if(session) h+=`<span class="hm-who"><b>${esc(session.eleve.prenom)} ${esc(session.eleve.nom.charAt(0))}.</b>${session.eleve.classe?' · '+esc(session.eleve.classe):''}</span><button class="btn sm" id="hm-out">Quitter</button>`;
   if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span><button class="btn prof" id="hm-draw">Dessiner sur un PDF</button>`;
+  if(consoleOk()) h+=`<button class="btn prof" id="hm-cons">Console professeur</button>`;
   h+=`</header><div class="hm-parts">`;
   const parts=[...PARTS], evs=L=>L.some(e=>e.exam && session && examState(e).fin); if(CUSTOM.length) parts.splice(parts.findIndex(p=>p.exam), 0, null);
   parts.forEach(p=>{
@@ -3010,12 +3025,74 @@ function renderHome(){
   box.querySelectorAll('[data-sub]').forEach(d=>{ d.ontoggle=()=>{ hmOpen[d.dataset.sub]=d.open; }; });
   box.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.hm); });
   if($('hm-draw')) $('hm-draw').onclick=dzOpen;
+  if($('hm-cons')) $('hm-cons').onclick=openConsole;
   if($('hm-out')) $('hm-out').onclick=logout;
   bindInstall();
 }
 function showHome(){ if(drawing) cancelDraw(); if(typeof examRefreshPlan==='function') examRefreshPlan(true); $('home').hidden=false; document.body.classList.add('home'); renderHome(); const f=$('home').querySelector('details[open] .hm-ex.last')||$('home').querySelector('summary'); if(f){ f.focus({preventScroll:true}); if(f.classList.contains('last')) f.scrollIntoView({block:'center'}); } }
 function hideHome(){ $('home').hidden=true; document.body.classList.remove('home'); }
 $('homeBtn').onclick=showHome;
+
+/* ----- Console professeur en pleine page (accès direct quand le professeur est connecté) ----- */
+function consoleOk(){ return !!(teacher || teacherKey); }
+function consoleBtnShow(){ const b=$('consoleBtn'); if(b) b.hidden=!consoleOk(); if(!$('console').hidden) consoleDraw(); }
+function closeConsole(){ $('console').hidden=true; document.body.classList.remove('cons'); }
+let CS_ROSTER=null;
+async function openConsole(){
+  if(!teacherApi()){ flash('Renseignez d’abord l’adresse du serveur de notes (panneau du mode professeur).'); return; }
+  if(!teacherKey){ afterKey=openConsole; askCopiesKey(); return; }
+  if(drawing) cancelDraw();
+  closeModal(); $('console').hidden=false; document.body.classList.add('cons'); CS_ROSTER=null; consoleDraw();
+  if(!PROF) await profLoad();
+  try{ const r=await apiT('getRoster',{key:teacherKey}); CS_ROSTER=r.roster||[]; }catch(e){ CS_ROSTER=false; }
+  consoleDraw();
+}
+function consoleDraw(){
+  const box=$('console'); if(box.hidden) return;
+  const P=PROF, admin=!!(P && P.admin);
+  const who = !P ? 'Connexion au serveur de notes…' : admin ? 'Connecté : administrateur (toutes les classes)' : `Connecté : ${P.nom}`;
+  const cls = !P ? [] : admin ? (P.toutes||[]) : (P.classes||[]);
+  const nb = c => CS_ROSTER ? CS_ROSTER.filter(s=>(s.classe||'')===c).length : null;
+  const card = (id, t, d, extra='') => `<button class="cs-card" id="${id}"${extra}><span class="cs-t">${t}</span><span class="cs-d">${d}</span></button>`;
+  let h=`<div class="cs-in"><header class="cs-head"><div><h1>Console professeur</h1><p>${esc(who)}</p></div><span class="spacer"></span>
+    <button class="btn" id="cs-home">⌂ Accueil</button><button class="btn" id="cs-back">Retour à l’atelier</button><button class="btn" id="cs-out" title="Oublier la clé professeur sur cet appareil">Se déconnecter</button></header>`;
+  h+=`<section class="cs-sec"><h2>Mes classes</h2>`;
+  if(!P) h+=`<p class="note">Chargement…</p>`;
+  else if(!cls.length) h+=`<p class="note">Aucune classe pour l’instant. Créez-en une avec « Élèves et classes », importez-la depuis EvalQ, ou choisissez vos classes avec « Mes classes ».</p>`;
+  else h+=`<div class="cs-chips">${cls.map(c=>{ const n=nb(c); return `<span class="cs-chip"><b>${esc(c)}</b>${n===null?'':` · ${n} élève${n>1?'s':''}`}</span>`; }).join('')}</div>`;
+  if(CS_ROSTER===false) h+=`<p class="note">Le nombre d’élèves n’a pas pu être chargé.</p>`;
+  h+=`</section>`;
+  h+=`<section class="cs-sec"><h2>Classes et élèves</h2><div class="cs-grid">
+    ${card('cs-students','Élèves et classes','Créer une classe, ajouter des élèves, imprimer les identifiants, réinitialiser un mot de passe.')}
+    ${card('cs-classes','Mes classes', admin ? 'Vous gérez toutes les classes (clé administrateur).' : 'Choisir les classes que vous gérez.')}
+    ${admin ? card('cs-profs','Professeurs','Créer les comptes des collègues et leur attribuer des classes.') : ''}
+  </div></section>`;
+  h+=`<section class="cs-sec"><h2>Épreuves et notes</h2><div class="cs-grid">
+    ${card('cs-copies','Copies et synthèse','Voir les copies rendues, les erreurs fréquentes, supprimer une note avant EvalQ.')}
+    ${card('cs-plan','Planning des épreuves','Ouvrir une épreuve ou un schéma de base sur un créneau, choisir les élèves, tiers-temps.')}
+  </div></section>`;
+  h+=`<section class="cs-sec"><h2>Exercices</h2><div class="cs-grid">
+    ${card('cs-new','Nouvel exercice','Créer un exercice de câblage à partir de vos schémas (ouvre l’atelier en mode professeur).')}
+    ${card('cs-draw','Dessiner une correction','Dessiner la solution sur un PDF et générer la correction.')}
+    ${card('cs-atelier','Mode professeur dans l’atelier','Revenir à l’atelier avec le panneau professeur (corrigés visibles, test comme un élève).')}
+  </div></section></div>`;
+  box.innerHTML=h;
+  const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
+  on('cs-back', closeConsole);
+  on('cs-home', ()=>{ closeConsole(); showHome(); });
+  on('cs-out', ()=>{ teacherKey=''; try{ sessionStorage.removeItem('atelier-prof'); }catch(e){} PROF=null; closeConsole(); if(teacher) setTeacher(false); consoleBtnShow(); profShow(); flash('Clé professeur oubliée sur cet appareil.'); });
+  on('cs-students', ()=>openStudents());
+  on('cs-classes', ()=>openMyClasses());
+  on('cs-profs', ()=>openProfs());
+  on('cs-copies', ()=>openCopies());
+  on('cs-plan', ()=>openPlanning());
+  on('cs-draw', ()=>dzOpen());
+  on('cs-atelier', ()=>{ closeConsole(); hideHome(); if(!teacher) setTeacher(true); });
+  on('cs-new', ()=>{ closeConsole(); hideHome(); if(!teacher) setTeacher(true); $('tp-new').click(); });
+}
+$('consoleBtn').onclick=openConsole;
+consoleBtnShow();
+
 
 
 /* ---------- Correction côté serveur (version en ligne : SECURE) ----------
