@@ -702,10 +702,11 @@ const COLORS = [
 ];
 const COLOR = Object.fromEntries(COLORS.map(c=>[c.id,c]));
 COLOR.blanc = {id:'blanc', name:'Blanc', css:'#f4f4f4'}; // conducteurs des câbles de sécurité, pas de bouton
+COLOR.vert = {id:'vert', name:'Vert', css:'#16a34a'}; COLOR.jaune = {id:'jaune', name:'Jaune', css:'#facc15'}; // conducteurs des câbles d'alarme, pas de bouton
 const SECTIONS = [1.5,2.5,6,10,16];
-const WIDTH = {0.5:1.7,0.64:2,1.5:2.6,2.5:3.6,6:4.6,10:5.6,16:7.2};
-const SEC_FIN = [0.5,0.64];
-const fmtS = s => +s===0.5 ? '8/10 (0,5 mm²)' : +s===0.64 ? '9/10 (0,64 mm²)' : String(s).replace('.',',')+' mm²';
+const WIDTH = {0.28:1.4,0.5:1.7,0.64:2,1.5:2.6,2.5:3.6,6:4.6,10:5.6,16:7.2};
+const SEC_FIN = [0.28,0.5,0.64];
+const fmtS = s => +s===0.28 ? '6/10 (0,28 mm²)' : +s===0.5 ? '8/10 (0,5 mm²)' : +s===0.64 ? '9/10 (0,64 mm²)' : String(s).replace('.',',')+' mm²';
 
 const FN = {
   N:{name:'neutre', short:'N', allowed:['bleu']},
@@ -1506,6 +1507,9 @@ const CABLES = {
   '3G2,5': {name:'Câble 3G2,5', desc:'3 conducteurs 2,5 mm²', sec:2.5, gaine:'#4b5563', cond:['vj','bleu','marron']},
   'C2':    {name:'Câble incendie C2 8/10', desc:'2 conducteurs 8/10, gaine rouge', sec:0.5, gaine:'#d42a2a', cond:['blanc','bleu']},
   'CR1':   {name:'Câble CR1 9/10', desc:'2 conducteurs 9/10, gaine orange', sec:0.64, gaine:'#ee7d14', cond:['blanc','bleu']},
+  "ALM1":  {name:"Câble alarme 1 paire 6/10", desc:"2 conducteurs 6/10", sec:0.28, gaine:"#c8ccd2", cond:["blanc","rouge"]},
+  "ALM2":  {name:"Câble alarme 2 paires 6/10", desc:"4 conducteurs 6/10", sec:0.28, gaine:"#c8ccd2", cond:["blanc","rouge","vert","jaune"]},
+  "ALM3":  {name:"Câble alarme 3 paires 6/10", desc:"6 conducteurs 6/10", sec:0.28, gaine:"#c8ccd2", cond:["blanc","rouge","vert","gris","orange","jaune"]},
 };
 let liaison = 'fil', selCab = null, cabMem = null;
 (function(){
