@@ -645,7 +645,7 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
           <h3>Copies des élèves</h3>
           <p class="note">Voir le câblage rendu par chaque élève avec ses erreurs, et la synthèse des erreurs de la classe.</p>
           <p class="note" id="tp-who"></p>
-          <div class="row"><button class="btn prof" id="tp-classes">Mes classes</button> <button class="btn prof" id="tp-profs" hidden>Professeurs</button></div>
+          <div class="row"><button class="btn prof" id="tp-students">Élèves et classes</button> <button class="btn prof" id="tp-classes">Mes classes</button> <button class="btn prof" id="tp-profs" hidden>Professeurs</button></div>
           <div class="row"><button class="btn prof" id="tp-copies">Copies et synthèse</button></div>
           <div class="row"><button class="btn prof" id="tp-plan">Planning des épreuves</button></div>
         </div>
@@ -2239,6 +2239,102 @@ $('tp-copies').onclick=()=>openCopies();
 $('tp-plan').onclick=()=>openPlanning();
 $('tp-classes').onclick=()=>openMyClasses();
 $('tp-profs').onclick=()=>openProfs();
+/* ----- Élèves et classes : ajout direct dans l'atelier, sans EvalQ ----- */
+var ST_R=[], ST_C='';
+$('tp-students').onclick=()=>openStudents();
+function stErrMsg(e){ return /Action inconnue/.test(e.message) ? 'Le script Google n’est pas à jour : collez le nouveau Code.gs, puis déployez une nouvelle version.' : e.message; }
+/** Une ligne par élève : « NOM Prénom », « NOM;Prénom », « NOM,Prénom » ou deux colonnes copiées depuis Excel. */
+function stParse(t){
+  const out=[], bad=[];
+  String(t||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    let nom='', prenom='';
+    const p=l.split(/[\t;,]/).map(x=>x.trim()).filter(Boolean);
+    if(p.length>=2){ nom=p[0]; prenom=p.slice(1).join(' '); }
+    else {
+      const w=l.split(/\s+/); let i=0;
+      while(i<w.length-1 && w[i]===w[i].toUpperCase() && w[i]!==w[i].toLowerCase()) i++;
+      if(i===0) i=1;
+      nom=w.slice(0,i).join(' '); prenom=w.slice(i).join(' ');
+    }
+    if(/^noms?$/i.test(nom) && /^pr[ée]noms?$/i.test(prenom)) return; // ligne d'en-tête
+    if(nom && prenom) out.push({nom, prenom}); else bad.push(l);
+  });
+  return {out, bad};
+}
+function stClasses(){
+  const s=new Set(ST_R.map(e=>e.classe).filter(Boolean));
+  if(PROF && !PROF.admin) PROF.classes.forEach(c=>s.add(c));
+  return [...s].sort((a,b)=>a.localeCompare(b,'fr'));
+}
+async function openStudents(){
+  if(!teacherApi()){ flash('Renseignez d\'abord l\'adresse du serveur de notes (plus bas dans le panneau).'); return; }
+  if(!teacherKey){ afterKey=openStudents; askCopiesKey(); return; }
+  modal('<h2 id="ovtitle">Élèves et classes</h2><p>Chargement…</p>', {}, null, true);
+  try{ const [r]=await Promise.all([apiT('getRoster',{key:teacherKey}), profLoad()]); ST_R=r.roster||[]; }
+  catch(e){ modal(`<h2 id="ovtitle">Élèves et classes</h2><p class="err">${esc(stErrMsg(e))}</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, {ok:closeModal}, 'ok', true); return; }
+  const cl=stClasses(); if(!cl.includes(ST_C)) ST_C=cl[0]||'__new';
+  stDraw();
+}
+function stDraw(msg='', ok=''){
+  const cl=stClasses(), isNew=ST_C==='__new' || !cl.length;
+  const L=ST_R.filter(e=>e.classe===ST_C).sort((a,b)=>(String(a.nom)+' '+a.prenom).localeCompare(String(b.nom)+' '+b.prenom,'fr'));
+  const rows=L.map(e=>`<tr><td>${esc(e.nom)} ${esc(e.prenom)}${String(e.evalqId).startsWith('AT-') ? '' : ' <small class="note" title="Élève envoyé par EvalQ">EvalQ</small>'}</td><td><code>${esc(e.identifiant)}</code></td><td>${e.compte ? '✓ créé' : '<span class="note">pas encore</span>'}</td>
+    <td class="num">${e.compte ? `<button class="btn sm" data-sr="${esc(e.evalqId)}">Réinitialiser le mot de passe</button> ` : ''}<button class="btn sm" data-sd="${esc(e.evalqId)}">Retirer</button></td></tr>`).join('');
+  modal(`<h2 id="ovtitle">Élèves et classes</h2>
+    <p class="note">Ajoutez vos élèves ici, sans passer par EvalQ. Chaque élève reçoit un identifiant ; il choisit son mot de passe à sa première connexion (« Créer mon compte »). Pour créer une classe, choisissez « + Nouvelle classe… » et ajoutez-y un premier élève.</p>
+    <div class="row"><label class="field">Classe<select id="st-c">${cl.map(c=>`<option value="${esc(c)}"${c===ST_C ? ' selected' : ''}>${esc(c)} (${ST_R.filter(e=>e.classe===c).length})</option>`).join('')}<option value="__new"${isNew ? ' selected' : ''}>+ Nouvelle classe…</option></select></label>
+    ${isNew ? '<label class="field">Nom de la nouvelle classe<input id="st-new" maxlength="40" placeholder="ex. CAP1"></label>' : ''}</div>
+    ${isNew ? '' : `<div class="qz-gridwrap"><table class="syn"><thead><tr><th>Élève</th><th>Identifiant</th><th>Compte</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="note">Aucun élève dans cette classe.</td></tr>'}</tbody></table></div>`}
+    <div class="sect"><h3>Ajouter des élèves${isNew ? '' : ' en ' + esc(ST_C)}</h3>
+      <div class="row"><input id="st-nom" placeholder="NOM" maxlength="60" aria-label="NOM"> <input id="st-pre" placeholder="Prénom" maxlength="60" aria-label="Prénom"> <button class="btn" data-x="one">Ajouter</button></div>
+      <label class="field">Ou collez une liste : une ligne par élève (« NOM Prénom », « NOM;Prénom », ou les deux colonnes copiées depuis Excel)<textarea id="st-list" rows="5"></textarea></label>
+      <div class="row"><button class="btn" data-x="many">Ajouter la liste</button></div></div>
+    ${ok ? `<p class="okmsg">${esc(ok)}</p>` : ''}<p class="err" id="st-err">${esc(msg)}</p>
+    <div class="actions">${isNew || !L.length ? '' : '<button class="btn" data-x="print">Imprimer les identifiants</button>'}<span class="spacer"></span><button class="btn primary" data-x="close">Fermer</button></div>`,
+    {close:closeModal, print:()=>stPrint(L),
+     one:()=>stAdd([{nom:$('st-nom').value, prenom:$('st-pre').value}], []),
+     many:()=>{ const p=stParse($('st-list').value); if(!p.out.length){ $('st-err').textContent = p.bad.length ? 'Lignes illisibles : '+p.bad.slice(0,3).join(' · ') : 'Collez d’abord la liste des élèves.'; return; } stAdd(p.out, p.bad); }},
+    'close', true);
+  $('st-c').onchange=ev=>{ ST_C=ev.target.value; stDraw(); };
+  const ov=$('ovbox');
+  ov.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{
+    const e=ST_R.find(x=>String(x.evalqId)===b.dataset.sd); if(!e) return;
+    modal(`<h2 id="ovtitle">Retirer ${esc(e.prenom)} ${esc(e.nom)} ?</h2><p>L’élève ne pourra plus se connecter. Ses notes déjà rendues sont conservées.</p>${String(e.evalqId).startsWith('AT-') ? '' : '<p class="note">Cet élève vient d’EvalQ : il reviendra au prochain envoi de la liste depuis EvalQ.</p>'}
+      <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Retirer l’élève</button></div>`,
+      {no:()=>stDraw(), yes:async ()=>{ try{ const j=await apiT('delStudent',{key:teacherKey, evalqId:e.evalqId}); ST_R=j.roster||ST_R; stDraw('', 'Élève retiré.'); }catch(x){ stDraw(stErrMsg(x)); } }}, 'no');
+  });
+  ov.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{
+    const e=ST_R.find(x=>String(x.evalqId)===b.dataset.sr); if(!e) return;
+    modal(`<h2 id="ovtitle">Réinitialiser le mot de passe ?</h2><p>${esc(e.prenom)} ${esc(e.nom)} devra recréer son compte avec le même identifiant (<code>${esc(e.identifiant)}</code>).</p>
+      <div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">Réinitialiser</button></div>`,
+      {no:()=>stDraw(), yes:async ()=>{ try{ await apiT('resetPassword',{key:teacherKey, evalqId:e.evalqId}); e.compte=false; stDraw('', 'Mot de passe réinitialisé.'); }catch(x){ stDraw(stErrMsg(x)); } }}, 'no');
+  });
+}
+async function stAdd(list, bad){
+  const classe = (ST_C==='__new' || !stClasses().length) ? (($('st-new')||{}).value||'').trim() : ST_C;
+  if(!classe){ $('st-err').textContent='Indiquez le nom de la nouvelle classe.'; return; }
+  list=list.filter(s=>String(s.nom||'').trim() && String(s.prenom||'').trim());
+  if(!list.length){ $('st-err').textContent='Indiquez le NOM et le prénom de l’élève.'; return; }
+  $('st-err').textContent='Enregistrement…';
+  try{
+    const j=await apiT('addStudents',{key:teacherKey, classe, students:list});
+    ST_R=j.roster||ST_R; ST_C=classe;
+    if(PROF && !PROF.admin && !PROF.classes.includes(classe)){ PROF.classes.push(classe); profShow(); }
+    const s=n=>n>1 ? 's' : '';
+    stDraw('', `${j.added} élève${s(j.added)} ajouté${s(j.added)} en ${classe}${j.doublons ? ` · ${j.doublons} déjà dans la classe` : ''}${bad.length ? ` · ${bad.length} ligne${s(bad.length)} ignorée${s(bad.length)}` : ''}.`);
+  }catch(e){ $('st-err').textContent=stErrMsg(e); }
+}
+function stPrint(L){
+  const site=location.origin+location.pathname;
+  const w=window.open('', '_blank');
+  if(!w){ flash('Autorisez les fenêtres pop-up pour imprimer.'); return; }
+  w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Identifiants Atelier câblage – ${esc(ST_C)}</title>
+    <style>body{font-family:system-ui,sans-serif;margin:12mm}.g{display:grid;grid-template-columns:1fr 1fr}.s{border:1px dashed #888;padding:5mm;break-inside:avoid}.n{font-weight:700;font-size:15px}.c{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:.12em;margin:3mm 0}.u{font-size:11px;color:#444}</style></head><body><div class="g">
+    ${L.map(r=>`<div class="s"><div class="n">${esc(r.nom)} ${esc(r.prenom)} · ${esc(r.classe)}</div><div>Atelier câblage – votre identifiant :</div><div class="c">${esc(r.identifiant)}</div><div class="u">${esc(site)} → « Créer mon compte », puis choisissez un mot de passe.</div></div>`).join('')}
+    </div><script>print()<\/script></body></html>`);
+  w.document.close();
+}
+
 /* ----- Professeurs : chacun gère ses classes ; l'administrateur (clé de l'onglet Reglages) gère les comptes ----- */
 var PROF=null; // var : setTeacher() peut être appelé avant cette ligne
 async function profLoad(){
