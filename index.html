@@ -2338,13 +2338,13 @@ async function stAdd(list, bad){
   }catch(e){ $('st-err').textContent=stErrMsg(e); }
 }
 function stPrint(L){
-  const site=location.origin+location.pathname;
+  const site=location.origin+location.pathname; let logo=''; try{ logo=new URL(BRAND_LOGO, location.href).href; }catch(e){}
   const w=window.open('', '_blank');
   if(!w){ flash('Autorisez les fenêtres pop-up pour imprimer.'); return; }
   w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Identifiants Atelier câblage – ${esc(ST_C)}</title>
-    <style>body{font-family:system-ui,sans-serif;margin:12mm}.g{display:grid;grid-template-columns:1fr 1fr}.s{border:1px dashed #888;padding:5mm;break-inside:avoid}.n{font-weight:700;font-size:15px}.c{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:.12em;margin:3mm 0}.u{font-size:11px;color:#444}</style></head><body><div class="g">
-    ${L.map(r=>`<div class="s"><div class="n">${esc(r.nom)} ${esc(r.prenom)} · ${esc(r.classe)}</div><div>Atelier câblage – votre identifiant :</div><div class="c">${esc(r.identifiant)}</div><div class="u">${esc(site)} → « Créer mon compte », puis choisissez un mot de passe.</div></div>`).join('')}
-    </div><script>print()<\/script></body></html>`);
+    <style>body{font-family:system-ui,sans-serif;margin:12mm}.g{display:grid;grid-template-columns:1fr 1fr}.s{border:1px dashed #888;padding:5mm;break-inside:avoid}.n{font-weight:700;font-size:15px}.c{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:.12em;margin:3mm 0}.u{font-size:11px;color:#444}.h{display:flex;align-items:center;gap:4mm;margin-bottom:2mm}.h img{height:14mm;width:auto}</style></head><body><div class="g">
+    ${L.map(r=>`<div class="s"><div class="h">${logo?`<img src="${esc(logo)}" alt="">`:''}<div class="n">${esc(r.nom)} ${esc(r.prenom)} · ${esc(r.classe)}</div></div><div>Atelier câblage – votre identifiant :</div><div class="c">${esc(r.identifiant)}</div><div class="u">${esc(site)} → « Créer mon compte », puis choisissez un mot de passe.</div></div>`).join('')}
+    </div><script>addEventListener('load',()=>print())<\/script></body></html>`);
   w.document.close();
 }
 
