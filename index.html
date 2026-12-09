@@ -183,6 +183,22 @@ svg#board.canpan{cursor:grab}
 .syn .who2{font-size:12px;color:var(--muted);margin-top:2px}
 .syn .bar{display:inline-block;width:90px;vertical-align:middle;margin-right:6px}
 .syn .bar i.bad{background:var(--bad)}
+.sv-filters{display:flex;gap:12px;flex-wrap:wrap}.sv-filters .field{min-width:200px}
+.sv-chart{width:100%;height:auto;display:block;margin:4px 0}
+.sv-lab{font:12px Arial,sans-serif;fill:var(--ink)}.sv-val,.sv-ax{font:11px Arial,sans-serif;fill:var(--muted)}
+line.sv-grid{stroke:var(--line);stroke-width:1}
+.sv-click{cursor:pointer}.sv-click:hover rect:first-of-type{fill:var(--accent-soft)}
+.sv-pt{cursor:default}
+.sv-leg{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:2px 0 4px}.sv-leg span{display:inline-flex;align-items:center;gap:6px}
+.sv-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.sv-sq{width:9px;height:9px;border-radius:2px;display:inline-block}
+.sv-scroll{overflow-x:auto;max-width:100%}
+.sv-mat th.sv-th{font-size:10px;text-transform:none;letter-spacing:0;min-width:64px;max-width:90px;white-space:normal;vertical-align:bottom}
+.sv-mat td.sv-cell{text-align:center;font-size:12px;white-space:nowrap;border:2px solid var(--surface);border-radius:4px}
+.sv-mat td.sv-c0{background:transparent}.sv-none{color:var(--muted)}
+.sv-mat .linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-align:left}.sv-mat .linkbtn:hover{text-decoration:underline}
+.sv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.sv-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.sv-card h4{margin:0;font-size:13px}.sv-meta{font-size:12px;color:var(--muted)}
+
 .cat{font-size:11px;border-radius:4px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .kpis{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
 .kpis b{font-size:20px;display:block}
@@ -697,7 +713,7 @@ body.quiz #cgBox{display:none}
           <p class="note">Voir le câblage rendu par chaque élève avec ses erreurs, et la synthèse des erreurs de la classe.</p>
           <p class="note" id="tp-who"></p>
           <div class="row"><button class="btn prof" id="tp-students">Élèves et classes</button> <button class="btn prof" id="tp-classes">Mes classes</button> <button class="btn prof" id="tp-profs" hidden>Professeurs</button></div>
-          <div class="row"><button class="btn prof" id="tp-copies">Copies et synthèse</button></div>
+          <div class="row"><button class="btn prof" id="tp-copies">Copies et synthèse</button> <button class="btn prof" id="tp-suivi">Suivi des élèves</button></div>
           <div class="row"><button class="btn prof" id="tp-plan">Planning des épreuves</button></div>
         </div>
         <hr>
@@ -2458,6 +2474,170 @@ function exitCopy(){
   setTeacher(true);
 }
 $('tp-copies').onclick=()=>openCopies();
+/* ---------- Suivi des élèves (professeur) : nombre d'essais et évolution des notes, par classe et par élève ---------- */
+let SUIVI = null, SUIVI_ROSTER = null;
+const SV = { classe: '', eleve: '', exo: '' };
+const SV_E = '#257de0', SV_V = '#f47230';                        // entraînement (bleu), évaluation (orange)
+const SV_SEQ = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#0f4a96'];   // dernière note, de 0 à 20
+const svTitle = (x, t) => { const e = ALL().find(y => y.id === x); return e ? e.title : (t || x); };
+const svOrder = x => { const i = ALL().findIndex(y => y.id === x); return i < 0 ? 1e6 : i; };
+const svN = n => fmtNote(Math.round(n * 10) / 10);
+const svCut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+const svWho = r => `${r.prenom} ${r.nom}`.trim();
+
+async function openSuivi(){
+  if(!teacherApi()){ flash('Renseignez d\'abord l\'adresse du serveur de notes (plus bas dans le panneau).'); return; }
+  if(!teacherKey){ afterKey = openSuivi; askCopiesKey(); return; }
+  modal(`<h2 id="ovtitle">Suivi des élèves</h2><p>Chargement des résultats…</p>`, {}, null, true);
+  try{
+    const [j, r] = await Promise.all([apiT('getSuivi', {key: teacherKey}), apiT('getRoster', {key: teacherKey}).catch(() => null)]);
+    SUIVI = (j.suivi || []).filter(x => x && isFinite(x.n)).map(x => ({...x, day: dayOf(x.d)}));
+    SUIVI_ROSTER = r ? r.roster || null : null;
+    showSuivi();
+  }catch(e){
+    if(/clé professeur/i.test(e.message)){ teacherKey=''; try{ sessionStorage.removeItem('atelier-prof'); }catch(x){} afterKey = openSuivi; askCopiesKey(e.message); return; }
+    const msg = /Action inconnue/.test(e.message) ? 'Le script Google n\'est pas à jour : collez le nouveau Code.gs dans Apps Script, puis déployez une nouvelle version.' : e.message;
+    modal(`<h2 id="ovtitle">Suivi des élèves</h2><p class="err">${esc(msg)}</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, {ok: closeModal}, 'ok', true);
+  }
+}
+
+/** Essais regroupés par activité : [{x, title, e:[essais d'entraînement], v:[évaluations]}], dans l'ordre des activités. */
+function svByExo(rows){
+  const G = {};
+  rows.forEach(r => { const g = G[r.x] || (G[r.x] = {x: r.x, title: svTitle(r.x, r.t), e: [], v: []}); g[r.m === 'v' ? 'v' : 'e'].push(r); });
+  return Object.values(G).sort((a, b) => svOrder(a.x) - svOrder(b.x) || a.title.localeCompare(b.title, 'fr'));
+}
+
+/** Barres horizontales empilées : nombre d'essais d'entraînement puis d'évaluations, par activité. */
+function svBars(groups, clickable){
+  if(!groups.length) return '<p class="note">Aucun essai pour l\'instant.</p>';
+  const W = 720, LW = 250, RW = 44, H = 24, max = Math.max(...groups.map(g => g.e.length + g.v.length)), k = (W - LW - RW) / max;
+  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${groups.length * H + 4}" role="img" aria-label="Nombre d'essais par activité">`;
+  groups.forEach((g, i) => {
+    const y = i * H + 4, we = g.e.length * k, wv = g.v.length * k, tip = `${g.title} : ${g.e.length} essai${g.e.length > 1 ? 's' : ''} d'entraînement, ${g.v.length} évaluation${g.v.length > 1 ? 's' : ''}`;
+    s += `<g class="sv-row${clickable ? ' sv-click' : ''}" data-exo="${esc(g.x)}"><title>${esc(tip)}</title><rect x="0" y="${y - 2}" width="${W}" height="${H}" fill="transparent"/>`;
+    s += `<text x="${LW - 8}" y="${y + 13}" text-anchor="end" class="sv-lab">${esc(svCut(g.title, 40))}</text>`;
+    if(we) s += `<rect x="${LW}" y="${y + 3}" width="${Math.max(2, we - (wv ? 1 : 0))}" height="14" rx="2" fill="${SV_E}"/>`;
+    if(wv) s += `<rect x="${LW + we + (we ? 1 : 0)}" y="${y + 3}" width="${Math.max(2, wv - (we ? 1 : 0))}" height="14" rx="2" fill="${SV_V}"/>`;
+    s += `<text x="${LW + we + wv + 6}" y="${y + 14}" class="sv-val">${g.e.length + g.v.length}</text></g>`;
+  });
+  return s + '</svg>';
+}
+
+/** Évolution dans le temps : moyenne par jour des essais d'entraînement et des évaluations (une activité, une classe). */
+function svTimeline(g){
+  const days = [...new Set([...g.e, ...g.v].map(r => r.day))].sort();
+  if(!days.length) return '';
+  const W = 720, H = 240, L = 34, Rm = 16, T = 12, B = 30, pw = W - L - Rm, ph = H - T - B;
+  // axe du temps réel : un jour sans essai garde sa place
+  const t0 = Date.parse(days[0]), span = Math.max(1, Date.parse(days[days.length - 1]) - t0);
+  const X = i => L + (days.length === 1 ? pw / 2 : (Date.parse(days[i]) - t0) / span * pw), Y = n => T + ph - n / 20 * ph;
+  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des notes de la classe">`;
+  [0, 5, 10, 15, 20].forEach(v => s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" class="sv-grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="sv-ax">${v}</text>`);
+  let lastX = -1e9;
+  days.forEach((d, i) => { if(X(i) - lastX >= 52 && (i === days.length - 1 || X(days.length - 1) - X(i) >= 52) || i === days.length - 1) lastX = X(i); else return; if(true) s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" class="sv-ax">${fmtDay(d).slice(0, 5)}</text>`; });
+  const serie = (rows, col, sq, name) => {
+    const pts = days.map((d, i) => { const r = rows.filter(x => x.day === d); return r.length ? {i, d, avg: r.reduce((a, x) => a + x.n, 0) / r.length, n: r.length, who: new Set(r.map(x => x.id)).size} : null; }).filter(Boolean);
+    if(!pts.length) return '';
+    let o = pts.length > 1 ? `<polyline points="${pts.map(p => X(p.i) + ',' + Y(p.avg)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` : '';
+    pts.forEach(p => {
+      const tip = `${fmtDay(p.d)} · ${name} : moyenne ${svN(p.avg)} / 20 (${p.n} essai${p.n > 1 ? 's' : ''}, ${p.who} élève${p.who > 1 ? 's' : ''})`;
+      o += `<g class="sv-pt"><title>${esc(tip)}</title><circle cx="${X(p.i)}" cy="${Y(p.avg)}" r="10" fill="transparent"/>` + (sq
+        ? `<rect x="${X(p.i) - 4.5}" y="${Y(p.avg) - 4.5}" width="9" height="9" rx="1.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`
+        : `<circle cx="${X(p.i)}" cy="${Y(p.avg)}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`) + '</g>';
+    });
+    return o;
+  };
+  return s + serie(g.e, SV_E, false, 'Entraînement') + serie(g.v, SV_V, true, 'Évaluation') + '</svg>';
+}
+
+/** Petit graphique d'un élève pour une activité : la note de chaque essai, dans l'ordre. */
+function svMini(g){
+  const rows = [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d));
+  const W = 260, H = 120, L = 24, Rm = 10, T = 8, B = 16, pw = W - L - Rm, ph = H - T - B;
+  const X = i => L + (rows.length === 1 ? pw / 2 : i * pw / (rows.length - 1)), Y = n => T + ph - n / 20 * ph;
+  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Notes successives">`;
+  [0, 10, 20].forEach(v => s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" class="sv-grid"/><text x="${L - 5}" y="${Y(v) + 4}" text-anchor="end" class="sv-ax">${v}</text>`);
+  s += `<text x="${L}" y="${H - 3}" class="sv-ax">1</text>` + (rows.length > 1 ? `<text x="${W - Rm}" y="${H - 3}" text-anchor="end" class="sv-ax">${rows.length}</text>` : '');
+  if(rows.length > 1) s += `<polyline points="${rows.map((r, i) => X(i) + ',' + Y(r.n)).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" opacity=".55"/>`;
+  rows.forEach((r, i) => {
+    const tip = `Essai ${i + 1} · ${fmtDay(r.day)} · ${r.m === 'v' ? 'Évaluation' : 'Entraînement'} : ${svN(r.n)} / 20`;
+    s += `<g class="sv-pt"><title>${esc(tip)}</title><circle cx="${X(i)}" cy="${Y(r.n)}" r="9" fill="transparent"/>` + (r.m === 'v'
+      ? `<rect x="${X(i) - 4.5}" y="${Y(r.n) - 4.5}" width="9" height="9" rx="1.5" fill="${SV_V}" stroke="var(--surface)" stroke-width="2"/>`
+      : `<circle cx="${X(i)}" cy="${Y(r.n)}" r="4.5" fill="${SV_E}" stroke="var(--surface)" stroke-width="2"/>`) + '</g>';
+  });
+  return s + '</svg>';
+}
+
+const svLegend = () => `<div class="sv-leg"><span><i class="sv-dot" style="background:${SV_E}"></i>Entraînement</span><span><i class="sv-sq" style="background:${SV_V}"></i>Évaluation (créneau planifié)</span></div>`;
+const svCell = n => { const k = Math.min(5, Math.floor(n / 20 * 6)); return `background:${SV_SEQ[k]};color:${k >= 3 ? '#fff' : '#0b0b0b'}`; };
+
+function showSuivi(){
+  const all = SUIVI || [];
+  const classes = [...new Set([...all.map(r => r.c), ...(SUIVI_ROSTER || []).map(s => s.classe || '')])].filter(String).sort((a, b) => a.localeCompare(b, 'fr'));
+  if(!classes.length){ modal(`<h2 id="ovtitle">Suivi des élèves</h2><p>Aucun résultat pour l'instant.</p><div class="actions"><button class="btn primary" data-x="ok">OK</button></div>`, {ok: closeModal}, 'ok', true); return; }
+  if(!classes.includes(SV.classe)) SV.classe = classes[0];
+  const rowsC = all.filter(r => r.c === SV.classe);
+  // élèves : la liste de la classe, plus ceux qui ont des résultats sans y figurer
+  const st = {};
+  (SUIVI_ROSTER || []).filter(s => (s.classe || '') === SV.classe).forEach(s => st[s.evalqId] = {id: String(s.evalqId), nom: s.nom || '', prenom: s.prenom || ''});
+  rowsC.forEach(r => { if(!st[r.id]) st[r.id] = {id: r.id, nom: r.nom, prenom: r.prenom}; });
+  const studs = Object.values(st).sort((a, b) => (a.nom + ' ' + a.prenom).localeCompare(b.nom + ' ' + b.prenom, 'fr'));
+  if(SV.eleve && !st[SV.eleve]) SV.eleve = '';
+  const rows = SV.eleve ? rowsC.filter(r => r.id === SV.eleve) : rowsC, groups = svByExo(rows);
+  const nE = rows.filter(r => r.m !== 'v').length, ev = rows.filter(r => r.m === 'v');
+  const avgV = ev.length ? ev.reduce((a, r) => a + r.n, 0) / ev.length : null;
+  let h = `<h2 id="ovtitle">Suivi des élèves</h2>
+    <div class="sv-filters"><label class="field">Classe<select id="sv-c">${classes.map(c => `<option${c === SV.classe ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label class="field">Élève<select id="sv-s"><option value="">Toute la classe (${studs.length})</option>${studs.map(s => `<option value="${esc(s.id)}"${s.id === SV.eleve ? ' selected' : ''}>${esc(s.nom + ' ' + s.prenom)}</option>`).join('')}</select></label></div>
+    <div class="kpis">${SV.eleve ? '' : `<div><b>${new Set(rows.map(r => r.id)).size} / ${studs.length}</b>élèves actifs</div>`}<div><b>${nE}</b>essai${nE > 1 ? 's' : ''} d'entraînement</div><div><b>${ev.length}</b>évaluation${ev.length > 1 ? 's' : ''}</div><div><b>${avgV === null ? '–' : svN(avgV)}</b>moyenne des évaluations / 20</div><div><b>${groups.length}</b>activité${groups.length > 1 ? 's' : ''} travaillée${groups.length > 1 ? 's' : ''}</div></div>
+    <p class="note">Chaque essai d'entraînement corrigé est compté depuis la mise à jour du script Google ; les évaluations comptent depuis le début.</p>`;
+  h += `<div class="sect"><h3>Nombre d'essais par activité</h3>${svLegend()}${svBars(groups, !SV.eleve)}${SV.eleve ? '' : '<p class="note">Cliquez sur une activité pour voir l\'évolution des notes de la classe.</p>'}</div>`;
+  if(!SV.eleve && groups.length){
+    if(!groups.some(g => g.x === SV.exo)) SV.exo = groups.slice().sort((a, b) => (b.e.length + b.v.length) - (a.e.length + a.v.length))[0].x;
+    const g = groups.find(x => x.x === SV.exo);
+    h += `<div class="sect"><h3>Évolution des notes de la classe</h3><label class="field">Activité<select id="sv-x">${groups.map(x => `<option value="${esc(x.x)}"${x.x === SV.exo ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>${svLegend()}${svTimeline(g)}<p class="note">Moyenne de la classe par jour, sur 20. Survolez un point pour le détail.</p></div>`;
+    // tableau élèves × activités : nombre d'essais et dernière note
+    const cols = groups;
+    h += `<div class="sect"><h3>Par élève</h3><p class="note">Dans chaque case : nombre d'essais et dernière note sur 20 (couleur : de clair = note faible à foncé = bonne note). Cliquez sur un nom pour ses graphiques.</p>
+      <div class="sv-scroll"><table class="syn sv-mat"><thead><tr><th>Élève</th><th class="num">Essais (total)</th>${cols.map(c => `<th class="sv-th" title="${esc(c.title)}">${esc(svCut(c.title, 40))}</th>`).join('')}</tr></thead><tbody>`;
+    studs.forEach(s => {
+      const mine = rowsC.filter(r => r.id === s.id);
+      h += `<tr><td><button class="linkbtn" data-sv-st="${esc(s.id)}">${esc(s.nom + ' ' + s.prenom)}</button></td><td class="num">${mine.length || '<span class="sv-none">0</span>'}</td>`;
+      cols.forEach(c => {
+        const m = mine.filter(r => r.x === c.x).sort((a, b) => a.d.localeCompare(b.d));
+        if(!m.length){ h += '<td class="sv-c0"></td>'; return; }
+        const last = m[m.length - 1];
+        h += `<td class="sv-cell" style="${svCell(last.n)}" title="${esc(`${s.prenom} ${s.nom} · ${c.title} : ${m.length} essai${m.length > 1 ? 's' : ''}, dernière note ${svN(last.n)} / 20 (${fmtDay(last.day)})`)}"><b>${m.length}</b> · ${svN(last.n)}</td>`;
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div></div>';
+  }
+  if(SV.eleve){
+    const s = st[SV.eleve];
+    h += `<div class="sect"><h3>Évolution de ${esc(s.prenom + ' ' + s.nom)}, activité par activité</h3>${svLegend()}`;
+    if(!groups.length) h += '<p class="note">Aucun essai pour cet élève.</p>';
+    else {
+      h += '<div class="sv-cards">';
+      groups.slice().sort((a, b) => (b.e.length + b.v.length) - (a.e.length + a.v.length) || svOrder(a.x) - svOrder(b.x)).forEach(g => {
+        const all2 = [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d)), f = all2[0].n, l = all2[all2.length - 1].n, best = Math.max(...all2.map(r => r.n));
+        h += `<div class="sv-card"><h4 title="${esc(g.title)}">${esc(svCut(g.title, 46))}</h4><div class="sv-meta">${all2.length} essai${all2.length > 1 ? 's' : ''} · ${svN(f)} → ${svN(l)} · meilleure ${svN(best)}</div>${svMini(g)}</div>`;
+      });
+      h += '</div><p class="note">Chaque point est un essai, dans l\'ordre (1 = le premier). Survolez un point pour la date et la note.</p>';
+    }
+    h += '</div>';
+  }
+  h += `<div class="actions">${SV.eleve ? '<button class="btn" data-x="back">◀ Toute la classe</button>' : ''}<button class="btn" data-x="reload">Actualiser</button><button class="btn primary" data-x="close">Fermer</button></div>`;
+  modal(h, {close: closeModal, reload: openSuivi, back: () => { SV.eleve = ''; showSuivi(); }}, 'close', true);
+  $('sv-c').onchange = ev => { SV.classe = ev.target.value; SV.eleve = ''; SV.exo = ''; showSuivi(); };
+  $('sv-s').onchange = ev => { SV.eleve = ev.target.value; showSuivi(); };
+  if($('sv-x')) $('sv-x').onchange = ev => { SV.exo = ev.target.value; showSuivi(); };
+  $('ovbox').querySelectorAll('.sv-click').forEach(g => g.onclick = () => { SV.exo = g.dataset.exo; showSuivi(); setTimeout(() => $('sv-x') && $('sv-x').scrollIntoView({block: 'center'}), 50); });
+  $('ovbox').querySelectorAll('[data-sv-st]').forEach(b => b.onclick = () => { SV.eleve = b.dataset.svSt; showSuivi(); });
+}
+$('tp-suivi').onclick = () => openSuivi();
+
 $('tp-plan').onclick=()=>openPlanning();
 $('tp-classes').onclick=()=>openMyClasses();
 $('tp-profs').onclick=()=>openProfs();
@@ -3471,6 +3651,7 @@ function consoleDraw(){
   </div></section>`;
   h+=`<section class="cs-sec"><h2>Épreuves et notes</h2><div class="cs-grid">
     ${card('cs-copies','Copies et synthèse','Voir les copies rendues, les erreurs fréquentes, supprimer une note avant EvalQ.')}
+    ${card('cs-suivi','Suivi des élèves','Graphiques par classe et par élève : nombre d’essais et évolution des notes, activité par activité.')}
     ${card('cs-plan','Planning des épreuves','Ouvrir une épreuve ou un schéma de base sur un créneau, choisir les élèves, tiers-temps.')}
   </div></section>`;
   h+=`<section class="cs-sec"><h2>Exercices</h2><div class="cs-grid">
@@ -3487,6 +3668,7 @@ function consoleDraw(){
   on('cs-classes', ()=>openMyClasses());
   on('cs-profs', ()=>openProfs());
   on('cs-copies', ()=>openCopies());
+  on('cs-suivi', ()=>openSuivi());
   on('cs-plan', ()=>openPlanning());
   on('cs-draw', ()=>dzOpen());
   on('cs-atelier', ()=>{ closeConsole(); hideHome(); if(!teacher) setTeacher(true); });
