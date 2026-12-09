@@ -190,6 +190,7 @@ line.sv-grid{stroke:var(--line);stroke-width:1}
 .sv-click{cursor:pointer}.sv-click:hover rect:first-of-type{fill:var(--accent-soft)}
 .sv-pt{cursor:default}
 .sv-leg{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:2px 0 4px}.sv-leg span{display:inline-flex;align-items:center;gap:6px}
+.sv-badge{display:inline-block;padding:0 5px;border-radius:4px;font-weight:700;font-variant-numeric:tabular-nums}
 .sv-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.sv-sq{width:9px;height:9px;border-radius:2px;display:inline-block}
 .sv-scroll{overflow-x:auto;max-width:100%}
 .sv-mat th.sv-th{font-size:10px;text-transform:none;letter-spacing:0;min-width:64px;max-width:90px;white-space:normal;vertical-align:bottom}
@@ -2478,7 +2479,13 @@ $('tp-copies').onclick=()=>openCopies();
 let SUIVI = null, SUIVI_ROSTER = null;
 const SV = { classe: '', eleve: '', exo: '' };
 const SV_E = '#257de0', SV_V = '#f47230';                        // entraînement (bleu), évaluation (orange)
-const SV_SEQ = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#0f4a96'];   // dernière note, de 0 à 20
+// couleur d'une note : rouge sous 5, orange de 5 à 10, vert clair de 10 à 15, vert foncé à partir de 15
+const SV_BANDS = [{min: 0, max: 5, bg: '#dc3c3d', fg: '#fff', t: 'moins de 5'}, {min: 5, max: 10, bg: '#f18a59', fg: '#0b0b0b', t: 'de 5 à 10'}, {min: 10, max: 15, bg: '#8fd99b', fg: '#0b0b0b', t: 'de 10 à 15'}, {min: 15, max: 20, bg: '#0b7a24', fg: '#fff', t: '15 et plus'}];
+const svBand = n => SV_BANDS[n < 5 ? 0 : n < 10 ? 1 : n < 15 ? 2 : 3];
+const svBandLegend = () => '<div class="sv-leg">' + SV_BANDS.map(b => `<span><i class="sv-sq" style="background:${b.bg}"></i>${b.t}</span>`).join('') + '</div>';
+const svNote = n => { const b = svBand(n); return `<span class="sv-badge" style="background:${b.bg};color:${b.fg}">${svN(n)}</span>`; };
+// fond léger des graphiques : zones de notes
+const svZones = (L, W, Y) => SV_BANDS.map(b => `<rect x="${L}" y="${Y(b.max)}" width="${W}" height="${Y(b.min) - Y(b.max)}" fill="${b.bg}" opacity=".09"/>`).join('');
 const svTitle = (x, t) => { const e = ALL().find(y => y.id === x); return e ? e.title : (t || x); };
 const svOrder = x => { const i = ALL().findIndex(y => y.id === x); return i < 0 ? 1e6 : i; };
 const svN = n => fmtNote(Math.round(n * 10) / 10);
@@ -2532,7 +2539,7 @@ function svTimeline(g){
   // axe du temps réel : un jour sans essai garde sa place
   const t0 = Date.parse(days[0]), span = Math.max(1, Date.parse(days[days.length - 1]) - t0);
   const X = i => L + (days.length === 1 ? pw / 2 : (Date.parse(days[i]) - t0) / span * pw), Y = n => T + ph - n / 20 * ph;
-  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des notes de la classe">`;
+  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des notes de la classe">` + svZones(L, pw, Y);
   [0, 5, 10, 15, 20].forEach(v => s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" class="sv-grid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="sv-ax">${v}</text>`);
   let lastX = -1e9;
   days.forEach((d, i) => { if(X(i) - lastX >= 52 && (i === days.length - 1 || X(days.length - 1) - X(i) >= 52) || i === days.length - 1) lastX = X(i); else return; if(true) s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" class="sv-ax">${fmtDay(d).slice(0, 5)}</text>`; });
@@ -2556,7 +2563,7 @@ function svMini(g){
   const rows = [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d));
   const W = 260, H = 120, L = 24, Rm = 10, T = 8, B = 16, pw = W - L - Rm, ph = H - T - B;
   const X = i => L + (rows.length === 1 ? pw / 2 : i * pw / (rows.length - 1)), Y = n => T + ph - n / 20 * ph;
-  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Notes successives">`;
+  let s = `<svg class="sv-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Notes successives">` + svZones(L, pw, Y);
   [0, 10, 20].forEach(v => s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" class="sv-grid"/><text x="${L - 5}" y="${Y(v) + 4}" text-anchor="end" class="sv-ax">${v}</text>`);
   s += `<text x="${L}" y="${H - 3}" class="sv-ax">1</text>` + (rows.length > 1 ? `<text x="${W - Rm}" y="${H - 3}" text-anchor="end" class="sv-ax">${rows.length}</text>` : '');
   if(rows.length > 1) s += `<polyline points="${rows.map((r, i) => X(i) + ',' + Y(r.n)).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" opacity=".55"/>`;
@@ -2570,7 +2577,7 @@ function svMini(g){
 }
 
 const svLegend = () => `<div class="sv-leg"><span><i class="sv-dot" style="background:${SV_E}"></i>Entraînement</span><span><i class="sv-sq" style="background:${SV_V}"></i>Évaluation (créneau planifié)</span></div>`;
-const svCell = n => { const k = Math.min(5, Math.floor(n / 20 * 6)); return `background:${SV_SEQ[k]};color:${k >= 3 ? '#fff' : '#0b0b0b'}`; };
+const svCell = n => { const b = svBand(n); return `background:${b.bg};color:${b.fg}`; };
 
 function showSuivi(){
   const all = SUIVI || [];
@@ -2599,7 +2606,7 @@ function showSuivi(){
     h += `<div class="sect"><h3>Évolution des notes de la classe</h3><label class="field">Activité<select id="sv-x">${groups.map(x => `<option value="${esc(x.x)}"${x.x === SV.exo ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>${svLegend()}${svTimeline(g)}<p class="note">Moyenne de la classe par jour, sur 20. Survolez un point pour le détail.</p></div>`;
     // tableau élèves × activités : nombre d'essais et dernière note
     const cols = groups;
-    h += `<div class="sect"><h3>Par élève</h3><p class="note">Dans chaque case : nombre d'essais et dernière note sur 20 (couleur : de clair = note faible à foncé = bonne note). Cliquez sur un nom pour ses graphiques.</p>
+    h += `<div class="sect"><h3>Par élève</h3><p class="note">Dans chaque case : nombre d'essais et dernière note sur 20 ; couleur selon la dernière note. Cliquez sur un nom pour ses graphiques.</p>${svBandLegend()}
       <div class="sv-scroll"><table class="syn sv-mat"><thead><tr><th>Élève</th><th class="num">Essais (total)</th>${cols.map(c => `<th class="sv-th" title="${esc(c.title)}">${esc(svCut(c.title, 40))}</th>`).join('')}</tr></thead><tbody>`;
     studs.forEach(s => {
       const mine = rowsC.filter(r => r.id === s.id);
@@ -2614,27 +2621,56 @@ function showSuivi(){
     });
     h += '</tbody></table></div></div>';
   }
-  if(SV.eleve){
-    const s = st[SV.eleve];
-    h += `<div class="sect"><h3>Évolution de ${esc(s.prenom + ' ' + s.nom)}, activité par activité</h3>${svLegend()}`;
-    if(!groups.length) h += '<p class="note">Aucun essai pour cet élève.</p>';
-    else {
-      h += '<div class="sv-cards">';
-      groups.slice().sort((a, b) => (b.e.length + b.v.length) - (a.e.length + a.v.length) || svOrder(a.x) - svOrder(b.x)).forEach(g => {
-        const all2 = [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d)), f = all2[0].n, l = all2[all2.length - 1].n, best = Math.max(...all2.map(r => r.n));
-        h += `<div class="sv-card"><h4 title="${esc(g.title)}">${esc(svCut(g.title, 46))}</h4><div class="sv-meta">${all2.length} essai${all2.length > 1 ? 's' : ''} · ${svN(f)} → ${svN(l)} · meilleure ${svN(best)}</div>${svMini(g)}</div>`;
-      });
-      h += '</div><p class="note">Chaque point est un essai, dans l\'ordre (1 = le premier). Survolez un point pour la date et la note.</p>';
-    }
-    h += '</div>';
-  }
-  h += `<div class="actions">${SV.eleve ? '<button class="btn" data-x="back">◀ Toute la classe</button>' : ''}<button class="btn" data-x="reload">Actualiser</button><button class="btn primary" data-x="close">Fermer</button></div>`;
-  modal(h, {close: closeModal, reload: openSuivi, back: () => { SV.eleve = ''; showSuivi(); }}, 'close', true);
+  if(SV.eleve) h += `<div class="sect"><h3>Évolution de ${esc(st[SV.eleve].prenom + ' ' + st[SV.eleve].nom)}, activité par activité</h3>${svCards(groups)}<p class="note">Chaque point est un essai, dans l'ordre (1 = le premier). Survolez un point pour la date et la note.</p></div>`;
+  h += `<div class="actions">${SV.eleve ? '<button class="btn" data-x="back">◀ Toute la classe</button><button class="btn" data-x="pdf">📄 PDF de l’élève</button>' : '<button class="btn" data-x="pdfall">📄 PDF de la classe (un élève par page)</button>'}<button class="btn" data-x="reload">Actualiser</button><button class="btn primary" data-x="close">Fermer</button></div>`;
+  modal(h, {close: closeModal, reload: openSuivi, back: () => { SV.eleve = ''; showSuivi(); }, pdf: () => svPdf([st[SV.eleve]], rowsC), pdfall: () => svPdf(studs, rowsC)}, 'close', true);
   $('sv-c').onchange = ev => { SV.classe = ev.target.value; SV.eleve = ''; SV.exo = ''; showSuivi(); };
   $('sv-s').onchange = ev => { SV.eleve = ev.target.value; showSuivi(); };
   if($('sv-x')) $('sv-x').onchange = ev => { SV.exo = ev.target.value; showSuivi(); };
   $('ovbox').querySelectorAll('.sv-click').forEach(g => g.onclick = () => { SV.exo = g.dataset.exo; showSuivi(); setTimeout(() => $('sv-x') && $('sv-x').scrollIntoView({block: 'center'}), 50); });
   $('ovbox').querySelectorAll('[data-sv-st]').forEach(b => b.onclick = () => { SV.eleve = b.dataset.svSt; showSuivi(); });
+}
+/** Petits graphiques d'un élève : une carte par activité (les plus travaillées d'abord). */
+function svCards(groups){
+  if(!groups.length) return '<p class="note">Aucun essai pour cet élève.</p>';
+  let h = svLegend() + '<div class="sv-cards">';
+  groups.slice().sort((a, b) => (b.e.length + b.v.length) - (a.e.length + a.v.length) || svOrder(a.x) - svOrder(b.x)).forEach(g => {
+    const all2 = [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d)), f = all2[0].n, l = all2[all2.length - 1].n, best = Math.max(...all2.map(r => r.n));
+    h += `<div class="sv-card"><h4 title="${esc(g.title)}">${esc(svCut(g.title, 46))}</h4><div class="sv-meta">${all2.length} essai${all2.length > 1 ? 's' : ''} · ${svNote(f)} → ${svNote(l)} · meilleure ${svNote(best)}</div>${svMini(g)}</div>`;
+  });
+  return h + '</div>';
+}
+/** Fiche de suivi d'un élève pour le PDF : chiffres clés, graphiques, liste des essais. */
+function svSheet(s, rowsC){
+  const rows = rowsC.filter(r => r.id === s.id), groups = svByExo(rows), ev = rows.filter(r => r.m === 'v'), nE = rows.length - ev.length;
+  const avgV = ev.length ? ev.reduce((a, r) => a + r.n, 0) / ev.length : null, today = new Date().toLocaleDateString('fr-FR');
+  let h = `<section class="pg"><header><h1>Suivi de ${esc(s.prenom + ' ' + s.nom)}</h1><p>Classe ${esc(SV.classe)} · édité le ${today}</p></header>
+    <div class="kpis"><div><b>${nE}</b>essai${nE > 1 ? 's' : ''} d'entraînement</div><div><b>${ev.length}</b>évaluation${ev.length > 1 ? 's' : ''}</div><div><b>${avgV === null ? '–' : svN(avgV)}</b>moyenne des évaluations / 20</div><div><b>${groups.length}</b>activité${groups.length > 1 ? 's' : ''} travaillée${groups.length > 1 ? 's' : ''}</div></div>`;
+  if(!groups.length) return h + '<p class="note">Aucun essai enregistré pour cet élève.</p></section>';
+  h += `<h2>Nombre d'essais par activité</h2>${svLegend()}${svBars(groups, false)}<h2>Évolution des notes, activité par activité</h2>${svCards(groups)}${svBandLegend()}<h2>Détail des essais</h2>`;
+  h += '<table class="syn"><thead><tr><th>Activité</th><th>Date</th><th>Type</th><th class="num">Note / 20</th></tr></thead><tbody>';
+  groups.forEach(g => [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d)).forEach((r, i) => {
+    h += `<tr><td>${i ? '' : esc(g.title)}</td><td>${fmtDay(r.day)}</td><td>${r.m === 'v' ? 'Évaluation' : 'Entraînement'}</td><td class="num">${svNote(r.n)}</td></tr>`;
+  }));
+  return h + '</tbody></table></section>';
+}
+/** Export PDF : la fiche de chaque élève (une par page) est imprimée ; choisir « Enregistrer au format PDF ». */
+function svPdf(studs, rowsC){
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n').match(/\.(sv-|kpis|syn)[^{]*\{[^}]*\}/g) || [];
+  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Suivi ${esc(SV.classe)}</title><style>
+    :root{--ink:#1b2330;--muted:#5b6678;--line:#d6dce5;--accent:#1d5fd1;--accent-soft:#e3ecfb;--surface:#fff}
+    @page{size:A4;margin:12mm} body{font:12px Arial,sans-serif;color:var(--ink);margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .pg{page-break-after:always}.pg:last-child{page-break-after:auto} header{border-bottom:2px solid var(--ink);margin-bottom:8px}
+    h1{font-size:20px;margin:0 0 2px} header p{margin:0 0 6px;color:var(--muted)} h2{font-size:13px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .note{color:var(--muted);font-size:11px} table{border-collapse:collapse;width:100%} .sv-card,tr{break-inside:avoid}
+    ${css.join('\n')}
+    .sv-cards{grid-template-columns:repeat(3,1fr)}</style></head><body>${studs.map(s => svSheet(s, rowsC)).join('')}</body></html>`;
+  const old = document.getElementById('sv-print'); if(old) old.remove();
+  const f = document.createElement('iframe'); f.id = 'sv-print'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(doc); f.contentDocument.close();
+  flash('Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».');
+  setTimeout(() => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ flash('Impression impossible : ' + e.message); } }, 300);
 }
 $('tp-suivi').onclick = () => openSuivi();
 
