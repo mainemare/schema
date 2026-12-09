@@ -349,6 +349,8 @@ body.home{overflow:hidden}
 #wdBox .wd-q ul{margin:4px 0 0 18px;padding:0}
 #wdBox .wd-q li{margin:4px 0}
 body.quiz #wdBtn{display:none}
+#wdBox.big{left:12px!important;top:12px!important;right:12px!important;bottom:12px!important;width:auto!important;height:auto!important;resize:none}
+#wdBox .wd-z{flex-wrap:wrap;justify-content:flex-end}
 .qz-oimg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:8px}
 .qz-opt.img{border:1px solid var(--line);border-radius:6px;padding:8px}
 .qz-opt.img:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -534,6 +536,14 @@ body.ind #qz-main{padding:0;overflow:hidden;display:flex}
 #cgBox.min{width:auto}
 #cgBox.min .cg-b{display:none}
 body.quiz #cgBox{display:none}
+#cgBox{resize:both;overflow:hidden;min-width:220px}
+#cgBox .cg-z{display:flex;gap:4px;flex:none}
+#cgBox .cg-b{flex:1;min-height:0}
+#cgBox.min{resize:none;height:auto!important}
+#cgBox.min [data-big]{display:none}
+#cgBox.big{left:12px!important;top:12px!important;width:min(900px,calc(100vw - 24px))!important;height:auto!important;max-height:calc(100vh - 24px);resize:none;z-index:31}
+#cgBox.big .cg-b{font-size:18px}
+#cgBox.min.big{width:auto!important}
 </style>
 
 </head><body>
@@ -3768,11 +3778,12 @@ function wdAsk(){
 function wdClose(){ const b=$('wdBox'); if(b) b.remove(); }
 function wdOpen(){
   wdClose(); const a=ex.aide, b=document.createElement('section'); b.id='wdBox'; b.dataset.ex=ex.id; b.setAttribute('aria-label', 'Documentation');
-  b.innerHTML=`<header><b>${esc(a.titre)}</b><span class="wd-z"><button class="btn sm" type="button" data-z="-1" aria-label="Réduire l'image">−</button><button class="btn sm" type="button" data-z="1" aria-label="Agrandir l'image">+</button><button class="btn sm" type="button" data-z="0">Fermer</button></span></header>
+  b.innerHTML=`<header><b>${esc(a.titre)}</b><span class="wd-z"><button class="btn sm" type="button" data-z="-1" aria-label="Réduire l'image">−</button><button class="btn sm" type="button" data-z="1" aria-label="Agrandir l'image">+</button><button class="btn sm" type="button" data-big aria-pressed="false">⤢ Agrandir</button><button class="btn sm" type="button" data-z="0">Fermer</button></span></header>
     <div class="wd-b"><img src="${a.img}" alt="${esc(a.titre)}" draggable="false"><div class="wd-q"><b>À observer</b><ul>${a.obs.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`;
   document.body.appendChild(b);
   let z=1; const im=b.querySelector('img');
   b.querySelectorAll('[data-z]').forEach(x=>x.onclick=()=>{ const d=+x.dataset.z; if(!d){ wdClose(); return; } z=Math.min(3, Math.max(1, z+d*.5)); im.style.width=z*100+'%'; });
+  const bg=b.querySelector('[data-big]'); bg.onclick=()=>{ const on=b.classList.toggle('big'); bg.textContent=on ? '⤡ Taille normale' : '⤢ Agrandir'; bg.setAttribute('aria-pressed', String(on)); };
   // déplacement par la barre de titre
   const h=b.querySelector('header'); let s=null;
   h.onpointerdown=ev=>{ if(ev.target.closest('button')) return; const r=b.getBoundingClientRect(); s=[ev.clientX-r.left, ev.clientY-r.top]; h.setPointerCapture(ev.pointerId); };
@@ -4733,13 +4744,14 @@ function cgUpdate(){
   if(b && b.dataset.ex===ex.id) return;
   if(b) b.remove();
   b=document.createElement('section'); b.id='cgBox'; b.dataset.ex=ex.id; b.setAttribute('aria-label', 'Consigne');
-  b.innerHTML=`<header><b>📋 Consigne</b><button class="btn sm" type="button" data-cg aria-expanded="true"></button></header>
+  b.innerHTML=`<header><b>📋 Consigne</b><span class="cg-z"><button class="btn sm" type="button" data-big aria-pressed="false">⤢ Agrandir</button><button class="btn sm" type="button" data-cg aria-expanded="true"></button></span></header>
     <div class="cg-b">${c.titre ? `<p class="cg-t">${esc(c.titre)}</p>` : ''}<ul>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
   document.body.appendChild(b);
   const k='cg:'+ex.id, bt=b.querySelector('[data-cg]');
   const set=min=>{ b.classList.toggle('min', min); bt.textContent=min ? 'Ouvrir' : 'Réduire'; bt.setAttribute('aria-expanded', String(!min)); try{ localStorage.setItem(k, min ? '1' : ''); }catch(e){} };
   let min=false; try{ min=localStorage.getItem(k)==='1'; }catch(e){}
   set(min); bt.onclick=()=>set(!b.classList.contains('min'));
+  const bg=b.querySelector('[data-big]'); bg.onclick=()=>{ const on=b.classList.toggle('big'); if(on) set(false); bg.textContent=on ? '⤡ Taille normale' : '⤢ Agrandir'; bg.setAttribute('aria-pressed', String(on)); };
   const h=b.querySelector('header'); let s=null, moved=false;
   h.onpointerdown=ev=>{ if(ev.target.closest('button')) return; const r=b.getBoundingClientRect(); s=[ev.clientX-r.left, ev.clientY-r.top]; moved=false; h.setPointerCapture(ev.pointerId); };
   h.onpointermove=ev=>{ if(!s) return; moved=true; b.style.left=Math.max(60-b.offsetWidth, Math.min(innerWidth-60, ev.clientX-s[0]))+'px'; b.style.top=Math.max(0, Math.min(innerHeight-40, ev.clientY-s[1]))+'px'; };
