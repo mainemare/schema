@@ -3973,6 +3973,7 @@ function crGradeView() {
 }
 
 var PARTS = [
+  {n:0, t:'Symboles', d:'Symboles à savoir par cœur, 5 par activité, du plus courant au plus complexe. Dessinez sur la grille (1 carreau = 5 mm), puis donnez le repère et les numéros de bornes. Entraînement libre ; pendant un créneau planifié par le professeur, l\'activité devient une évaluation notée.', ids:['sym-1','sym-2','sym-3','sym-4']},
   {n:1, t:'Câblage de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','ex10','ex11','ex12','ex13','ex14','ex15']},
   {n:2, t:'Installations électriques dans les bâtiments résidentiels', d:'', ids:[]},
   {n:3, t:'Installations tertiaires CFA', d:'Questions sur documents techniques.', subs:[
@@ -3983,8 +3984,7 @@ var PARTS = [
   {n:5, t:'Puissance', d:'À faire avec le manuel papier « Chaîne de puissance » ouvert : on vient ici pour répondre, tracer les schémas et se corriger.', ids:['qz-ticp1','qz-ticp2','qz-ticp3','qz-ticp4','qz-ticp5','qz-ticp6','qz-ticp7','qz-ticp8','qz-ticp9']},
   {n:6, t:'Sécurité électrique', d:'', ids:[]},
   {n:7, t:'Électrotechnique', d:'À faire avec la leçon du cours ouverte : on vient ici pour répondre, calculer et se corriger.', ids:[1,2,3,4,5,6,7,8,9,10,11,14,15,16,17,18,20].map(n=>'qz-etk'+n)},
-  {n:8, t:'Symboles', d:'Symboles à savoir par cœur, 5 par activité, du plus courant au plus complexe. Dessinez sur la grille (1 carreau = 5 mm), puis donnez le repère et les numéros de bornes. Entraînement libre ; pendant un créneau planifié par le professeur, l\'activité devient une évaluation notée.', ids:['sym-1','sym-2','sym-3','sym-4']},
-  {n:9, t:'Mise en service', d:'Comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
+  {n:8, t:'Mise en service', d:'Comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl','e2-ccf','evsym1','evsym2','evsym3']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
