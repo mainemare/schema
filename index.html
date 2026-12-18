@@ -204,6 +204,13 @@ line.sv-grid{stroke:var(--line);stroke-width:1}
 .sv-mat td.sv-c0{background:transparent}.sv-none{color:var(--muted)}
 .sv-mat .linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-align:left}.sv-mat .linkbtn:hover{text-decoration:underline}
 .sv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.sv-rub{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--surface)}
+.sv-rub>summary{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;list-style:none}.sv-rub>summary::-webkit-details-marker{display:none}
+.sv-rub>summary::before{content:"▸";color:var(--muted);transition:transform .15s}.sv-rub[open]>summary::before{transform:rotate(90deg)}
+.sv-rub>summary:hover{background:var(--accent-soft)}.sv-rt{font-weight:700}.sv-rm{flex:1;font-size:12px;color:var(--muted)}.sv-ra{min-width:44px;text-align:right}
+.sv-rb{padding:2px 12px 10px}.sv-sub{margin:6px 0;border-style:dashed}.sv-sub .sv-rt{font-weight:600}
+.sv-tools{display:flex;gap:6px;margin:4px 0}.sv-ov th.sv-th{min-width:90px;max-width:130px}.sv-ov .sv-th .linkbtn{font-weight:600}.sv-mat td:first-child{white-space:nowrap}
+.sv-ph{font-size:13px;margin:12px 0 2px;border-bottom:1px solid var(--line);break-after:avoid}
 .sv-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.sv-card h4{margin:0;font-size:13px}.sv-meta{font-size:12px;color:var(--muted)}
 
 .cat{font-size:11px;border-radius:4px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
@@ -2536,7 +2543,7 @@ function exitCopy(){
 $('tp-copies').onclick=()=>openCopies();
 /* ---------- Suivi des élèves (professeur) : nombre d'essais et évolution des notes, par classe et par élève ---------- */
 let SUIVI = null, SUIVI_ROSTER = null;
-const SV = { classe: '', eleve: '', exo: '' };
+const SV = { classe: '', eleve: '', exo: '', open: {} };
 const SV_E = '#257de0', SV_V = '#f47230';                        // entraînement (bleu), évaluation (orange)
 // couleur d'une note : rouge sous 5, orange de 5 à 10, vert clair de 10 à 15, vert foncé à partir de 15
 const SV_BANDS = [{min: 0, max: 5, bg: '#dc3c3d', fg: '#fff', t: 'moins de 5'}, {min: 5, max: 10, bg: '#f18a59', fg: '#0b0b0b', t: 'de 5 à 10'}, {min: 10, max: 15, bg: '#8fd99b', fg: '#0b0b0b', t: 'de 10 à 15'}, {min: 15, max: 20, bg: '#0b7a24', fg: '#fff', t: '15 et plus'}];
@@ -2635,6 +2642,82 @@ function svMini(g){
   return s + '</svg>';
 }
 
+/** Rubrique d'une activité, comme sur la page d'accueil : partie, puis sous-rubrique. */
+function svRub(x){
+  const e = ALL().find(y => y.id === x), id = e ? (e.parent || e.id) : x;
+  const q = e && typeof qcmSub === 'function' ? qcmSub(e) : null;
+  if(q) return {k: 'pQ', t: 'QCM', o: 200, sk: q.k, st: q.t, so: QCM_SUBS.indexOf(q)};
+  const P = typeof PARTS !== 'undefined' ? PARTS : [], p = P.find(p => p && p.ids.includes(id));
+  if(p){ const u = p.subs && p.subs.find(u => u.ids.includes(id)); return {k: 'p' + p.n, t: p.exam ? p.t : p.n + '. ' + p.t, o: p.exam ? 100 : P.indexOf(p), sk: u ? u.k : '', st: u ? u.t : '', so: u ? p.subs.indexOf(u) : -1}; }
+  if(e && typeof CUSTOM !== 'undefined' && CUSTOM.includes(e)) return {k: 'perso', t: 'Exercices du professeur', o: 50, sk: '', st: '', so: -1};
+  return {k: 'autre', t: 'Autres activités', o: 999, sk: '', st: '', so: -1};
+}
+/** Activités rangées par rubrique : [{k, t, groups, subs:[{k, t, groups}]}], dans l'ordre de l'accueil. */
+function svTree(groups){
+  const R = {};
+  groups.forEach(g => {
+    const r = svRub(g.x), n = R[r.k] || (R[r.k] = {k: r.k, t: r.t, o: r.o, groups: [], subs: {}});
+    n.groups.push(g); (n.subs[r.sk] || (n.subs[r.sk] = {k: r.k + '/' + r.sk, t: r.st, o: r.so, groups: []})).groups.push(g);
+  });
+  return Object.values(R).sort((a, b) => a.o - b.o).map(r => ({...r, subs: Object.values(r.subs).sort((a, b) => a.o - b.o)}));
+}
+/** Moyenne des dernières notes : pour chaque élève et chaque activité, on garde la note du dernier essai. */
+function svLastAvg(rows){
+  const L = {}; rows.forEach(r => { const k = r.id + '|' + r.x; if(!L[k] || L[k].d < r.d) L[k] = r; });
+  const v = Object.values(L); return v.length ? v.reduce((a, r) => a + r.n, 0) / v.length : null;
+}
+const svRowsOf = gs => gs.flatMap(g => [...g.e, ...g.v]);
+/** Ligne de résumé d'une rubrique (repliée). */
+function svRubSum(t, gs, cls){
+  const rows = svRowsOf(gs), nV = rows.filter(r => r.m === 'v').length, nE = rows.length - nV, avg = svLastAvg(rows), who = new Set(rows.map(r => r.id)).size;
+  return `<summary><span class="sv-rt">${esc(t)}</span><span class="sv-rm">${gs.length} activité${gs.length > 1 ? 's' : ''} · ${nE} entraînement${nE > 1 ? 's' : ''} · ${nV} évaluation${nV > 1 ? 's' : ''}${cls ? ` · ${who} élève${who > 1 ? 's' : ''}` : ''}</span><span class="sv-ra" title="Moyenne des dernières notes, sur 20">${avg === null ? '' : svNote(avg)}</span></summary>`;
+}
+/** Rubriques dépliables ; body(groups) donne le détail. Une rubrique avec des sous-rubriques s'ouvre sur celles-ci. */
+function svRubs(tree, body, cls){
+  const op = k => SV.open[k] ?? tree.length === 1;
+  return tree.map(r => {
+    const sub = r.subs.length > 1 || r.subs[0].t;
+    return `<details class="sv-rub" data-rk="${esc(r.k)}"${op(r.k) ? ' open' : ''}>${svRubSum(r.t, r.groups, cls)}<div class="sv-rb">` + (sub
+      ? r.subs.map(u => `<details class="sv-rub sv-sub" data-rk="${esc(u.k)}"${SV.open[u.k] ?? r.subs.length === 1 ? ' open' : ''}>${svRubSum(u.t || 'Autres', u.groups, cls)}<div class="sv-rb">${body(u.groups)}</div></details>`).join('')
+      : body(r.groups)) + '</div></details>';
+  }).join('');
+}
+/** Tableau élèves × activités d'une rubrique : nombre d'essais et dernière note. */
+function svMatrix(cols, studs, rowsC){
+  const xs = new Set(cols.map(c => c.x)), act = studs.filter(s => rowsC.some(r => r.id === s.id && xs.has(r.x))), none = studs.filter(s => !act.includes(s));
+  let h = `<div class="sv-scroll"><table class="syn sv-mat"><thead><tr><th>Élève</th><th class="num">Essais</th>${cols.map(c => `<th class="sv-th" title="${esc(c.title)}">${esc(svCut(c.title, 40))}</th>`).join('')}</tr></thead><tbody>`;
+  act.forEach(s => {
+    const mine = rowsC.filter(r => r.id === s.id && xs.has(r.x));
+    h += `<tr><td><button class="linkbtn" data-sv-st="${esc(s.id)}">${esc(s.nom + ' ' + s.prenom)}</button></td><td class="num">${mine.length}</td>`;
+    cols.forEach(c => {
+      const m = mine.filter(r => r.x === c.x).sort((a, b) => a.d.localeCompare(b.d));
+      if(!m.length){ h += '<td class="sv-c0"></td>'; return; }
+      const last = m[m.length - 1];
+      h += `<td class="sv-cell" style="${svCell(last.n)}" title="${esc(`${s.prenom} ${s.nom} · ${c.title} : ${m.length} essai${m.length > 1 ? 's' : ''}, dernière note ${svN(last.n)} / 20 (${fmtDay(last.day)})`)}"><b>${m.length}</b> · ${svN(last.n)}</td>`;
+    });
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+  if(none.length) h += `<p class="note">Aucun essai dans cette rubrique : ${none.map(s => esc(s.prenom + ' ' + s.nom)).join(', ')}.</p>`;
+  return h;
+}
+/** Vue d'ensemble : élèves × rubriques (essais et moyenne des dernières notes). */
+function svOverview(tree, studs, rowsC){
+  let h = `<div class="sv-scroll"><table class="syn sv-mat sv-ov"><thead><tr><th>Élève</th><th class="num">Essais</th>${tree.map(r => `<th class="sv-th"><button class="linkbtn" data-sv-rub="${esc(r.k)}" title="Afficher le détail de la rubrique">${esc(r.t)}</button></th>`).join('')}</tr></thead><tbody>`;
+  studs.forEach(s => {
+    const mine = rowsC.filter(r => r.id === s.id);
+    h += `<tr><td><button class="linkbtn" data-sv-st="${esc(s.id)}">${esc(s.nom + ' ' + s.prenom)}</button></td><td class="num">${mine.length || '<span class="sv-none">0</span>'}</td>`;
+    tree.forEach(r => {
+      const xs = new Set(r.groups.map(g => g.x)), m = mine.filter(x => xs.has(x.x));
+      if(!m.length){ h += '<td class="sv-c0"></td>'; return; }
+      const avg = svLastAvg(m), na = new Set(m.map(x => x.x)).size;
+      h += `<td class="sv-cell" style="${svCell(avg)}" title="${esc(`${s.prenom} ${s.nom} · ${r.t} : ${na} activité${na > 1 ? 's' : ''} sur ${r.groups.length}, ${m.length} essai${m.length > 1 ? 's' : ''}, moyenne des dernières notes ${svN(avg)} / 20`)}"><b>${na}/${r.groups.length}</b> · ${svN(avg)}</td>`;
+    });
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+const svRubTools = () => '<div class="sv-tools"><button class="btn sm" data-sv-all="1">Tout déplier</button><button class="btn sm" data-sv-all="0">Tout replier</button></div>';
 /** Compétences d'un élève : moyenne, sur la dernière note de chaque fiche. */
 function svComp(rows){
   const last={}; rows.filter(r=>r.k).forEach(r=>{ if(!last[r.x] || last[r.x].d<r.d) last[r.x]=r; });
@@ -2675,44 +2758,33 @@ function showSuivi(){
     <label class="field">Élève<select id="sv-s"><option value="">Toute la classe (${studs.length})</option>${studs.map(s => `<option value="${esc(s.id)}"${s.id === SV.eleve ? ' selected' : ''}>${esc(s.nom + ' ' + s.prenom)}</option>`).join('')}</select></label></div>
     <div class="kpis">${SV.eleve ? '' : `<div><b>${new Set(rows.map(r => r.id)).size} / ${studs.length}</b>élèves actifs</div>`}<div><b>${nE}</b>essai${nE > 1 ? 's' : ''} d'entraînement</div><div><b>${ev.length}</b>évaluation${ev.length > 1 ? 's' : ''}</div><div><b>${avgV === null ? '–' : svN(avgV)}</b>moyenne des évaluations / 20</div><div><b>${groups.length}</b>activité${groups.length > 1 ? 's' : ''} travaillée${groups.length > 1 ? 's' : ''}</div></div>
     <p class="note">Chaque essai d'entraînement corrigé est compté depuis la mise à jour du script Google ; les évaluations comptent depuis le début.</p>`;
-  h += `<div class="sect"><h3>Nombre d'essais par activité</h3>${svLegend()}${svBars(groups, !SV.eleve)}${SV.eleve ? '' : '<p class="note">Cliquez sur une activité pour voir l\'évolution des notes de la classe.</p>'}</div>`;
+  const tree = svTree(groups);
   if(rows.some(r=>r.k)){
     h += '<div class="sect"><h3>Compétences évaluées dans les fiches</h3>'+svCompNoteTxt+(SV.eleve ? svCompOne(rows) : svCompHead('Élève')+studs.map(s=>{ const o=svComp(rowsC.filter(r=>r.id===s.id)); return `<tr><td>${esc(s.nom+' '+s.prenom)}</td><td class="num">${svCompNote(o,'C1')}</td><td class="num">${svCompNote(o,'C3')}</td></tr>`; }).join('')+'</tbody></table>')+'</div>';
   }
   if(!SV.eleve && groups.length){
     if(!groups.some(g => g.x === SV.exo)) SV.exo = groups.slice().sort((a, b) => (b.e.length + b.v.length) - (a.e.length + a.v.length))[0].x;
     const g = groups.find(x => x.x === SV.exo);
-    h += `<div class="sect"><h3>Évolution des notes de la classe</h3><label class="field">Activité<select id="sv-x">${groups.map(x => `<option value="${esc(x.x)}"${x.x === SV.exo ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select></label>${svLegend()}${svTimeline(g)}<p class="note">Moyenne de la classe par jour, sur 20. Survolez un point pour le détail.</p></div>`;
-    // tableau élèves × activités : nombre d'essais et dernière note
-    const cols = groups;
-    h += `<div class="sect"><h3>Par élève</h3><p class="note">Dans chaque case : nombre d'essais et dernière note sur 20 ; couleur selon la dernière note. Cliquez sur un nom pour ses graphiques.</p>${svBandLegend()}
-      <div class="sv-scroll"><table class="syn sv-mat"><thead><tr><th>Élève</th><th class="num">Essais (total)</th>${cols.map(c => `<th class="sv-th" title="${esc(c.title)}">${esc(svCut(c.title, 40))}</th>`).join('')}</tr></thead><tbody>`;
-    studs.forEach(s => {
-      const mine = rowsC.filter(r => r.id === s.id);
-      h += `<tr><td><button class="linkbtn" data-sv-st="${esc(s.id)}">${esc(s.nom + ' ' + s.prenom)}</button></td><td class="num">${mine.length || '<span class="sv-none">0</span>'}</td>`;
-      cols.forEach(c => {
-        const m = mine.filter(r => r.x === c.x).sort((a, b) => a.d.localeCompare(b.d));
-        if(!m.length){ h += '<td class="sv-c0"></td>'; return; }
-        const last = m[m.length - 1];
-        h += `<td class="sv-cell" style="${svCell(last.n)}" title="${esc(`${s.prenom} ${s.nom} · ${c.title} : ${m.length} essai${m.length > 1 ? 's' : ''}, dernière note ${svN(last.n)} / 20 (${fmtDay(last.day)})`)}"><b>${m.length}</b> · ${svN(last.n)}</td>`;
-      });
-      h += '</tr>';
-    });
-    h += '</tbody></table></div></div>';
+    h += `<div class="sect"><h3>Résultats par rubrique</h3><p class="note">Dans chaque case : activités travaillées par l'élève sur celles travaillées par la classe dans la rubrique, et moyenne des dernières notes sur 20 ; couleur selon cette moyenne. Cliquez sur une rubrique pour son détail, sur un nom pour les graphiques de l'élève.</p>${svBandLegend()}${svOverview(tree, studs, rowsC)}</div>`;
+    h += `<div class="sect"><h3>Détail par rubrique</h3>${svRubTools()}<p class="note">Ouvrez une rubrique : nombre d'essais par activité (cliquez sur une activité pour l'évolution des notes de la classe), puis chaque élève, activité par activité (nombre d'essais · dernière note).</p>${svLegend()}${svRubs(tree, gs => svBars(gs, true) + svMatrix(gs, studs, rowsC), true)}</div>`;
+    h += `<div class="sect"><h3>Évolution des notes de la classe</h3><label class="field">Activité<select id="sv-x">${tree.map(r => `<optgroup label="${esc(r.t)}">${r.groups.map(x => `<option value="${esc(x.x)}"${x.x === SV.exo ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</optgroup>`).join('')}</select></label>${svLegend()}${svTimeline(g)}<p class="note">Moyenne de la classe par jour, sur 20. Survolez un point pour le détail.</p></div>`;
   }
-  if(SV.eleve) h += `<div class="sect"><h3>Évolution de ${esc(st[SV.eleve].prenom + ' ' + st[SV.eleve].nom)}, activité par activité</h3>${svCards(groups)}<p class="note">Chaque point est un essai, dans l'ordre (1 = le premier). Survolez un point pour la date et la note.</p></div>`;
+  if(SV.eleve) h += `<div class="sect"><h3>Évolution de ${esc(st[SV.eleve].prenom + ' ' + st[SV.eleve].nom)}, rubrique par rubrique</h3>${groups.length ? svRubTools() + svLegend() + svRubs(tree, gs => svBars(gs, false) + svCards(gs, true), false) : svCards(groups)}<p class="note">Chaque point est un essai, dans l'ordre (1 = le premier). Survolez un point pour la date et la note.</p></div>`;
   h += `<div class="actions">${SV.eleve ? '<button class="btn" data-x="back">◀ Toute la classe</button><button class="btn" data-x="pdf">📄 PDF de l’élève</button>' : '<button class="btn" data-x="pdfall">📄 PDF de la classe (un élève par page)</button>'}<button class="btn" data-x="reload">Actualiser</button><button class="btn primary" data-x="close">Fermer</button></div>`;
   modal(h, {close: closeModal, reload: openSuivi, back: () => { SV.eleve = ''; showSuivi(); }, pdf: () => svPdf([st[SV.eleve]], rowsC), pdfall: () => svPdf(studs, rowsC)}, 'close', true);
   $('sv-c').onchange = ev => { SV.classe = ev.target.value; SV.eleve = ''; SV.exo = ''; showSuivi(); };
   $('sv-s').onchange = ev => { SV.eleve = ev.target.value; showSuivi(); };
   if($('sv-x')) $('sv-x').onchange = ev => { SV.exo = ev.target.value; showSuivi(); };
-  $('ovbox').querySelectorAll('.sv-click').forEach(g => g.onclick = () => { SV.exo = g.dataset.exo; showSuivi(); setTimeout(() => $('sv-x') && $('sv-x').scrollIntoView({block: 'center'}), 50); });
+  $('ovbox').querySelectorAll('.sv-click').forEach(g => g.onclick = () => { SV.exo = g.dataset.exo; showSuivi(); setTimeout(() => $('sv-x') && $('sv-x').scrollIntoView({block: 'center', behavior: 'smooth'}), 50); });
+  $('ovbox').querySelectorAll('details.sv-rub').forEach(d => d.ontoggle = () => { SV.open[d.dataset.rk] = d.open; });
+  $('ovbox').querySelectorAll('[data-sv-all]').forEach(b => b.onclick = () => { const o = b.dataset.svAll === '1'; $('ovbox').querySelectorAll('details.sv-rub').forEach(d => { d.open = o; SV.open[d.dataset.rk] = o; }); });
+  $('ovbox').querySelectorAll('[data-sv-rub]').forEach(b => b.onclick = () => { const d = $('ovbox').querySelector(`details.sv-rub[data-rk="${CSS.escape(b.dataset.svRub)}"]`); if(!d) return; d.open = true; SV.open[d.dataset.rk] = true; d.scrollIntoView({block: 'start', behavior: 'smooth'}); });
   $('ovbox').querySelectorAll('[data-sv-st]').forEach(b => b.onclick = () => { SV.eleve = b.dataset.svSt; showSuivi(); });
 }
 /** Petits graphiques d'un élève : une carte par activité (les plus travaillées d'abord). */
-function svCards(groups){
+function svCards(groups, bare){
   if(!groups.length) return '<p class="note">Aucun essai pour cet élève.</p>';
-  let h = svLegend() + '<div class="sv-cards">';
+  let h = (bare ? '' : svLegend()) + '<div class="sv-cards">';
   groups.slice().sort((a, b) => (b.e.length + b.v.length) - (a.e.length + a.v.length) || svOrder(a.x) - svOrder(b.x)).forEach(g => {
     const all2 = [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d)), f = all2[0].n, l = all2[all2.length - 1].n, best = Math.max(...all2.map(r => r.n));
     h += `<div class="sv-card"><h4 title="${esc(g.title)}">${esc(svCut(g.title, 46))}</h4><div class="sv-meta">${all2.length} essai${all2.length > 1 ? 's' : ''} · ${svNote(f)} → ${svNote(l)} · meilleure ${svNote(best)}</div>${svMini(g)}</div>`;
@@ -2726,7 +2798,7 @@ function svSheet(s, rowsC){
   let h = `<section class="pg"><header><h1>Suivi de ${esc(s.prenom + ' ' + s.nom)}</h1><p>Classe ${esc(SV.classe)} · édité le ${today}</p></header>
     <div class="kpis"><div><b>${nE}</b>essai${nE > 1 ? 's' : ''} d'entraînement</div><div><b>${ev.length}</b>évaluation${ev.length > 1 ? 's' : ''}</div><div><b>${avgV === null ? '–' : svN(avgV)}</b>moyenne des évaluations / 20</div><div><b>${groups.length}</b>activité${groups.length > 1 ? 's' : ''} travaillée${groups.length > 1 ? 's' : ''}</div></div>`;
   if(!groups.length) return h + '<p class="note">Aucun essai enregistré pour cet élève.</p></section>';
-  h += `<h2>Nombre d'essais par activité</h2>${svLegend()}${svBars(groups, false)}<h2>Évolution des notes, activité par activité</h2>${svCards(groups)}${svBandLegend()}${rows.some(r=>r.k) ? '<h2>Compétences évaluées dans les fiches</h2>'+svCompNoteTxt+svCompOne(rows) : ''}<h2>Détail des essais</h2>`;
+  h += `<h2>Activités, rubrique par rubrique</h2>${svLegend()}` + svTree(groups).map(r => `<h3 class="sv-ph">${esc(r.t)}</h3>${svBars(r.groups, false)}${svCards(r.groups, true)}`).join('') + `${svBandLegend()}${rows.some(r=>r.k) ? '<h2>Compétences évaluées dans les fiches</h2>'+svCompNoteTxt+svCompOne(rows) : ''}<h2>Détail des essais</h2>`;
   h += '<table class="syn"><thead><tr><th>Activité</th><th>Date</th><th>Type</th><th class="num">Note / 20</th></tr></thead><tbody>';
   groups.forEach(g => [...g.e, ...g.v].sort((a, b) => a.d.localeCompare(b.d)).forEach((r, i) => {
     h += `<tr><td>${i ? '' : esc(g.title)}</td><td>${fmtDay(r.day)}</td><td>${r.m === 'v' ? 'Évaluation' : 'Entraînement'}</td><td class="num">${svNote(r.n)}</td></tr>`;
