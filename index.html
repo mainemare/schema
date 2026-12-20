@@ -661,6 +661,15 @@ body.quiz #cgBox{display:none}
 .bal-svg .t circle{fill:#fff;stroke:#1f4e79;stroke-width:2}.bal-svg .t .hit{fill:transparent;stroke:none}.bal-svg .t[tabindex]{cursor:pointer}.bal-svg .t[tabindex]:hover circle:last-child{fill:#cfe4f5}.bal-svg .t:focus{outline:none}.bal-svg .t:focus-visible .hit{stroke:#e08a00;stroke-width:2}.bal-svg .t.sel circle:last-child{fill:#ffb300;stroke:#a15c00}
 .bal-svg .w path{fill:none}.bal-svg .w .hit{stroke:transparent;stroke-width:12;cursor:pointer;pointer-events:stroke}.bal-svg .w .ln{stroke-width:3;pointer-events:none}.bal-svg .w.p .ln{stroke:#c62828}.bal-svg .w.n .ln{stroke:#111}.bal-svg .w:hover .ln{stroke-width:5}
 .qz-docbtn:disabled{opacity:.55;cursor:default}
+
+.cr-sec{border:2px solid var(--pc,#cfd8e0)}.cr-sec>summary{background:var(--pc,#f3f6f9);color:var(--pt,inherit)}.cr-sec[open]>summary{border-bottom-color:var(--pc,#cfd8e0)}
+.cr-sec>summary .cr-fill,.cr-sec>summary .cr-fill.full{color:var(--pt,#8a6d00)}.cr-sec>summary .cr-fill.full::after{content:" ✓"}
+.cr-sec>.cr-b{margin:12px 14px;padding:2px 12px 8px;border:1px solid var(--pl,#dde3e8);border-left:5px solid var(--pc,#cfd8e0);border-radius:6px;background:var(--pb,transparent)}
+.cr-sec>.cr-b h4{color:inherit}.cr-sec>.cr-aides{margin:12px 14px 0;padding:0}
+.cr-sec>.cr-b .cr-fs>.cr-f{background:#fff;border:1px solid var(--pl,#dde3e8);border-radius:6px;padding:7px 9px}
+.cr-sec>.cr-b .cr-t th{background:var(--pb,#e8eef4);background-color:color-mix(in srgb,var(--pc,#e8eef4) 16%,#fff)}.cr-sec>.cr-b .cr-tw{background:#fff}
+.qz-card[style]{margin:8px 10px;border:2px solid var(--pc);border-radius:10px;background:var(--pb)}.qz-card[style] .qz-ctx{border-left:5px solid var(--pc)}.qz-card[style] .qz-qh h2{color:var(--pc)}
+.qz-part[style]{padding:0 3px}
 </style>
 
 </head><body>
@@ -3269,11 +3278,11 @@ function renderQuizMain(){
   if(e.sym && (teacher || !qcmEval(e) || mode!=='work')) h+=`<button class="btn sm" id="qz-symfiche">📄 Fiche à apprendre</button>`;
   if(e.libre && mode==='review' && !qcmEval(e)) h+=`<button class="btn sm primary" id="qz-again">${store[e.id].done.libre ? 'Recommencer' : 'M\'entraîner à nouveau'}</button>`;
   h+=`</div>${(mode==='review'||mode==='copy') && quizComp(e,d) ? `<div class="qz-compl">${qCompTxt(quizComp(e,d))}</div>` : ''}<div class="qz-chips" role="list">`;
-  e.parts.forEach(p=>{
-    h+=`<span class="qz-part" title="${esc(p.t)}">${esc(p.t.split(' – ')[0])}</span>`;
-    e.qs.forEach((x,j)=>{ if(x.p!==p.id) return; h+=`<button class="qz-chip${(e.exam && mode!=='corrige' ? (mode==='work' ? (qFilled(x, d.a[x.id])?' tried':'') : examChip(x, d)) : qChipCls(x, d.s[x.id], mode))}${j===i?' cur':''}" data-qi="${j}" role="listitem" aria-label="Question ${j+1}"${j===i?' aria-current="true"':''}>${j+1}</button>`; });
+  e.parts.forEach((p,pi)=>{
+    h+=`<span class="qz-part" style="color:${PCOL[Math.min(pi,7)]}" title="${esc(p.t)}">${esc(p.t.split(' – ')[0])}</span>`;
+    e.qs.forEach((x,j)=>{ if(x.p!==p.id) return; h+=`<button class="qz-chip${(e.exam && mode!=='corrige' ? (mode==='work' ? (qFilled(x, d.a[x.id])?' tried':'') : examChip(x, d)) : qChipCls(x, d.s[x.id], mode))}${j===i?' cur':''}" data-qi="${j}" style="box-shadow:inset 0 -3px 0 ${PCOL[Math.min(pi,7)]}" role="listitem" aria-label="Question ${j+1}"${j===i?' aria-current="true"':''}>${j+1}</button>`; });
   });
-  h+=`</div></div><div class="qz-card">`;
+  h+=`</div></div><div class="qz-card"${part ? ` style="${pcolSt(e.parts.indexOf(part))}"` : ''}>`;
   h+=`${e.libre ? '' : `<div class="qz-ctx"><b>${esc(part.t)}</b><br>${part.ctx}</div>`}`;
   h+=`<div class="qz-qh"><h2>Question ${i+1} <span class="qz-ref">${qRef(q)}</span>${q.c ? ` <span class="qz-comp ${q.c}" title="Compétence évaluée">${q.c} · ${QCOMP_T[q.c]}</span>` : ''}</h2><span class="qz-pts">${e.exam ? qFmt(q.w)+' pt'+(q.w>=2?'s':'')+' / '+W : qFmt(q.w*20/W)+' pt'+(q.w*20/W>=2?'s':'')}</span></div>`;
   h+=`<div class="qz-text">${q.text}</div>`;
@@ -3951,6 +3960,10 @@ const CR_AIDE = {
   alim: { g: null, c: `<p><b>Alimentation redressée filtrée</b> : transformateur + pont de diodes + condensateur. Simple, robuste, mais lourde, mauvais rendement ; à protéger en aval par fusible ou disjoncteur.</p><p><b>Alimentation à découpage</b> : très bon rendement, compacte, tension précise (3 %), protection électronique à réarmement automatique ; pointe de courant à la mise sous tension. Laisser <b>50 mm</b> libres au-dessus et en dessous, <b>15 mm</b> sur les côtés.</p>` },
 };
 
+/* ----- couleur de chaque partie : teinte différente, de plus en plus foncée au fil des parties ----- */
+const PCOL = ['#4fa3d1', '#3a9e66', '#c98f12', '#cf6228', '#bb4469', '#8649ad', '#3a52a0', '#28414f'];
+const pcolSt = i => { const c = PCOL[Math.max(0, Math.min(i, PCOL.length - 1))]; return `--pc:${c};--pb:${c}12;--pl:${c}66;--pt:#fff`; };
+
 /* ----- stockage sur l'appareil ----- */
 const crLsKey = () => 'atelier-cr:' + ex.id + ':' + (session && session.eleve ? session.eleve.identifiant : 'local');
 function crLocal() { try { return JSON.parse(localStorage.getItem(crLsKey()) || 'null') || { a: {}, t: 0 }; } catch (e) { return { a: {}, t: 0 }; } }
@@ -4021,7 +4034,7 @@ function crFormHTML(F, a, ro) {
   let h = (ro ? (F.intro || '').replace(' open>', '>') : F.intro || '') + `<div class="cr-head">${F.head.map(f => crFieldHTML(f, a, ro)).join('')}</div>`;
   F.secs.forEach((s, si) => {
     const A = s.aide && CR_AIDE[s.aide];
-    h += `<details class="cr-sec" data-crsec="${si}"${si === crSt.tab || F.secs.length === 1 ? ' open' : ''}><summary>${esc(s.t)}<span class="cr-fill" data-crfill="${si}"></span></summary>`;
+    h += `<details class="cr-sec" data-crsec="${si}" style="${pcolSt(si)}"${si === crSt.tab || F.secs.length === 1 ? ' open' : ''}><summary>${esc(s.t)}<span class="cr-fill" data-crfill="${si}"></span></summary>`;
     const N = ro ? '' : crNoticeHTML(s.id);
     if ((A || N) && !ro) h += `<div class="cr-aides">${N}${A && A.g ? `<details class="cr-aide"><summary>Aide : utiliser le contrôleur C.A 6116N</summary>${A.g}</details>` : ''}${A ? `<details class="cr-aide cours"><summary>Cours : ce qu'il faut savoir</summary>${A.c}</details>` : ''}</div>`;
     s.blocks.forEach(b => {
