@@ -4664,14 +4664,17 @@ const perCap = e => Math.max(1, (e && e.postes|0) || 1);
 const perSKey = s => s.d + 'T' + s.h1;
 const perDate = (d, o) => new Date(d+'T12:00:00').toLocaleDateString('fr-FR', o || {weekday:'long', day:'numeric', month:'long'});
 const perId = () => 'e' + Math.random().toString(36).slice(2, 8);
-function perSlots(P){ const S=[]; (P.seances||[]).forEach((s,i)=>{ const b=perMin(s.h2); for(let m=perMin(s.h1); m+30<=b; m+=30) S.push({s:i, m}); }); return S; }
+/* créneaux d'une demi-heure ; un reste de moins de 30 min en fin de séance (ex. 08:00–09:05) est rattaché au dernier créneau (e = fin) */
+function perSlots(P){ const S=[]; (P.seances||[]).forEach((s,i)=>{ const b=perMin(s.h2); for(let m=perMin(s.h1); m+30<=b; m+=30) S.push({s:i, m, e:b-(m+30)<30 ? b : m+30}); }); return S; }
+/* demi-journée de chaque séance : séances du même jour qui se suivent à moins d'1 h d'écart (récréation, interclasse ; pas la pause de midi) */
+function perDemi(P){ const L=P.seances||[], hd=[]; L.forEach((s,i)=>{ const q=L[i-1]; hd.push(q && q.d===s.d && perMin(s.h1)-perMin(q.h2)<60 && perMin(s.h1)>=perMin(q.h2) ? hd[i-1] : i); }); return hd; }
 
 /** Emploi du temps de chaque groupe, sans absence : [{e: n° d'étape, a: 1er créneau, n: nombre de créneaux}].
     Rythme par demi-journée (P.ry, activé par défaut) : dans chaque séance, 1 h de cours ou d'exercices (classe entière) puis l'atelier ;
-    2 h de théorie par séance seulement si la théorie déborderait sinon après la fin de l'atelier. Séance de 2 à 3 h : 1 h au plus ; 1 h : atelier seul.
+    2 h de théorie par séance seulement si la théorie déborderait sinon après la fin de l'atelier. Le rythme se compte par demi-journée (séances qui se suivent le même jour) : 2 à 3 h → 1 h de théorie au plus ; moins de 2 h → atelier seul.
     Les étapes fixes (remédiation, synthèse, évaluation) découpent la liste en phases, placées l'une après l'autre. */
 function perNominal(P){
-  const E=P.etapes||[], G=Math.max(1, P.G|0), S=perSlots(P), T=S.length, items=Array.from({length:G}, ()=>[]), use={};
+  const E=P.etapes||[], G=Math.max(1, P.G|0), S=perSlots(P), T=S.length, items=Array.from({length:G}, ()=>[]), use={}, HD=perDemi(P);
   const theo=x=>!perRot(E[x]) && (E[x].type==='cours' || E[x].type==='exo');
   /* étapes à la suite sur une ligne de temps virtuelle (v = 0, 1, …) : rotation des groupes et étapes classe entière */
   const seq=list=>{
@@ -4711,7 +4714,7 @@ function perNominal(P){
       // créneaux de théorie : en tête de chaque séance, dans la limite de b
       const isTh=new Set(); let q=0;
       for(let t=p0; t<T && q<pieces.length; ){
-        const s=S[t].s; let len=0; while(t+len<T && S[t+len].s===s) len++;
+        const d=HD[S[t].s]; let len=0; while(t+len<T && HD[S[t+len].s]===d) len++;
         const bud=len>=6 ? b : len>=4 ? 2 : 0;
         for(let k=0; k<Math.min(bud, pieces.length-q); k++) isTh.add(t+k);
         q+=Math.min(bud, pieces.length-q); t+=len;
@@ -4807,7 +4810,7 @@ function perCalc(P, roster, auto){
 /** Morceaux d'une étape dans les séances : [{s: n° de séance (−1 : hors des séances), m1, m2}]. */
 function perSegs(S, it){
   const out=[]; if(it.a<0) return out;
-  for(let k=it.a; k<it.a+it.n; k++){ const x=S[k]; if(!x){ out.push({s:-1}); break; } const l=out[out.length-1]; if(l && l.s===x.s && l.m2===x.m) l.m2+=30; else out.push({s:x.s, m1:x.m, m2:x.m+30}); }
+  for(let k=it.a; k<it.a+it.n; k++){ const x=S[k]; if(!x){ out.push({s:-1}); break; } const l=out[out.length-1]; if(l && l.s===x.s && l.m2===x.m) l.m2=x.e; else out.push({s:x.s, m1:x.m, m2:x.e}); }
   return out;
 }
 const perExo = id => id && ALL().find(e=>e.id===id);
