@@ -682,7 +682,7 @@ body.quiz #cgBox{display:none}
 .pv-card textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .pv-card .field input[type=date],.pv-card .field input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 .pv-chk{display:flex;gap:8px;align-items:center;font-size:14px}
-.pv-tb input[type=text]{min-width:180px;width:100%}.pv input.pv-hr[type=text]{min-width:0;width:5.5em;text-align:center;font-variant-numeric:tabular-nums}input.pv-hr.pv-bad{outline:2px solid var(--bad);background:var(--bad-soft)}.pv-ths{display:flex;flex-direction:column;gap:4px;min-width:200px}.pv-ths select{max-width:260px}.pv-hdl{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}.pv-hdl span{color:var(--muted);margin-right:6px;font-size:1.1em}.pv-hdl:active{cursor:grabbing}.pv-drag{opacity:.45}.pv-dropa td{box-shadow:inset 0 3px 0 var(--accent,#2563eb)}.pv-dropb td{box-shadow:inset 0 -3px 0 var(--accent,#2563eb)}.pv-btns{white-space:nowrap}
+.pv-tb input[type=text]{min-width:180px;width:100%}.pv input.pv-hr[type=text]{min-width:0;width:5.5em;text-align:center;font-variant-numeric:tabular-nums}input.pv-hr.pv-bad{outline:2px solid var(--bad);background:var(--bad-soft)}.pv-chip{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:.86em;max-width:260px}.pv-chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 5px;font-size:1em;line-height:1}.pv-chip button:hover{color:var(--bad)}.pv-xs{display:flex;flex-wrap:wrap;gap:6px}.pv-xs .btn[data-fait]{opacity:.7}.pv-ths{display:flex;flex-direction:column;gap:4px;min-width:200px}.pv-ths select{max-width:260px}.pv-hdl{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}.pv-hdl span{color:var(--muted);margin-right:6px;font-size:1.1em}.pv-hdl:active{cursor:grabbing}.pv-drag{opacity:.45}.pv-dropa td{box-shadow:inset 0 3px 0 var(--accent,#2563eb)}.pv-dropb td{box-shadow:inset 0 -3px 0 var(--accent,#2563eb)}.pv-btns{white-space:nowrap}
 .pv-er td:first-child{border-left:5px solid var(--c);font-weight:700}
 .pv-rem td{background:var(--bg)}
 .pv-pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--c);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;vertical-align:1px}
@@ -4699,7 +4699,7 @@ function perAuto(P, suivi){
   const out={}; if(!suivi) return out;
   const d0=((P.seances||[])[0]||{}).d||'', seuil=+P.seuil||10, best={};
   suivi.forEach(r=>{ if(d0 && r.day && r.day<d0) return; const k=r.id+'\u0001'+r.x; best[k]=Math.max(best[k] ?? -1, +r.n); });
-  (P.etapes||[]).forEach(e=>{ if(!e.exo) return; Object.keys(best).forEach(k=>{ const [id, x]=k.split('\u0001'); if(x===e.exo) (out[id]||(out[id]={}))[e.id] = best[k]<seuil ? 'dif' : 'ok'; }); });
+  (P.etapes||[]).forEach(e=>{ const X=perExos(e.exo); if(!X.length) return; Object.keys(best).forEach(k=>{ const [id, x]=k.split('\u0001'); if(X.includes(x)){ const m=out[id]||(out[id]={}); if(m[e.id]!=='dif') m[e.id] = best[k]<seuil ? 'dif' : 'ok'; } }); });
   return out;
 }
 const perGroupOf = (P, id, idx) => { const G=Math.max(1, P.G|0), v=(P.groupes||{})[id]; return ((v===undefined || v==='' ? idx : +v) % G + G) % G; };
@@ -4766,6 +4766,8 @@ function perSegs(S, it){
   return out;
 }
 const perExo = id => id && ALL().find(e=>e.id===id);
+/** Activités d'une étape : plusieurs identifiants séparés par des virgules. */
+const perExos = v => String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
 const perPill = (e, txt) => `<span class="pv-pill" style="--c:${perTy(e).c}">${esc(txt || perTy(e).t)}</span>`;
 const PER_K = {r:'Rattrapage', m:'Remédiation', abs:'Absent'};
 /** Parcours d'un élève, séance par séance (console professeur et accueil de l'élève). */
@@ -4773,11 +4775,11 @@ function perParcoursHTML(P, L, o={}){
   const S=perSlots(P), E=P.etapes||[], today=dayOf(new Date().toISOString()), by={}, lost=[];
   L.forEach(it=>{ const segs=perSegs(S, it); if(!segs.length || segs.some(x=>x.s<0)) lost.push(it); segs.filter(x=>x.s>=0).forEach(x=>(by[x.s]||(by[x.s]=[])).push({...x, it})); });
   const line=(x, hm)=>{
-    const it=x.it, e=E[it.e]||{}, m=it.k==='m', st=(o.etat||{})[e.id], ex=perExo(m ? e.rem && e.rem.exo : e.exo);
-    const done = m ? st==='rem' : st==='ok' || (o.done && ex && o.done(ex.id));
+    const it=x.it, e=E[it.e]||{}, m=it.k==='m', st=(o.etat||{})[e.id], xs=perExos(m ? e.rem && e.rem.exo : e.exo).map(perExo).filter(Boolean);
+    const done = m ? st==='rem' : st==='ok' || (o.done && xs.length && xs.every(x=>o.done(x.id)));
     const tag = PER_K[it.k] ? `<span class="pv-tag ${it.k}">${PER_K[it.k]}</span>` : '';
     const title = m ? (e.rem && e.rem.t) : e.t;
-    return `<li class="pv-it${it.k==='abs' ? ' abs' : ''}">${hm ? `<span class="pv-h">${perHM(x.m1)}–${perHM(x.m2)}</span>` : ''}${perPill(e)}<span class="pv-t">${esc(title||'')}</span>${tag}${done && it.k!=='abs' ? '<span class="pv-ok">✓ fait</span>' : st==='dif' && !m ? '<span class="pv-dif">⚠ à retravailler</span>' : ''}${ex && o.link && it.k!=='abs' ? `<button class="btn sm" data-pvx="${esc(ex.id)}">Ouvrir l’activité</button>` : ''}</li>`;
+    return `<li class="pv-it${it.k==='abs' ? ' abs' : ''}">${hm ? `<span class="pv-h">${perHM(x.m1)}–${perHM(x.m2)}</span>` : ''}${perPill(e)}<span class="pv-t">${esc(title||'')}</span>${tag}${done && it.k!=='abs' ? '<span class="pv-ok">✓ fait</span>' : st==='dif' && !m ? '<span class="pv-dif">⚠ à retravailler</span>' : ''}${xs.length && o.link && it.k!=='abs' ? (xs.length===1 ? `<button class="btn sm" data-pvx="${esc(xs[0].id)}">Ouvrir l’activité</button>` : `<span class="pv-xs">${xs.map(x=>`<button class="btn sm" data-pvx="${esc(x.id)}"${o.done && o.done(x.id) ? ' data-fait="1"' : ''}>${o.done && o.done(x.id) ? '✓ ' : ''}${esc(String(x.title||'').slice(0,60))}</button>`).join('')}</span>`) : ''}</li>`;
   };
   let h='', nb=0, more='';
   (P.seances||[]).forEach((s,i)=>{
@@ -4930,6 +4932,8 @@ function perBind(box){
     el.addEventListener('change', ()=>{ perSet(el.dataset.p, val()); if(el.dataset.p==='classe'){ P.groupes={}; P.abs={}; P.etat={}; P.gen.pfmp=perCopy(PER_CAL.pfmp[P.classe]||[]); if(!P.seances.length) P.gen.j=perEdt(P.classe); } perTouch(el.tagName==='SELECT' || el.type==='checkbox' || el.type==='number' || el.type==='date' || el.type==='time'); });
   });
   perDrag(box, '.pv-etp', (de, to)=>{ const E=P.etapes, [x]=E.splice(de,1); E.splice(to,0,x); perTouch(); });
+  box.querySelectorAll('[data-xadd]').forEach(el=>el.onchange=()=>{ const o=perObj(el.dataset.xadd); if(!o || !el.value) return; o.exo=[...perExos(o.exo), el.value].join(','); perTouch(); });
+  box.querySelectorAll('[data-xdel]').forEach(b=>b.onclick=()=>{ const o=perObj(b.dataset.xdel); if(!o) return; o.exo=perExos(o.exo).filter(x=>x!==b.dataset.x).join(','); perTouch(); });
   box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>perAct(b.dataset.act, b.dataset.i, b));
   box.querySelectorAll('[data-grp]').forEach(el=>el.onchange=()=>{ P.groupes[el.dataset.grp]=+el.value; perTouch(); });
   box.querySelectorAll('[data-abs]').forEach(el=>el.onchange=()=>{ const id=el.dataset.abs, k=el.dataset.k, L=new Set(P.abs[id]||[]); el.checked ? L.add(k) : L.delete(k); P.abs[id]=[...L]; if(!P.abs[id].length) delete P.abs[id]; perTouch(); });
@@ -4943,7 +4947,7 @@ function perSet(path, v){
   for(; i<k.length-1; i++){ if(o[k[i]]==null || typeof o[k[i]]!=='object') o[k[i]]={}; o=o[k[i]]; }
   o[k[k.length-1]]=v;
   if(k[0]==='e' && k[2]==='type' && perTy(P.etapes[+k[1]]).fixe) P.etapes[+k[1]].mode='classe';
-  if(k[k.length-1]==='th'){ PV.th=v; if(o.exo && perThOf(o.exo)!==v) o.exo=''; }
+  if(k[k.length-1]==='th') PV.th=v;
   if(k[0]==='s') P.seances.sort((a,b)=>perSKey(a).localeCompare(perSKey(b)));
 }
 function perAct(a, i, el){
@@ -5072,13 +5076,15 @@ function perThemes(){
   return out;
 }
 function perThOf(exo){ const t=perThemes().find(t=>t.L.some(e=>e.id===exo)); return t ? t.k : ''; }
-function perEtTh(o){ const TH=perThemes(); if(o.th && TH.some(t=>t.k===o.th) && (!o.exo || TH.find(t=>t.k===o.th).L.some(e=>e.id===o.exo))) return o.th; return o.exo ? perThOf(o.exo) : ''; }
+function perEtTh(o){ const TH=perThemes(), X=perExos(o.exo); if(o.th && TH.some(t=>t.k===o.th)) return o.th; return X.length ? perThOf(X[X.length-1]) : ''; }
 /* deux menus : le thème, puis l'activité de ce thème */
 function perExoSel(TH, o, p){
-  const th=perEtTh(o), T=TH.find(t=>t.k===th);
-  return `<span class="pv-ths"><select data-p="${p}.th" aria-label="Thème"><option value="">Thème…</option>${TH.map(t=>`<option value="${esc(t.k)}"${t.k===th?' selected':''}>${esc(t.t)}</option>`).join('')}</select>`
-    + `<select data-p="${p}.exo" class="pv-exo" aria-label="Activité"${T ? '' : ' disabled'}>${T ? `<option value="">Activité…</option>`+T.L.map(e=>`<option value="${esc(e.id)}"${e.id===o.exo?' selected':''}>${e.parent ? '\u00a0\u00a0↳ ' : ''}${esc(String(e.title||'').slice(0,80))}</option>`).join('') : '<option value="">Choisissez d’abord le thème</option>'}</select></span>`;
+  const th=perEtTh(o), T=TH.find(t=>t.k===th), X=perExos(o.exo);
+  return `<span class="pv-ths">${X.map(id=>{ const e=perExo(id); return `<span class="pv-chip" title="${esc(e ? e.title : id)}">${esc(String(e ? e.title : id+' (introuvable)').slice(0,60))}<button type="button" data-xdel="${p}" data-x="${esc(id)}" aria-label="Retirer cette activité">✕</button></span>`; }).join('')}<select data-p="${p}.th" aria-label="Thème"><option value="">Thème…</option>${TH.map(t=>`<option value="${esc(t.k)}"${t.k===th?' selected':''}>${esc(t.t)}</option>`).join('')}</select>`
+    + `<select data-xadd="${p}" class="pv-exo" aria-label="Ajouter une activité"${T ? '' : ' disabled'}>${T ? `<option value="">${X.length ? '+ Ajouter une autre activité…' : 'Activité…'}</option>`+T.L.filter(e=>!X.includes(e.id)).map(e=>`<option value="${esc(e.id)}">${e.parent ? '\u00a0\u00a0↳ ' : ''}${esc(String(e.title||'').slice(0,80))}</option>`).join('') : '<option value="">Choisissez d’abord le thème</option>'}</select></span>`;
 }
+/* étape ou remédiation désignée par « e.3 » ou « e.3.rem » */
+function perObj(p){ const k=p.split('.'), e=PV.cur.etapes[+k[1]]; return k[2]==='rem' ? e && e.rem : e; }
 /* glisser une ligne par sa poignée (souris, tablette) ; fin(de, vers) avec vers = indice d'insertion */
 function perDrag(box, sel, fin){
   box.querySelectorAll(sel+' .pv-hdl').forEach(hd=>{ hd.ondragstart=ev=>ev.preventDefault(); hd.onmousedown=ev=>ev.preventDefault(); hd.onpointerdown=ev=>{
