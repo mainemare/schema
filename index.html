@@ -4666,31 +4666,76 @@ const perDate = (d, o) => new Date(d+'T12:00:00').toLocaleDateString('fr-FR', o 
 const perId = () => 'e' + Math.random().toString(36).slice(2, 8);
 function perSlots(P){ const S=[]; (P.seances||[]).forEach((s,i)=>{ const b=perMin(s.h2); for(let m=perMin(s.h1); m+30<=b; m+=30) S.push({s:i, m}); }); return S; }
 
-/** Emploi du temps de chaque groupe, sans absence : [{e: n° d'étape, a: 1er créneau, n: nombre de créneaux}]. */
+/** Emploi du temps de chaque groupe, sans absence : [{e: n° d'étape, a: 1er créneau, n: nombre de créneaux}].
+    Rythme par demi-journée (P.ry, activé par défaut) : dans chaque séance, 1 h de cours ou d'exercices (classe entière) puis l'atelier ;
+    2 h de théorie par séance seulement si la théorie déborderait sinon après la fin de l'atelier. Séance de 2 à 3 h : 1 h au plus ; 1 h : atelier seul.
+    Les étapes fixes (remédiation, synthèse, évaluation) découpent la liste en phases, placées l'une après l'autre. */
 function perNominal(P){
-  const E=P.etapes||[], G=Math.max(1, P.G|0), S=perSlots(P), items=Array.from({length:G}, ()=>[]), use={};
-  const full=(x,t,n)=>{ const u=use[x]||[], c=perCap(E[x]); for(let k=t;k<t+n;k++) if((u[k]||0)>=c) return true; return false; };
-  const take=(x,t,n)=>{ const u=use[x]||(use[x]=[]); for(let k=t;k<t+n;k++) u[k]=(u[k]||0)+1; };
+  const E=P.etapes||[], G=Math.max(1, P.G|0), S=perSlots(P), T=S.length, items=Array.from({length:G}, ()=>[]), use={};
+  const theo=x=>!perRot(E[x]) && (E[x].type==='cours' || E[x].type==='exo');
+  /* étapes à la suite sur une ligne de temps virtuelle (v = 0, 1, …) : rotation des groupes et étapes classe entière */
+  const seq=list=>{
+    const it=Array.from({length:G}, ()=>[]), vu={};
+    const full=(x,t,n)=>{ const u=vu[x]||[], c=perCap(E[x]); for(let k=t;k<t+n;k++) if((u[k]||0)>=c) return true; return false; };
+    const take=(x,t,n)=>{ const u=vu[x]||(vu[x]=[]); for(let k=t;k<t+n;k++) u[k]=(u[k]||0)+1; };
+    let p=0, i=0;
+    while(i<list.length){
+      if(perRot(E[list[i]])){
+        const blk=[]; while(i<list.length && perRot(E[list[i]])) blk.push(list[i++]);
+        const k=blk.length, free=Array(G).fill(p), left=it.map((_,g)=>blk.map((_,j)=>blk[(g+j)%k]));
+        for(let t=p, guard=0; left.some(l=>l.length) && guard<20000; t++, guard++){
+          for(let g=0; g<G; g++){
+            if(free[g]>t || !left[g].length) continue;
+            const j=left[g].findIndex(x=>!full(x, t, perN(E[x])));
+            if(j<0) continue;
+            const x=left[g].splice(j,1)[0], n=perN(E[x]); take(x,t,n); it[g].push({e:x, a:t, n}); free[g]=t+n;
+          }
+        }
+        p=Math.max(...free);
+      } else { const x=list[i++], n=perN(E[x]); it.forEach(L=>L.push({e:x, a:p, n})); p+=n; }
+    }
+    return {it, vu, end:p};
+  };
+  /* recopie sur les vrais créneaux : real(v) ; un morceau coupé par la théorie devient plusieurs morceaux */
+  const put=(R, real)=>{
+    R.it.forEach((L,g)=>L.forEach(y=>{ let c=null; for(let v=y.a; v<y.a+y.n; v++){ const t=real(v); if(c && c.a+c.n===t) c.n++; else { c={e:y.e, a:t, n:1}; items[g].push(c); } } }));
+    Object.keys(R.vu).forEach(x=>{ const u=use[x]||(use[x]=[]); R.vu[x].forEach((q,v)=>{ if(q) u[real(v)]=(u[real(v)]||0)+q; }); });
+    let m=0; R.it.forEach(L=>L.forEach(y=>{ if(y.n) m=Math.max(m, real(y.a+y.n-1)+1); })); return m;
+  };
+  const phase=(ph, p0)=>{
+    const th=ph.filter(theo), at=ph.filter(x=>!theo(x));
+    if(P.ry===false || !th.length || !at.length) return Math.max(p0, put(seq(ph), v=>p0+v));
+    const pieces=[]; th.forEach(x=>{ for(let k=0;k<perN(E[x]);k++) pieces.push(x); });
+    let best=null;
+    for(const b of [2, 4]){
+      // créneaux de théorie : en tête de chaque séance, dans la limite de b
+      const isTh=new Set(); let q=0;
+      for(let t=p0; t<T && q<pieces.length; ){
+        const s=S[t].s; let len=0; while(t+len<T && S[t+len].s===s) len++;
+        const bud=len>=6 ? b : len>=4 ? 2 : 0;
+        for(let k=0; k<Math.min(bud, pieces.length-q); k++) isTh.add(t+k);
+        q+=Math.min(bud, pieces.length-q); t+=len;
+      }
+      const A=[]; for(let t=p0; t<T; t++) if(!isTh.has(t)) A.push(t);
+      const real=v=>v<A.length ? A[v] : Math.max(T, p0)+(v-A.length);
+      const R=seq(at); let ea=0; R.it.forEach(L=>L.forEach(y=>{ ea=Math.max(ea, real(y.a+y.n-1)+1); }));
+      // la théorie restante après la fin de l'atelier est regroupée à la suite
+      const ts=[...isTh].sort((x,y)=>x-y).filter(t=>t<ea), rest=pieces.length-ts.length;
+      for(let k=0;k<rest;k++) ts.push(Math.max(ea, p0)+k);
+      best={R, real, ts}; if(!rest) break;
+    }
+    const m=put(best.R, best.real);
+    let c=null; best.ts.forEach((t,k)=>{ const x=pieces[k]; if(c && c.e===x && c.a+c.n===t) c.n++; else { c={e:x, a:t, n:1}; items.forEach(L=>L.push(c)); } });
+    return Math.max(p0, m, best.ts.length ? best.ts[best.ts.length-1]+1 : 0);
+  };
   let p=0, i=0, fix=-1;
   while(i<E.length){
-    if(perRot(E[i])){
-      const blk=[]; while(i<E.length && perRot(E[i])) blk.push(i++);
-      const k=blk.length, free=Array(G).fill(p), left=items.map((_,g)=>blk.map((_,j)=>blk[(g+j)%k]));
-      for(let t=p, guard=0; left.some(l=>l.length) && guard<20000; t++, guard++){
-        for(let g=0; g<G; g++){
-          if(free[g]>t || !left[g].length) continue;
-          const j=left[g].findIndex(x=>!full(x, t, perN(E[x])));
-          if(j<0) continue;
-          const x=left[g].splice(j,1)[0], n=perN(E[x]); take(x,t,n); items[g].push({e:x, a:t, n}); free[g]=t+n;
-        }
-      }
-      p=Math.max(...free);
-    } else {
-      const n=perN(E[i]); if(fix<0 && (E[i].type==='synthese' || E[i].type==='eval')) fix=p;
-      items.forEach(L=>L.push({e:i, a:p, n})); p+=n; i++;
-    }
+    if(perTy(E[i]).fixe){ const n=perN(E[i]); if(fix<0 && (E[i].type==='synthese' || E[i].type==='eval')) fix=p; items.forEach(L=>L.push({e:i, a:p, n})); p+=n; i++; continue; }
+    const ph=[]; while(i<E.length && !perTy(E[i]).fixe) ph.push(i++);
+    p=phase(ph, p);
   }
-  return {S, T:S.length, G, items, end:p, fix:fix<0 ? p : fix, use};
+  items.forEach(L=>L.sort((x,y)=>x.a-y.a || x.e-y.e));
+  return {S, T, G, items, end:p, fix:fix<0 ? p : fix, use};
 }
 /** État d'un élève pour chaque étape : choix du professeur, sinon déduit des notes. ok = faite, dif = en difficulté, rem = remédiation faite. */
 function perState(P, auto, id){ return {...((auto||{})[id]||{}), ...((P.etat||{})[id]||{})}; }
@@ -5022,6 +5067,7 @@ function perTabPer(P){
     <label class="field">Classe<select data-p="classe">${(cls.includes(P.classe) || !P.classe ? cls : [...cls, P.classe]).map(c=>`<option${c===P.classe?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
     <label class="field" title="Une activité liée notée sous ce seuil déclenche la remédiation">Seuil de difficulté (/20)<input type="number" min="0" max="20" step="0.5" data-p="seuil" value="${esc(P.seuil)}"></label></div>
     <label class="field">Thème abordé et objectifs<textarea data-p="theme" rows="3" placeholder="Ex. : installation d'un système d'alarme intrusion ; objectifs : câbler, paramétrer, mettre en service…">${esc(P.theme||'')}</textarea></label>
+    <label class="pv-chk"><input type="checkbox" data-p="ry"${P.ry!==false?' checked':''}> Rythme par demi-journée : 1 h de cours ou d’exercices en début de séance, puis 3 h d’atelier (au plus 1 h de cours + 1 h d’exercices, puis 2 h d’atelier, si la théorie ne tient pas)</label>
     <label class="pv-chk"><input type="checkbox" data-p="pub"${P.pub?' checked':''}> Montrer leur parcours aux élèves (sur l’accueil de l’atelier, une fois connectés)</label></div>`;
   const semSel=(v,p)=>`<select data-p="${p}">${[['','Toutes'],['A','Semaine A'],['B','Semaine B']].map(([x,t])=>`<option value="${x}"${(v||'')===x?' selected':''}>${t}</option>`).join('')}</select>`;
   const hasSem=P.gen.j.some(j=>j.sem);
