@@ -4708,16 +4708,30 @@ function perNominal(P){
   const phase=(ph, p0)=>{
     const th=ph.filter(theo), at=ph.filter(x=>!theo(x));
     if(P.ry===false || !th.length || !at.length) return Math.max(p0, put(seq(ph), v=>p0+v));
-    const pieces=[]; th.forEach(x=>{ for(let k=0;k<perN(E[x]);k++) pieces.push(x); });
+    /* blocs d'1 h au plus, en alternant cours et exercices ; des exercices attendent que les cours placés avant eux dans la liste aient commencé */
+    const cq=[], eq=[], started=new Set(), chunks=[]; let last='e';
+    th.forEach(x=>{ for(let k=0;k<perN(E[x]);k++) (E[x].type==='exo' ? eq : cq).push(x); });
+    while(cq.length || eq.length){
+      const eOk=eq.length && th.every(y=>y>eq[0] || E[y].type!=='cours' || started.has(y));
+      let ty = last==='c' ? (eOk ? 'e' : 'c') : 'c';
+      if(ty==='c' && !cq.length) ty='e'; if(ty==='e' && !eq.length) ty='c';
+      const q=ty==='c' ? cq : eq, ch={ty, L:[]}; while(q.length && ch.L.length<2){ started.add(q[0]); ch.L.push(q.shift()); }
+      chunks.push(ch); last=ty;
+    }
+    const pieces=chunks.flatMap(c=>c.L);
     let best=null;
     for(const b of [2, 4]){
       // créneaux de théorie : en tête de chaque séance, dans la limite de b
-      const isTh=new Set(); let q=0;
-      for(let t=p0; t<T && q<pieces.length; ){
+      // au plus 1 h de cours et 1 h d'exercices par demi-journée
+      const isTh=new Set(); let ci=0, off=0;
+      for(let t=p0; t<T && ci<chunks.length; ){
         const d=HD[S[t].s]; let len=0; while(t+len<T && HD[S[t+len].s]===d) len++;
-        const bud=len>=6 ? b : len>=4 ? 2 : 0;
-        for(let k=0; k<Math.min(bud, pieces.length-q); k++) isTh.add(t+k);
-        q+=Math.min(bud, pieces.length-q); t+=len;
+        const bud=len>=6 ? b : len>=4 ? 2 : 0; let f=0, ty0=null;
+        while(f<bud && ci<chunks.length){
+          const ch=chunks[ci]; if(f===0) ty0=ch.ty; else if(off===0 && ch.ty===ty0) break;
+          isTh.add(t+f); f++; if(++off>=ch.L.length){ ci++; off=0; }
+        }
+        t+=len;
       }
       const A=[]; for(let t=p0; t<T; t++) if(!isTh.has(t)) A.push(t);
       const real=v=>v<A.length ? A[v] : Math.max(T, p0)+(v-A.length);
