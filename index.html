@@ -682,7 +682,7 @@ body.quiz #cgBox{display:none}
 .pv-card textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .pv-card .field input[type=date],.pv-card .field input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 .pv-chk{display:flex;gap:8px;align-items:center;font-size:14px}
-.pv-tb input[type=text]{min-width:180px;width:100%}.pv-ths{display:flex;flex-direction:column;gap:4px;min-width:200px}.pv-ths select{max-width:260px}.pv-hdl{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}.pv-hdl span{color:var(--muted);margin-right:6px;font-size:1.1em}.pv-hdl:active{cursor:grabbing}.pv-drag{opacity:.45}.pv-dropa td{box-shadow:inset 0 3px 0 var(--accent,#2563eb)}.pv-dropb td{box-shadow:inset 0 -3px 0 var(--accent,#2563eb)}.pv-btns{white-space:nowrap}
+.pv-tb input[type=text]{min-width:180px;width:100%}.pv input.pv-hr[type=text]{min-width:0;width:5.5em;text-align:center;font-variant-numeric:tabular-nums}input.pv-hr.pv-bad{outline:2px solid var(--bad);background:var(--bad-soft)}.pv-ths{display:flex;flex-direction:column;gap:4px;min-width:200px}.pv-ths select{max-width:260px}.pv-hdl{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}.pv-hdl span{color:var(--muted);margin-right:6px;font-size:1.1em}.pv-hdl:active{cursor:grabbing}.pv-drag{opacity:.45}.pv-dropa td{box-shadow:inset 0 3px 0 var(--accent,#2563eb)}.pv-dropb td{box-shadow:inset 0 -3px 0 var(--accent,#2563eb)}.pv-btns{white-space:nowrap}
 .pv-er td:first-child{border-left:5px solid var(--c);font-weight:700}
 .pv-rem td{background:var(--bg)}
 .pv-pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--c);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;vertical-align:1px}
@@ -4906,7 +4906,25 @@ function perBind(box){
   if($('pv-sel')) $('pv-sel').onchange=ev=>perPick(ev.target.value);
   box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ PV.tab=b.dataset.tab; perDraw(); });
   // champs : data-p = chemin dans la période (ex. titre, e.2.h, e.2.rem.t, s.1.h1, gen.j.0.h1)
-  box.querySelectorAll('[data-p]').forEach(el=>{
+  /* heures tapées en une fois : 10h30, 10:30, 10.30, 1030, 10h, 8 */
+  box.querySelectorAll('.pv-hr').forEach(el=>{
+    el.onfocus=()=>el.select();
+    el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); el.dispatchEvent(new Event('change')); } };
+    el.onchange=()=>{
+      const p=el.dataset.p, k=p.split('.'), v=perParseH(el.value), old=k[0]==='s' ? P.seances[+k[1]][k[2]] : P.gen.j[+k[2]][k[3]];
+      if(!v){ el.classList.add('pv-bad'); flash('Heure non comprise : tapez par exemple 10h30, 10:30 ou 1030.'); el.value=perHfr(old); setTimeout(()=>el.classList.remove('pv-bad'), 1500); return; }
+      el.value=perHfr(v); if(v===old) return;
+      const ord=P.seances.slice(); perSet(p, v);
+      if(k[0]==='s'){
+        if(P.seances.some((x,j)=>x!==ord[j])){ perTouch(); return; }
+        const s=P.seances[+k[1]], d=el.closest('tr').querySelector('.pv-dur'); if(d) d.textContent=perHrs(Math.max(0, Math.floor((perMin(s.h2)-perMin(s.h1))/30)));
+        const tot=perSlots(P).length, N=perNominal(P), b=$('pv-tot'), n=$('pv-need');
+        if(b) b.textContent=`${P.seances.length} séance${P.seances.length>1?'s':''} · ${perHrs(tot)}`; if(n) n.className=N.end>tot ? 'err' : 'note';
+      }
+      perTouch(false);
+    };
+  });
+  box.querySelectorAll('[data-p]:not(.pv-hr)').forEach(el=>{
     const val=()=>el.type==='checkbox' ? el.checked : el.type==='number' ? (el.value==='' ? '' : +el.value) : el.value;
     el.addEventListener('input', ()=>{ if(el.tagName==='SELECT' || el.type==='checkbox') return; perSet(el.dataset.p, val()); perTouch(false); });
     el.addEventListener('change', ()=>{ perSet(el.dataset.p, val()); if(el.dataset.p==='classe'){ P.groupes={}; P.abs={}; P.etat={}; P.gen.pfmp=perCopy(PER_CAL.pfmp[P.classe]||[]); if(!P.seances.length) P.gen.j=perEdt(P.classe); } perTouch(el.tagName==='SELECT' || el.type==='checkbox' || el.type==='number' || el.type==='date' || el.type==='time'); });
@@ -5011,15 +5029,26 @@ function perTabPer(P){
     <div class="pv-row"><label class="field">Du<input type="date" data-p="gen.d1" value="${esc(P.gen.d1||'')}"></label><label class="field">Au<input type="date" data-p="gen.d2" value="${esc(P.gen.d2||'')}"></label>
     <label class="field" title="Les semaines A et B alternent sur les semaines de cours ; les semaines de vacances ne comptent pas">Semaine A : semaine du<input type="date" data-p="gen.semA" value="${esc(P.gen.semA||'')}"></label>
     ${PER_CAL.edt[P.classe] ? `<button class="btn sm" data-act="edt">Reprendre l’emploi du temps de ${esc(P.classe)}</button>` : ''}</div>
-    ${P.gen.j.map((j,k)=>`<div class="pv-row pv-j"><label class="field">Jour${jsel(j.j, `gen.j.${k}.j`)}</label><label class="field">De<input type="time" data-p="gen.j.${k}.h1" value="${esc(j.h1)}"></label><label class="field">À<input type="time" data-p="gen.j.${k}.h2" value="${esc(j.h2)}"></label><label class="field">Semaines${semSel(j.sem, `gen.j.${k}.sem`)}</label><label class="field">Créneau<input type="text" data-p="gen.j.${k}.t" value="${esc(j.t||'')}" placeholder="Atelier" maxlength="40" style="width:170px"></label><button class="btn sm" data-act="j-del" data-i="${k}" aria-label="Enlever ce jour">✕</button></div>`).join('')}
+    ${P.gen.j.map((j,k)=>`<div class="pv-row pv-j"><label class="field">Jour${jsel(j.j, `gen.j.${k}.j`)}</label><label class="field">De<input type="text" class="pv-hr" data-p="gen.j.${k}.h1" value="${perHfr(j.h1)}" maxlength="8" autocomplete="off" placeholder="10h30" title="Tapez l’heure, par exemple 10h30, 10:30 ou 1030"></label><label class="field">À<input type="text" class="pv-hr" data-p="gen.j.${k}.h2" value="${perHfr(j.h2)}" maxlength="8" autocomplete="off" placeholder="10h30" title="Tapez l’heure, par exemple 10h30, 10:30 ou 1030"></label><label class="field">Semaines${semSel(j.sem, `gen.j.${k}.sem`)}</label><label class="field">Créneau<input type="text" data-p="gen.j.${k}.t" value="${esc(j.t||'')}" placeholder="Atelier" maxlength="40" style="width:170px"></label><button class="btn sm" data-act="j-del" data-i="${k}" aria-label="Enlever ce jour">✕</button></div>`).join('')}
     <div class="pv-row"><button class="btn sm" data-act="j-add">+ Un autre jour</button><button class="btn" data-act="s-gen">Générer les séances</button></div>
     <div class="qz-gridwrap"><table class="syn plan pv-tb"><thead><tr><th>Date</th><th>Début</th><th>Fin</th><th class="num">Durée</th><th></th></tr></thead><tbody>
-    ${P.seances.map((s,k)=>`<tr><td><input type="date" data-p="s.${k}.d" value="${esc(s.d)}"> <small>${s.t ? `<i class="pv-cr">${esc(s.t)}</i> · ` : ''}${esc(perDate(s.d, {weekday:'long'}))}${hasSem ? ' · sem. '+perSem(P, s.d) : ''}${perOffOf(P, s.d) ? ` · <b class="err">${esc(perOffOf(P, s.d).t)}</b>` : ''}</small></td><td><input type="time" data-p="s.${k}.h1" value="${esc(s.h1)}"></td><td><input type="time" data-p="s.${k}.h2" value="${esc(s.h2)}"></td><td class="num">${perHrs(Math.max(0, Math.floor((perMin(s.h2)-perMin(s.h1))/30)))}</td><td><button class="btn sm" data-act="s-del" data-i="${k}" aria-label="Supprimer la séance">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="note">Aucune séance.</td></tr>'}
+    ${P.seances.map((s,k)=>`<tr><td><input type="date" data-p="s.${k}.d" value="${esc(s.d)}"> <small>${s.t ? `<i class="pv-cr">${esc(s.t)}</i> · ` : ''}${esc(perDate(s.d, {weekday:'long'}))}${hasSem ? ' · sem. '+perSem(P, s.d) : ''}${perOffOf(P, s.d) ? ` · <b class="err">${esc(perOffOf(P, s.d).t)}</b>` : ''}</small></td><td><input type="text" class="pv-hr" data-p="s.${k}.h1" value="${perHfr(s.h1)}" maxlength="8" autocomplete="off" placeholder="10h30" title="Tapez l’heure, par exemple 10h30, 10:30 ou 1030"></td><td><input type="text" class="pv-hr" data-p="s.${k}.h2" value="${perHfr(s.h2)}" maxlength="8" autocomplete="off" placeholder="10h30" title="Tapez l’heure, par exemple 10h30, 10:30 ou 1030"></td><td class="num pv-dur">${perHrs(Math.max(0, Math.floor((perMin(s.h2)-perMin(s.h1))/30)))}</td><td><button class="btn sm" data-act="s-del" data-i="${k}" aria-label="Supprimer la séance">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="note">Aucune séance.</td></tr>'}
     </tbody></table></div><div class="pv-row"><button class="btn sm" data-act="s-add">+ Ajouter une séance</button><span class="spacer"></span>
-    <b>${P.seances.length} séance${P.seances.length>1?'s':''} · ${perHrs(tot)}</b><span class="${N.end>tot ? 'err' : 'note'}">Étapes prévues (avec la rotation) : ${perHrs(N.end)}</span></div></div>`;
+    <b id="pv-tot">${P.seances.length} séance${P.seances.length>1?'s':''} · ${perHrs(tot)}</b><span id="pv-need" class="${N.end>tot ? 'err' : 'note'}">Étapes prévues (avec la rotation) : ${perHrs(N.end)}</span></div></div>`;
   return h;
 }
 /* onglet 2 : étapes */
+/* heure : « 10h30 », « 10:30 », « 10.30 », « 1030 », « 10h », « 8 » → « 10:30 » ; null si incompréhensible */
+function perParseH(t){
+  t=String(t||'').trim().toLowerCase().replace(/\s+/g, '');
+  let m=t.match(/^(\d{1,2})(?:h|:|\.|,)(\d{0,2})(?:min)?$/) || t.match(/^(\d{1,2})()$/), h, mn;
+  if(m){ h=+m[1]; mn=m[2]==='' ? 0 : +m[2]; if(m[2].length===1) mn*=10; }
+  else if((m=t.match(/^(\d{3,4})$/))){ h=+t.slice(0, -2); mn=+t.slice(-2); }
+  else return null;
+  if(h>23 || mn>59) return null;
+  return String(h).padStart(2,'0')+':'+String(mn).padStart(2,'0');
+}
+function perHfr(v){ const m=String(v||'').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1])+'h'+m[2] : esc(v||''); }
 /* thèmes de l'atelier (parties, sous-parties, QCM, exercices du professeur) et leurs activités */
 function perThemes(){
   const all=ALL(), out=[], seen=new Set();
