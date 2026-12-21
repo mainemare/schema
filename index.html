@@ -715,6 +715,7 @@ body.quiz #cgBox{display:none}
 .pv-home{border:2px solid #7a3ea6;border-radius:12px;background:var(--surface);margin:0 0 14px}
 .pv-home>summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;list-style:none;font-weight:700;font-size:18px;color:#7a3ea6}.pv-home>summary::-webkit-details-marker{display:none}
 .pv-hb{padding:0 14px 10px}
+.pv-cr{font-style:normal;font-size:12px;font-weight:700;color:#7a3ea6;background:var(--prof-soft);border-radius:4px;padding:0 5px}
 .pv-more>summary{cursor:pointer;color:#7a3ea6;font-weight:600;font-size:14px;margin:4px 0}
 </style>
 
@@ -4782,8 +4783,8 @@ function perParcoursHTML(P, L, o={}){
   (P.seances||[]).forEach((s,i)=>{
     const items=(by[i]||[]).sort((a,b)=>a.m1-b.m1), past=s.d<today, now=s.d===today, abs=(o.abs||[]).includes(perSKey(s));
     if(o.short && ((past && !now) || (!items.length && !abs))) return;
-    if(o.short && ++nb>4){ more+=`<div class="pv-sea"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span></div><ul class="pv-list">${items.map(x=>line(x, true)).join('')}</ul></div>`; return; }
-    h+=`<div class="pv-sea${past ? ' past' : ''}${now ? ' now' : ''}"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span>${now ? '<span class="pv-now">Aujourd’hui</span>' : ''}${abs ? '<span class="pv-tag abs">Absent</span>' : ''}</div>
+    if(o.short && ++nb>4){ more+=`<div class="pv-sea"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span>${s.t ? ` <i class="pv-cr">${esc(s.t)}</i>` : ''}</div><ul class="pv-list">${items.map(x=>line(x, true)).join('')}</ul></div>`; return; }
+    h+=`<div class="pv-sea${past ? ' past' : ''}${now ? ' now' : ''}"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span>${s.t ? ` <i class="pv-cr">${esc(s.t)}</i>` : ''}${now ? '<span class="pv-now">Aujourd’hui</span>' : ''}${abs ? '<span class="pv-tag abs">Absent</span>' : ''}</div>
       <ul class="pv-list">${items.length ? items.map(x=>line(x, true)).join('') : '<li class="note">Pas d’étape prévue.</li>'}</ul></div>`;
   });
   if(more) h+=`<details class="pv-more"><summary>Voir la suite du parcours (${nb-4} séance${nb-4>1?'s':''})</summary>${more}</details>`;
@@ -4824,14 +4825,49 @@ function perModele(){
     {type:'eval', t:'Évaluation de fin de cycle', h:2, mode:'classe'},
   ].map(e=>({id:perId(), exo:'', postes:1, rem:null, ...e}));
 }
+/* Calendrier 2026-2027 par défaut : vacances (dates du premier au dernier jour sans cours), PFMP par classe, emplois du temps d'atelier.
+   Modifiables dans chaque période (onglet 1). Semaines A et B : elles alternent sur les semaines de cours (les semaines de vacances ne comptent pas). */
+const PER_CAL = {
+  semA:'2026-08-31',
+  vac:[{t:'Vacances de Noël', d1:'2026-12-19', d2:'2027-01-03'}, {t:'Vacances d’hiver', d1:'2027-02-20', d2:'2027-03-07'},
+       {t:'Vacances de printemps', d1:'2027-04-17', d2:'2027-05-02'}, {t:'Vacances d’été', d1:'2027-07-03', d2:'2027-08-31'}],
+  pfmp:{'1P2':[{d1:'2027-05-24', d2:'2027-06-19'}], 'TP1':[{d1:'2027-01-25', d2:'2027-02-13'}], 'TP2':[{d1:'2027-01-25', d2:'2027-02-13'}, {d1:'2027-03-08', d2:'2027-03-20'}]},
+  edt:{
+    'TP2':[{j:1, h1:'08:00', h2:'09:00', sem:'A'}, {j:1, h1:'13:15', h2:'15:15'}, {j:1, h1:'15:30', h2:'17:30'}, {j:2, h1:'08:00', h2:'10:00'}, {j:2, h1:'10:15', h2:'12:15'},
+           {j:2, h1:'12:15', h2:'13:15', t:'Réalisation projet'}, {j:4, h1:'13:15', h2:'14:15', t:'Soutien au parcours'},
+           {j:4, h1:'15:30', h2:'17:30', sem:'A'}, {j:4, h1:'14:15', h2:'15:15', sem:'B'}, {j:4, h1:'15:30', h2:'16:30', sem:'B'}],
+    '1P2':[{j:3, h1:'08:00', h2:'10:00'}, {j:3, h1:'10:15', h2:'12:15'}, {j:4, h1:'08:00', h2:'10:00'}, {j:4, h1:'10:15', h2:'12:15'},
+           {j:4, h1:'14:15', h2:'15:15', sem:'A', t:'Co-intervention maths'}],
+  },
+};
+const perCopy = o => JSON.parse(JSON.stringify(o));
+const perEdt = c => perCopy(PER_CAL.edt[c] || [{j:2, h1:'08:00', h2:'12:00'}]);
+/** Vacances et PFMP de la période : [{t, d1, d2}] (dates comprises). */
+const perOff = P => [...(P.gen.vac||[]), ...(P.gen.pfmp||[]).map(x=>({t:'PFMP', ...x}))];
+const perOffOf = (P, d) => perOff(P).find(x=>x.d1 && x.d2 && x.d1<=d && d<=x.d2);
+/** Semaine A ou B d'une date : alternance sur les semaines de cours depuis la semaine A de référence. */
+function perSem(P, d){
+  const mon=x=>{ const t=new Date(x+'T12:00:00'); t.setDate(t.getDate()-((t.getDay()+6)%7)); return t; };
+  const a=mon(P.gen.semA||PER_CAL.semA), b=mon(d), vac=P.gen.vac||[];
+  if(b<a) return '';
+  let n=0;
+  for(const t=new Date(a); t<b; t.setDate(t.getDate()+7)){
+    const days=[0,1,2,3,4].map(k=>{ const u=new Date(t); u.setDate(u.getDate()+k); return dayOf(u.toISOString()); });
+    if(!days.every(x=>vac.some(v=>v.d1<=x && x<=v.d2))) n++;
+  }
+  return n%2 ? 'B' : 'A';
+}
 function perNew(){
   const t=new Date(); t.setDate(t.getDate() + ((8-t.getDay())%7 || 7)); const d1=dayOf(t.toISOString()); t.setDate(t.getDate()+32); const d2=dayOf(t.toISOString());
-  return {id:'', classe:perClasses()[0]||'', titre:'Nouvelle période', theme:'', pub:false, seuil:10, G:3, seances:[], etapes:perModele(), groupes:{}, abs:{}, etat:{},
-    gen:{d1, d2, j:[{j:2, h1:'08:00', h2:'12:00'}, {j:4, h1:'13:30', h2:'17:30'}]}};
+  const cls=perClasses(), classe=cls.find(c=>PER_CAL.edt[c]) || cls[0] || '';
+  return {id:'', classe, titre:'Nouvelle période', theme:'', pub:false, seuil:10, G:3, seances:[], etapes:perModele(), groupes:{}, abs:{}, etat:{},
+    gen:{d1, d2, j:perEdt(classe), semA:PER_CAL.semA, vac:perCopy(PER_CAL.vac), pfmp:perCopy(PER_CAL.pfmp[classe]||[])}};
 }
 function perFrom(row){
   const d=JSON.parse(JSON.stringify(row.data||{}));
-  return {seances:[], etapes:[], groupes:{}, abs:{}, etat:{}, G:3, seuil:10, pub:false, theme:'', gen:perNew().gen, ...d, id:row.id, classe:row.classe, titre:row.titre};
+  const P={seances:[], etapes:[], groupes:{}, abs:{}, etat:{}, G:3, seuil:10, pub:false, theme:'', ...d, id:row.id, classe:row.classe, titre:row.titre};
+  P.gen={d1:'', d2:'', j:perEdt(P.classe), semA:PER_CAL.semA, vac:perCopy(PER_CAL.vac), pfmp:perCopy(PER_CAL.pfmp[P.classe]||[]), ...(P.gen||{})};
+  return P;
 }
 function perPick(id, force){
   const go=()=>{ const row=PV.list.find(p=>p.id===id); PV.cur=row ? perFrom(row) : perNew(); PV.dirty=!row; PV.who=''; PV.abs=-1; perDraw(); };
@@ -4873,7 +4909,7 @@ function perBind(box){
   box.querySelectorAll('[data-p]').forEach(el=>{
     const val=()=>el.type==='checkbox' ? el.checked : el.type==='number' ? (el.value==='' ? '' : +el.value) : el.value;
     el.addEventListener('input', ()=>{ if(el.tagName==='SELECT' || el.type==='checkbox') return; perSet(el.dataset.p, val()); perTouch(false); });
-    el.addEventListener('change', ()=>{ perSet(el.dataset.p, val()); if(el.dataset.p==='classe'){ P.groupes={}; P.abs={}; P.etat={}; } perTouch(el.tagName==='SELECT' || el.type==='checkbox' || el.type==='number' || el.type==='date' || el.type==='time'); });
+    el.addEventListener('change', ()=>{ perSet(el.dataset.p, val()); if(el.dataset.p==='classe'){ P.groupes={}; P.abs={}; P.etat={}; P.gen.pfmp=perCopy(PER_CAL.pfmp[P.classe]||[]); if(!P.seances.length) P.gen.j=perEdt(P.classe); } perTouch(el.tagName==='SELECT' || el.type==='checkbox' || el.type==='number' || el.type==='date' || el.type==='time'); });
   });
   box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>perAct(b.dataset.act, b.dataset.i, b));
   box.querySelectorAll('[data-grp]').forEach(el=>el.onchange=()=>{ P.groupes[el.dataset.grp]=+el.value; perTouch(); });
@@ -4900,8 +4936,13 @@ function perAct(a, i, el){
   else if(a==='e-remdel'){ E[i].rem=null; PV.open[E[i].id]=false; }
   else if(a==='e-model'){ perAsk('Remplacer les étapes par le modèle type (cours, exercices, 3 activités pratiques en rotation, remédiation, synthèse, évaluation) ?', 'Remplacer', ()=>{ P.etapes=perModele(); perTouch(); }); return; }
   else if(a==='j-add'){ P.gen.j.push({j:5, h1:'08:00', h2:'12:00'}); }
+  else if(a==='edt'){ P.gen.j=perEdt(P.classe); P.gen.pfmp=perCopy(PER_CAL.pfmp[P.classe]||[]); }
+  else if(a==='v-add'){ P.gen.vac.push({t:'Jours sans cours', d1:P.gen.d1||'', d2:P.gen.d1||''}); }
+  else if(a==='v-del'){ P.gen.vac.splice(i,1); }
+  else if(a==='f-add'){ P.gen.pfmp.push({d1:P.gen.d1||'', d2:P.gen.d1||''}); }
+  else if(a==='f-del'){ P.gen.pfmp.splice(i,1); }
   else if(a==='j-del'){ P.gen.j.splice(i,1); }
-  else if(a==='s-gen'){ const go=()=>{ perGen(P); perTouch(); }; if(P.seances.length) perAsk('Remplacer la liste des séances par celles générées ? Les absences déjà notées aux mêmes dates et heures sont conservées.', 'Remplacer', go); else go(); return; }
+  else if(a==='s-gen'){ const go=()=>{ const n=perGen(P); perTouch(); flash(`${P.seances.length} séances générées${n.vac ? ` · ${n.vac} retirées (vacances)` : ''}${n.pfmp ? ` · ${n.pfmp} retirées (PFMP)` : ''}.`); }; if(P.seances.length) perAsk('Remplacer la liste des séances par celles générées ? Les absences déjà notées aux mêmes dates et heures sont conservées.', 'Remplacer', go); else go(); return; }
   else if(a==='s-add'){ const l=P.seances[P.seances.length-1]; P.seances.push({d:l ? l.d : dayOf(new Date().toISOString()), h1:l ? l.h1 : '08:00', h2:l ? l.h2 : '12:00'}); perSet('s.0.d', P.seances[0].d); }
   else if(a==='s-del'){ P.seances.splice(i,1); }
   else if(a==='g-alpha' || a==='g-rand'){
@@ -4915,8 +4956,17 @@ function perAct(a, i, el){
 /** Séances de toutes les semaines entre les deux dates, aux jours et heures choisis. */
 function perGen(P){
   const g=P.gen, out=[], d=new Date(g.d1+'T12:00:00'), f=new Date(g.d2+'T12:00:00');
-  for(let k=0; d<=f && k<400; k++, d.setDate(d.getDate()+1)) g.j.forEach(j=>{ if(+j.j===d.getDay() && perMin(j.h2)>perMin(j.h1)) out.push({d:dayOf(d.toISOString()), h1:j.h1, h2:j.h2}); });
+  const skip={vac:0, pfmp:0};
+  for(let k=0; d<=f && k<400; k++, d.setDate(d.getDate()+1)){
+    const ds=dayOf(d.toISOString()), off=perOffOf(P, ds);
+    g.j.forEach(j=>{
+      if(+j.j!==d.getDay() || !(perMin(j.h2)>perMin(j.h1)) || (j.sem && perSem(P, ds)!==j.sem)) return;
+      if(off){ skip[off.t==='PFMP' ? 'pfmp' : 'vac']++; return; }
+      out.push(j.t ? {d:ds, h1:j.h1, h2:j.h2, t:j.t} : {d:ds, h1:j.h1, h2:j.h2});
+    });
+  }
   P.seances=out.sort((a,b)=>perSKey(a).localeCompare(perSKey(b)));
+  return skip;
 }
 async function perSave(){
   const P=PV.cur;
@@ -4949,12 +4999,20 @@ function perTabPer(P){
     <label class="field" title="Une activité liée notée sous ce seuil déclenche la remédiation">Seuil de difficulté (/20)<input type="number" min="0" max="20" step="0.5" data-p="seuil" value="${esc(P.seuil)}"></label></div>
     <label class="field">Thème abordé et objectifs<textarea data-p="theme" rows="3" placeholder="Ex. : installation d'un système d'alarme intrusion ; objectifs : câbler, paramétrer, mettre en service…">${esc(P.theme||'')}</textarea></label>
     <label class="pv-chk"><input type="checkbox" data-p="pub"${P.pub?' checked':''}> Montrer leur parcours aux élèves (sur l’accueil de l’atelier, une fois connectés)</label></div>`;
-  h+=`<div class="pv-card"><h3>Séances d’atelier</h3><p class="note">Indiquez les dates de la période et les jours d’atelier de la classe, puis générez les séances. Supprimez ensuite les jours fériés ou sans cours.</p>
-    <div class="pv-row"><label class="field">Du<input type="date" data-p="gen.d1" value="${esc(P.gen.d1||'')}"></label><label class="field">Au<input type="date" data-p="gen.d2" value="${esc(P.gen.d2||'')}"></label></div>
-    ${P.gen.j.map((j,k)=>`<div class="pv-row pv-j"><label class="field">Jour${jsel(j.j, `gen.j.${k}.j`)}</label><label class="field">De<input type="time" data-p="gen.j.${k}.h1" value="${esc(j.h1)}"></label><label class="field">À<input type="time" data-p="gen.j.${k}.h2" value="${esc(j.h2)}"></label><button class="btn sm" data-act="j-del" data-i="${k}" aria-label="Enlever ce jour">✕</button></div>`).join('')}
+  const semSel=(v,p)=>`<select data-p="${p}">${[['','Toutes'],['A','Semaine A'],['B','Semaine B']].map(([x,t])=>`<option value="${x}"${(v||'')===x?' selected':''}>${t}</option>`).join('')}</select>`;
+  const hasSem=P.gen.j.some(j=>j.sem);
+  h+=`<div class="pv-card"><h3>Vacances et PFMP</h3><p class="note">Aucune séance n’est générée pendant ces dates (premier et dernier jour sans cours compris). Les PFMP sont celles de la classe ${esc(P.classe||'')}.</p>
+    ${P.gen.vac.map((v,k)=>`<div class="pv-row pv-j"><label class="field" style="flex:2">Vacances<input type="text" data-p="gen.vac.${k}.t" value="${esc(v.t||'')}" maxlength="60"></label><label class="field">Du<input type="date" data-p="gen.vac.${k}.d1" value="${esc(v.d1||'')}"></label><label class="field">Au<input type="date" data-p="gen.vac.${k}.d2" value="${esc(v.d2||'')}"></label><button class="btn sm" data-act="v-del" data-i="${k}" aria-label="Enlever ces vacances">✕</button></div>`).join('')}
+    ${P.gen.pfmp.map((v,k)=>`<div class="pv-row pv-j"><label class="field" style="flex:2">PFMP<input type="text" value="Période de formation en milieu professionnel" disabled></label><label class="field">Du<input type="date" data-p="gen.pfmp.${k}.d1" value="${esc(v.d1||'')}"></label><label class="field">Au<input type="date" data-p="gen.pfmp.${k}.d2" value="${esc(v.d2||'')}"></label><button class="btn sm" data-act="f-del" data-i="${k}" aria-label="Enlever cette PFMP">✕</button></div>`).join('')}
+    <div class="pv-row"><button class="btn sm" data-act="v-add">+ Vacances ou jours sans cours</button><button class="btn sm" data-act="f-add">+ PFMP</button></div></div>`;
+  h+=`<div class="pv-card"><h3>Séances d’atelier</h3><p class="note">Indiquez les dates de la période et les créneaux d’atelier de la classe, puis générez les séances : les vacances et les PFMP sont retirées. Supprimez ensuite les jours fériés.</p>
+    <div class="pv-row"><label class="field">Du<input type="date" data-p="gen.d1" value="${esc(P.gen.d1||'')}"></label><label class="field">Au<input type="date" data-p="gen.d2" value="${esc(P.gen.d2||'')}"></label>
+    <label class="field" title="Les semaines A et B alternent sur les semaines de cours ; les semaines de vacances ne comptent pas">Semaine A : semaine du<input type="date" data-p="gen.semA" value="${esc(P.gen.semA||'')}"></label>
+    ${PER_CAL.edt[P.classe] ? `<button class="btn sm" data-act="edt">Reprendre l’emploi du temps de ${esc(P.classe)}</button>` : ''}</div>
+    ${P.gen.j.map((j,k)=>`<div class="pv-row pv-j"><label class="field">Jour${jsel(j.j, `gen.j.${k}.j`)}</label><label class="field">De<input type="time" data-p="gen.j.${k}.h1" value="${esc(j.h1)}"></label><label class="field">À<input type="time" data-p="gen.j.${k}.h2" value="${esc(j.h2)}"></label><label class="field">Semaines${semSel(j.sem, `gen.j.${k}.sem`)}</label><label class="field">Créneau<input type="text" data-p="gen.j.${k}.t" value="${esc(j.t||'')}" placeholder="Atelier" maxlength="40" style="width:170px"></label><button class="btn sm" data-act="j-del" data-i="${k}" aria-label="Enlever ce jour">✕</button></div>`).join('')}
     <div class="pv-row"><button class="btn sm" data-act="j-add">+ Un autre jour</button><button class="btn" data-act="s-gen">Générer les séances</button></div>
     <div class="qz-gridwrap"><table class="syn plan pv-tb"><thead><tr><th>Date</th><th>Début</th><th>Fin</th><th class="num">Durée</th><th></th></tr></thead><tbody>
-    ${P.seances.map((s,k)=>`<tr><td><input type="date" data-p="s.${k}.d" value="${esc(s.d)}"> <small>${esc(perDate(s.d, {weekday:'long'}))}</small></td><td><input type="time" data-p="s.${k}.h1" value="${esc(s.h1)}"></td><td><input type="time" data-p="s.${k}.h2" value="${esc(s.h2)}"></td><td class="num">${perHrs(Math.max(0, Math.floor((perMin(s.h2)-perMin(s.h1))/30)))}</td><td><button class="btn sm" data-act="s-del" data-i="${k}" aria-label="Supprimer la séance">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="note">Aucune séance.</td></tr>'}
+    ${P.seances.map((s,k)=>`<tr><td><input type="date" data-p="s.${k}.d" value="${esc(s.d)}"> <small>${s.t ? `<i class="pv-cr">${esc(s.t)}</i> · ` : ''}${esc(perDate(s.d, {weekday:'long'}))}${hasSem ? ' · sem. '+perSem(P, s.d) : ''}${perOffOf(P, s.d) ? ` · <b class="err">${esc(perOffOf(P, s.d).t)}</b>` : ''}</small></td><td><input type="time" data-p="s.${k}.h1" value="${esc(s.h1)}"></td><td><input type="time" data-p="s.${k}.h2" value="${esc(s.h2)}"></td><td class="num">${perHrs(Math.max(0, Math.floor((perMin(s.h2)-perMin(s.h1))/30)))}</td><td><button class="btn sm" data-act="s-del" data-i="${k}" aria-label="Supprimer la séance">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="note">Aucune séance.</td></tr>'}
     </tbody></table></div><div class="pv-row"><button class="btn sm" data-act="s-add">+ Ajouter une séance</button><span class="spacer"></span>
     <b>${P.seances.length} séance${P.seances.length>1?'s':''} · ${perHrs(tot)}</b><span class="${N.end>tot ? 'err' : 'note'}">Étapes prévues (avec la rotation) : ${perHrs(N.end)}</span></div></div>`;
   return h;
@@ -5028,7 +5086,7 @@ function perTabAg(P){
     // rattrapages et remédiations des élèves dans cette séance
     const extra=[];
     Object.entries(C.out).forEach(([id,o])=>o.L.forEach(it=>{ if(it.k!=='r' && it.k!=='m') return; perSegs(S, it).forEach(x=>{ if(x.s===i) extra.push({id, it, x}); }); }));
-    h+=`<div class="pv-card pv-day"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span><span class="spacer"></span>
+    h+=`<div class="pv-card pv-day"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span>${s.t ? ` <i class="pv-cr">${esc(s.t)}</i>` : ''}<span class="spacer"></span>
       <button class="btn sm${absents.length ? ' pv-hasabs' : ''}" data-act="abs" data-i="${i}" aria-expanded="${PV.abs===i}">Absents : ${absents.length ? absents.map(x=>esc(`${x.prenom} ${x.nom.charAt(0)}.`)).join(', ') : 'aucun'} ${PV.abs===i ? '▴' : '▾'}</button></div>`;
     if(PV.abs===i) h+=`<div class="pv-abs"><p class="note">Cochez les élèves absents à cette séance : leurs étapes manquées sont replacées automatiquement.</p><div class="pl-grid">${L.map(x=>{ const id=String(x.evalqId); return `<label class="pl-st"><input type="checkbox" data-abs="${esc(id)}" data-k="${esc(k)}"${((P.abs||{})[id]||[]).includes(k)?' checked':''}> ${esc(x.nom)} ${esc(x.prenom)}</label>`; }).join('') || '<span class="note">Aucun élève.</span>'}</div></div>`;
     h+=`<div class="qz-gridwrap"><table class="pv-tt"><thead><tr><th></th>${Array.from({length:G}, (_,g)=>`<th>Groupe ${g+1}</th>`).join('')}</tr></thead><tbody>${tb}</tbody></table></div>`;
