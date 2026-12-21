@@ -670,6 +670,52 @@ body.quiz #cgBox{display:none}
 .cr-sec>.cr-b .cr-t th{background:var(--pb,#e8eef4);background-color:color-mix(in srgb,var(--pc,#e8eef4) 16%,#fff)}.cr-sec>.cr-b .cr-tw{background:#fff}
 .qz-card[style]{margin:8px 10px;border:2px solid var(--pc);border-radius:10px;background:var(--pb)}.qz-card[style] .qz-ctx{border-left:5px solid var(--pc)}.qz-card[style] .qz-qh h2{color:var(--pc)}
 .qz-part[style]{padding:0 3px}
+.pv{max-width:1280px}
+.pv-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.pv-bar .field{min-width:280px}
+.pv-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line)}
+.pv-tab{font:inherit;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;margin-bottom:-2px}
+.pv-tab[aria-selected=true]{background:var(--surface);color:#7a3ea6;border-color:#7a3ea6;border-bottom:2px solid var(--surface)}
+.pv-body{display:flex;flex-direction:column;gap:12px}
+.pv-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pv-card h3{margin:0;font-size:17px}.pv-card h4{margin:0}
+.pv-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.pv-card textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.pv-card .field input[type=date],.pv-card .field input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.pv-chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.pv-tb input[type=text]{min-width:180px;width:100%}.pv-etp select.pv-exo{max-width:220px}.pv-btns{white-space:nowrap}
+.pv-er td:first-child{border-left:5px solid var(--c);font-weight:700}
+.pv-rem td{background:var(--bg)}
+.pv-pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--c);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;vertical-align:1px}
+.pv-tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.pv-tag.r{color:#b55d00}.pv-tag.m{color:#bb4469}.pv-tag.abs{color:var(--bad)}
+.pv-leg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pv-warn{border-color:var(--warn);background:var(--warn-soft)}.pv-warn ul{margin:0;padding-left:20px}
+.pv-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pv-g{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.pv-gs{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}.pv-gs select{font:inherit;font-size:13px}
+.pv-sh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pv-sh b::first-letter{text-transform:uppercase}
+.pv-tt{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;font-size:13px}
+.pv-tt th{font-size:12px;color:var(--muted);font-weight:600;text-align:left}.pv-tt th.pv-hh{width:96px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pv-c{background:color-mix(in srgb,var(--c) 14%,var(--surface));border-left:4px solid var(--c);border-radius:5px;padding:5px 7px;vertical-align:top}
+.pv-c.idle{--c:var(--line);color:var(--muted);font-style:italic}
+.pv-hasabs{border-color:var(--bad);color:var(--bad)}
+.pv-abs{border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
+.pv-extra{margin:0;padding-left:18px;font-size:13px}.pv-extra li{margin:2px 0}
+.pv-h{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:86px;display:inline-block}
+.pv-sv th.pv-svh{font-size:11px;text-transform:none;letter-spacing:0;min-width:92px;max-width:120px;white-space:normal;vertical-align:bottom;border-top:4px solid var(--c)}
+.pv-sv td{padding:2px}.pv-sv td:first-child{white-space:nowrap}.pv-st{font:inherit;font-size:12px;width:100%;min-height:28px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer;padding:2px 4px}
+.pv-st.ok{background:var(--ok-soft);border-color:var(--ok)}.pv-st.dif{background:var(--warn-soft);border-color:var(--warn)}.pv-st.abs{background:var(--bad-soft)}.pv-st.bad{background:var(--bad-soft);border-color:var(--bad);font-weight:700}
+.pv-st small{color:var(--muted);font-size:10px}
+.pv-who{padding:6px 4px}.pv-who h4{margin:0 0 6px}
+.pv-sea{border-left:3px solid var(--line);padding:4px 0 6px 10px;margin:6px 0}.pv-sea.past{opacity:.6}.pv-sea.now{border-left-color:#7a3ea6;background:var(--prof-soft);border-radius:0 6px 6px 0}.pv-sea.lost{border-left-color:var(--bad)}
+.pv-now{background:#7a3ea6;color:#fff;border-radius:999px;padding:0 8px;font-size:11px;font-weight:700}
+.pv-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.pv-it{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}.pv-it.abs .pv-t{text-decoration:line-through;color:var(--muted)}
+.pv-ok{color:var(--ok);font-weight:700;font-size:12px}.pv-dif{color:#b55d00;font-weight:700;font-size:12px}
+.pv-home{border:2px solid #7a3ea6;border-radius:12px;background:var(--surface);margin:0 0 14px}
+.pv-home>summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;list-style:none;font-weight:700;font-size:18px;color:#7a3ea6}.pv-home>summary::-webkit-details-marker{display:none}
+.pv-hb{padding:0 14px 10px}
+.pv-more>summary{cursor:pointer;color:#7a3ea6;font-weight:600;font-size:14px;margin:4px 0}
 </style>
 
 </head><body>
@@ -4489,7 +4535,7 @@ function renderHome(){
   if(session) h+=`<span class="hm-who"><b>${esc(session.eleve.prenom)} ${esc(session.eleve.nom.charAt(0))}.</b>${session.eleve.classe?' · '+esc(session.eleve.classe):''}</span><button class="btn sm" id="hm-out">Quitter</button>`;
   if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span><button class="btn prof" id="hm-draw">Dessiner sur un PDF</button>`;
   if(consoleOk()) h+=`<button class="btn prof" id="hm-cons">Console professeur</button>`;
-  h+=`</header><div class="hm-parts">`;
+  h+=`</header>${perHomeHTML()}<div class="hm-parts">`;
   const parts=[...PARTS], evs=L=>L.some(e=>e.exam && session && examState(e).fin); if(CUSTOM.length) parts.splice(parts.findIndex(p=>p.exam), 0, null);
   parts.forEach(p=>{
     const items=partItems(p), soon=!items.length, k=p?'p'+p.n:'perso', ev=evs(items), t=esc(p?p.t:'Exercices du professeur'), n=`<span class="hm-n">${p?p.n:'+'}</span>`;
@@ -4514,6 +4560,7 @@ function renderHome(){
   function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
   h+=`</div></div>`;
   box.innerHTML=h;
+  perHomeBind(box);
   box.querySelectorAll('[data-sub]').forEach(d=>{ d.ontoggle=()=>{ hmOpen[d.dataset.sub]=d.open; }; });
   box.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.hm); });
   if($('hm-draw')) $('hm-draw').onclick=dzOpen;
@@ -4528,19 +4575,20 @@ $('homeBtn').onclick=showHome;
 /* ----- Console professeur en pleine page (accès direct quand le professeur est connecté) ----- */
 function consoleOk(){ return !!(teacher || teacherKey); }
 function consoleBtnShow(){ const b=$('consoleBtn'); if(b) b.hidden=!consoleOk(); if(!$('console').hidden) consoleDraw(); }
-function closeConsole(){ $('console').hidden=true; document.body.classList.remove('cons'); }
+function closeConsole(){ PV.on=false; $('console').hidden=true; document.body.classList.remove('cons'); }
 let CS_ROSTER=null;
 async function openConsole(){
   if(!teacherApi()){ flash('Renseignez d’abord l’adresse du serveur de notes (panneau du mode professeur).'); return; }
   if(!teacherKey){ afterKey=openConsole; askCopiesKey(); return; }
   if(drawing) cancelDraw();
-  closeModal(); $('console').hidden=false; document.body.classList.add('cons'); CS_ROSTER=null; consoleDraw();
+  closeModal(); $('console').hidden=false; document.body.classList.add('cons'); CS_ROSTER=null; PV.on=false; consoleDraw();
   if(!PROF) await profLoad();
   try{ const r=await apiT('getRoster',{key:teacherKey}); CS_ROSTER=r.roster||[]; }catch(e){ CS_ROSTER=false; }
   consoleDraw();
 }
 function consoleDraw(){
   const box=$('console'); if(box.hidden) return;
+  if(PV.on){ perDraw(); return; }
   const P=PROF, admin=!!(P && P.admin);
   const who = !P ? 'Connexion au serveur de notes…' : admin ? 'Connecté : administrateur (toutes les classes)' : `Connecté : ${P.nom}`;
   const cls = !P ? [] : admin ? (P.toutes||[]) : (P.classes||[]);
@@ -4558,6 +4606,9 @@ function consoleDraw(){
     ${card('cs-students','Élèves et classes','Créer une classe, ajouter des élèves, imprimer les identifiants, réinitialiser un mot de passe.')}
     ${card('cs-classes','Mes classes', admin ? 'Vous gérez toutes les classes (clé administrateur).' : 'Choisir les classes que vous gérez.')}
     ${admin ? card('cs-profs','Professeurs','Créer les comptes des collègues et leur attribuer des classes.') : ''}
+  </div></section>`;
+  h+=`<section class="cs-sec"><h2>Organisation des périodes</h2><div class="cs-grid">
+    ${card('cs-per','Organisation de la période','Agenda des séances : thème, cours, exercices, activités pratiques en rotation, absences, remédiation, synthèse et évaluation.')}
   </div></section>`;
   h+=`<section class="cs-sec"><h2>Épreuves et notes</h2><div class="cs-grid">
     ${card('cs-copies','Copies et synthèse','Voir les copies rendues, les erreurs fréquentes, supprimer une note avant EvalQ.')}
@@ -4580,12 +4631,464 @@ function consoleDraw(){
   on('cs-copies', ()=>openCopies());
   on('cs-suivi', ()=>openSuivi());
   on('cs-plan', ()=>openPlanning());
+  on('cs-per', ()=>openPeriode());
   on('cs-draw', ()=>dzOpen());
   on('cs-atelier', ()=>{ closeConsole(); hideHome(); if(!teacher) setTeacher(true); });
   on('cs-new', ()=>{ closeConsole(); hideHome(); if(!teacher) setTeacher(true); $('tp-new').click(); });
 }
 $('consoleBtn').onclick=openConsole;
 consoleBtnShow();
+/* ---------- Organisation de la période : agenda des séances, étapes, rotation des groupes, absences, remédiation ----------
+   Le temps est découpé en demi-heures (« créneaux ») mises bout à bout, séance après séance.
+   - Étape « classe entière » : toute la classe en même temps.
+   - Étapes « en rotation » qui se suivent : chaque groupe les fait dans un ordre décalé, dans la limite des postes de chaque activité.
+   - Absence d'un élève : les étapes manquées sont replacées dans ses créneaux libres (attente de poste, temps de remédiation) avant la synthèse.
+   - Difficulté (notée par le professeur, ou note de l'activité liée sous le seuil) : la remédiation de l'étape est placée de la même façon. */
+const PER_TY = {
+  cours:    {t:'Cours', c:'#3d8fc4'},
+  exo:      {t:'Exercices', c:'#3a9e66'},
+  tp:       {t:'Activité pratique', c:'#c98f12'},
+  tampon:   {t:'Remédiation / rattrapage', c:'#bb4469', fixe:1},
+  synthese: {t:'Synthèse', c:'#8649ad', fixe:1},
+  eval:     {t:'Évaluation', c:'#28414f', fixe:1},
+};
+const PER_JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const perTy = e => PER_TY[e && e.type] || PER_TY.exo;
+const perMin = h => { const m=/^(\d{1,2}):(\d{2})/.exec(h||''); return m ? +m[1]*60 + +m[2] : 0; };
+const perHM = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const perN = e => Math.max(1, Math.round((+(e && e.h) || 0) * 2));
+const perHrs = n => { const h=n/2; return (Number.isInteger(h) ? h : String(h).replace('.', ',')) + ' h'; };
+const perRot = e => !!e && e.mode==='rot' && !perTy(e).fixe;
+const perCap = e => Math.max(1, (e && e.postes|0) || 1);
+const perSKey = s => s.d + 'T' + s.h1;
+const perDate = (d, o) => new Date(d+'T12:00:00').toLocaleDateString('fr-FR', o || {weekday:'long', day:'numeric', month:'long'});
+const perId = () => 'e' + Math.random().toString(36).slice(2, 8);
+function perSlots(P){ const S=[]; (P.seances||[]).forEach((s,i)=>{ const b=perMin(s.h2); for(let m=perMin(s.h1); m+30<=b; m+=30) S.push({s:i, m}); }); return S; }
+
+/** Emploi du temps de chaque groupe, sans absence : [{e: n° d'étape, a: 1er créneau, n: nombre de créneaux}]. */
+function perNominal(P){
+  const E=P.etapes||[], G=Math.max(1, P.G|0), S=perSlots(P), items=Array.from({length:G}, ()=>[]), use={};
+  const full=(x,t,n)=>{ const u=use[x]||[], c=perCap(E[x]); for(let k=t;k<t+n;k++) if((u[k]||0)>=c) return true; return false; };
+  const take=(x,t,n)=>{ const u=use[x]||(use[x]=[]); for(let k=t;k<t+n;k++) u[k]=(u[k]||0)+1; };
+  let p=0, i=0, fix=-1;
+  while(i<E.length){
+    if(perRot(E[i])){
+      const blk=[]; while(i<E.length && perRot(E[i])) blk.push(i++);
+      const k=blk.length, free=Array(G).fill(p), left=items.map((_,g)=>blk.map((_,j)=>blk[(g+j)%k]));
+      for(let t=p, guard=0; left.some(l=>l.length) && guard<20000; t++, guard++){
+        for(let g=0; g<G; g++){
+          if(free[g]>t || !left[g].length) continue;
+          const j=left[g].findIndex(x=>!full(x, t, perN(E[x])));
+          if(j<0) continue;
+          const x=left[g].splice(j,1)[0], n=perN(E[x]); take(x,t,n); items[g].push({e:x, a:t, n}); free[g]=t+n;
+        }
+      }
+      p=Math.max(...free);
+    } else {
+      const n=perN(E[i]); if(fix<0 && (E[i].type==='synthese' || E[i].type==='eval')) fix=p;
+      items.forEach(L=>L.push({e:i, a:p, n})); p+=n; i++;
+    }
+  }
+  return {S, T:S.length, G, items, end:p, fix:fix<0 ? p : fix, use};
+}
+/** État d'un élève pour chaque étape : choix du professeur, sinon déduit des notes. ok = faite, dif = en difficulté, rem = remédiation faite. */
+function perState(P, auto, id){ return {...((auto||{})[id]||{}), ...((P.etat||{})[id]||{})}; }
+/** États déduits des notes des activités liées, depuis le début de la période (meilleure note sous le seuil = difficulté). */
+function perAuto(P, suivi){
+  const out={}; if(!suivi) return out;
+  const d0=((P.seances||[])[0]||{}).d||'', seuil=+P.seuil||10, best={};
+  suivi.forEach(r=>{ if(d0 && r.day && r.day<d0) return; const k=r.id+'\u0001'+r.x; best[k]=Math.max(best[k] ?? -1, +r.n); });
+  (P.etapes||[]).forEach(e=>{ if(!e.exo) return; Object.keys(best).forEach(k=>{ const [id, x]=k.split('\u0001'); if(x===e.exo) (out[id]||(out[id]={}))[e.id] = best[k]<seuil ? 'dif' : 'ok'; }); });
+  return out;
+}
+const perGroupOf = (P, id, idx) => { const G=Math.max(1, P.G|0), v=(P.groupes||{})[id]; return ((v===undefined || v==='' ? idx : +v) % G + G) % G; };
+/** Parcours de chaque élève : étapes de son groupe, rattrapages des étapes manquées et remédiations, placés dans ses créneaux libres. */
+function perCalc(P, roster, auto){
+  const N=perNominal(P), E=P.etapes||[], S=N.S, T=N.T, out={}, warn=[];
+  if(N.end>T) warn.push({msg:`Les étapes durent ${perHrs(N.end)} avec la rotation, mais les séances n’offrent que ${perHrs(T)} : ajoutez des séances ou raccourcissez des étapes.`});
+  const use={}; Object.keys(N.use).forEach(x=>{ use[x]=N.use[x].slice(); });
+  const capOk=(x,t,n)=>{ const u=use[x]||[], c=perCap(E[x]); for(let k=t;k<t+n;k++) if((u[k]||0)>=c) return false; return true; };
+  const take=(x,t,n)=>{ const u=use[x]||(use[x]=[]); for(let k=t;k<t+n;k++) u[k]=(u[k]||0)+1; };
+  roster.forEach((st, idx)=>{
+    const id=String(st.evalqId), g=perGroupOf(P, id, idx), who=`${st.prenom||''} ${st.nom||''}`.trim();
+    const A=new Set((P.abs||{})[id]||[]), ab=S.map(x=>A.has(perSKey(P.seances[x.s])));
+    const occ=new Uint8Array(Math.max(T, N.end)+2);       // 1 = étape prévue, 2 = temps de remédiation (utilisable)
+    const L=[], todo=[], st8=perState(P, auto, id);
+    N.items[g].forEach(it=>{
+      // morceaux présents et absents de l'étape ; seul le temps manqué est à rattraper
+      const e=E[it.e], runs=[];
+      for(let t=it.a; t<it.a+it.n; t++){ const a=!!ab[t], l=runs[runs.length-1]; if(l && l.abs===a) l.n++; else runs.push({abs:a, a:t, n:1}); }
+      let miss=0;
+      runs.forEach(r=>{
+        if(!r.abs){ L.push({e:it.e, a:r.a, n:r.n, k:'n'}); occ.fill(e.type==='tampon' ? 2 : 1, r.a, r.a+r.n); }
+        else if(e.type!=='tampon'){ L.push({e:it.e, a:r.a, n:r.n, k:'abs'}); miss+=r.n; }
+      });
+      if(miss && st8[e.id]!=='ok') todo.push({e:it.e, n:miss, from:it.a, k:'r'});
+    });
+    E.forEach((e,i)=>{ if(st8[e.id]==='dif' && e.rem && e.rem.t) todo.push({e:i, n:perN(e.rem), k:'m'}); });
+    todo.sort((a,b)=>(a.k==='m')-(b.k==='m') || a.e-b.e);
+    todo.forEach(x=>{
+      const e=E[x.e], rot=x.k==='r' && perRot(e), fixe=!!perTy(e).fixe;
+      let from=x.from||0;
+      if(x.k==='m'){ const ref=L.filter(y=>y.e===x.e && y.k!=='abs' && y.a>=0); const nom=N.items[g].find(y=>y.e===x.e); from = ref.length ? Math.max(...ref.map(y=>y.a+y.n)) : nom ? nom.a+nom.n : 0; }
+      const lim=fixe ? T : Math.min(T, N.fix);
+      let at=-1;
+      for(let t=from; t+x.n<=lim && at<0; t++){
+        let ok=true; for(let k=t;k<t+x.n;k++) if(ab[k] || occ[k]===1){ ok=false; break; }
+        if(ok && rot && !capOk(x.e, t, x.n)) ok=false;
+        if(ok) at=t;
+      }
+      if(at<0){
+        L.push({e:x.e, a:-1, n:x.n, k:x.k});
+        warn.push({id, msg: e.type==='eval' && x.k==='r' ? `${who} : absent à l’évaluation « ${e.t} ». Prévoyez un rattrapage (Planning des épreuves).`
+          : `${who} : ${x.k==='m' ? 'remédiation' : 'rattrapage'} de « ${e.t} » impossible à placer${fixe ? '' : ' avant la synthèse'}. Allongez le temps de remédiation ou ajoutez une séance.`});
+        return;
+      }
+      occ.fill(1, at, at+x.n); if(rot) take(x.e, at, x.n);
+      L.push({e:x.e, a:at, n:x.n, k:x.k});
+    });
+    // le temps de remédiation est découpé autour des rattrapages et remédiations placés dedans
+    const R=[];
+    L.forEach(y=>{
+      if(!(y.k==='n' && E[y.e].type==='tampon')) { R.push(y); return; }
+      let a=-1; for(let t=y.a; t<=y.a+y.n; t++){ const free=t<y.a+y.n && occ[t]===2; if(free && a<0) a=t; if(!free && a>=0){ R.push({...y, a, n:t-a}); a=-1; } }
+    });
+    R.sort((p,q)=>(p.a<0)-(q.a<0) || p.a-q.a);
+    out[id]={g, L:R};
+  });
+  return {N, out, warn};
+}
+/** Morceaux d'une étape dans les séances : [{s: n° de séance (−1 : hors des séances), m1, m2}]. */
+function perSegs(S, it){
+  const out=[]; if(it.a<0) return out;
+  for(let k=it.a; k<it.a+it.n; k++){ const x=S[k]; if(!x){ out.push({s:-1}); break; } const l=out[out.length-1]; if(l && l.s===x.s && l.m2===x.m) l.m2+=30; else out.push({s:x.s, m1:x.m, m2:x.m+30}); }
+  return out;
+}
+const perExo = id => id && ALL().find(e=>e.id===id);
+const perPill = (e, txt) => `<span class="pv-pill" style="--c:${perTy(e).c}">${esc(txt || perTy(e).t)}</span>`;
+const PER_K = {r:'Rattrapage', m:'Remédiation', abs:'Absent'};
+/** Parcours d'un élève, séance par séance (console professeur et accueil de l'élève). */
+function perParcoursHTML(P, L, o={}){
+  const S=perSlots(P), E=P.etapes||[], today=dayOf(new Date().toISOString()), by={}, lost=[];
+  L.forEach(it=>{ const segs=perSegs(S, it); if(!segs.length || segs.some(x=>x.s<0)) lost.push(it); segs.filter(x=>x.s>=0).forEach(x=>(by[x.s]||(by[x.s]=[])).push({...x, it})); });
+  const line=(x, hm)=>{
+    const it=x.it, e=E[it.e]||{}, m=it.k==='m', st=(o.etat||{})[e.id], ex=perExo(m ? e.rem && e.rem.exo : e.exo);
+    const done = m ? st==='rem' : st==='ok' || (o.done && ex && o.done(ex.id));
+    const tag = PER_K[it.k] ? `<span class="pv-tag ${it.k}">${PER_K[it.k]}</span>` : '';
+    const title = m ? (e.rem && e.rem.t) : e.t;
+    return `<li class="pv-it${it.k==='abs' ? ' abs' : ''}">${hm ? `<span class="pv-h">${perHM(x.m1)}–${perHM(x.m2)}</span>` : ''}${perPill(e)}<span class="pv-t">${esc(title||'')}</span>${tag}${done && it.k!=='abs' ? '<span class="pv-ok">✓ fait</span>' : st==='dif' && !m ? '<span class="pv-dif">⚠ à retravailler</span>' : ''}${ex && o.link && it.k!=='abs' ? `<button class="btn sm" data-pvx="${esc(ex.id)}">Ouvrir l’activité</button>` : ''}</li>`;
+  };
+  let h='', nb=0, more='';
+  (P.seances||[]).forEach((s,i)=>{
+    const items=(by[i]||[]).sort((a,b)=>a.m1-b.m1), past=s.d<today, now=s.d===today, abs=(o.abs||[]).includes(perSKey(s));
+    if(o.short && ((past && !now) || (!items.length && !abs))) return;
+    if(o.short && ++nb>4){ more+=`<div class="pv-sea"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span></div><ul class="pv-list">${items.map(x=>line(x, true)).join('')}</ul></div>`; return; }
+    h+=`<div class="pv-sea${past ? ' past' : ''}${now ? ' now' : ''}"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span>${now ? '<span class="pv-now">Aujourd’hui</span>' : ''}${abs ? '<span class="pv-tag abs">Absent</span>' : ''}</div>
+      <ul class="pv-list">${items.length ? items.map(x=>line(x, true)).join('') : '<li class="note">Pas d’étape prévue.</li>'}</ul></div>`;
+  });
+  if(more) h+=`<details class="pv-more"><summary>Voir la suite du parcours (${nb-4} séance${nb-4>1?'s':''})</summary>${more}</details>`;
+  if(lost.length) h+=`<div class="pv-sea lost"><div class="pv-sh"><b>À organiser avec le professeur</b></div><ul class="pv-list">${lost.map(it=>line({it}, false)).join('')}</ul></div>`;
+  return h || '<p class="note">Aucune séance à venir.</p>';
+}
+
+/* ----- Console professeur ----- */
+var PV = {on:false, list:[], cur:null, tab:'per', dirty:false, roster:[], suivi:null, msg:'', open:{}, who:'', abs:-1};
+async function openPeriode(){
+  if(!teacherApi()){ flash('Renseignez d’abord l’adresse du serveur de notes (panneau du mode professeur).'); return; }
+  if(!teacherKey){ afterKey=openPeriode; askCopiesKey(); return; }
+  closeModal(); $('console').hidden=false; document.body.classList.add('cons');
+  PV.on=true; PV.msg='Chargement…'; perDraw();
+  try{
+    const [l, r, s] = await Promise.all([apiT('perList', {key:teacherKey}), apiT('getRoster', {key:teacherKey}).catch(()=>null), apiT('getSuivi', {key:teacherKey}).catch(()=>null)]);
+    PV.list=l.periodes||[];
+    PV.roster=((r && r.roster)||[]).slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr') || String(a.prenom).localeCompare(String(b.prenom),'fr'));
+    PV.suivi=s ? (s.suivi||[]).filter(x=>x && isFinite(x.n)).map(x=>({...x, day:dayOf(x.d)})) : null;
+    PV.msg=''; if(!PV.cur || !PV.list.some(p=>p.id===PV.cur.id)) perPick(PV.list[0] ? PV.list[0].id : '', true);
+  }catch(e){
+    if(/clé professeur/i.test(e.message)){ teacherKey=''; try{ sessionStorage.removeItem('atelier-prof'); }catch(x){} PV.on=false; afterKey=openPeriode; askCopiesKey(e.message); return; }
+    PV.msg=/Action inconnue/.test(e.message) ? 'Le script Google n’est pas à jour : collez le nouveau Code.gs dans Apps Script, puis déployez une nouvelle version.' : e.message;
+  }
+  perDraw();
+}
+function perClasses(){ const P=PROF; const c=!P ? [] : P.admin ? (P.toutes||[]) : (P.classes||[]); return c.length ? c : [...new Set(PV.roster.map(s=>s.classe).filter(Boolean))].sort(); }
+function perModele(){
+  return [
+    {type:'cours', t:'Présentation du thème et des objectifs', h:1, mode:'classe'},
+    {type:'cours', t:'Cours', h:2, mode:'classe', rem:{t:'Relire le cours avec la fiche résumé et refaire les questions', exo:'', h:1}},
+    {type:'exo', t:'Exercices d’application', h:1, mode:'classe', rem:{t:'Exercices de remédiation guidés', exo:'', h:1}},
+    {type:'tp', t:'Activité pratique 1', h:4, mode:'rot', postes:1, rem:{t:'Reprendre l’activité pratique 1 avec la fiche guide', exo:'', h:1}},
+    {type:'tp', t:'Activité pratique 2', h:4, mode:'rot', postes:1, rem:{t:'Reprendre l’activité pratique 2 avec la fiche guide', exo:'', h:1}},
+    {type:'tp', t:'Activité pratique 3', h:4, mode:'rot', postes:1, rem:{t:'Reprendre l’activité pratique 3 avec la fiche guide', exo:'', h:1}},
+    {type:'tampon', t:'Remédiation, rattrapage et approfondissement', h:4, mode:'classe'},
+    {type:'synthese', t:'Synthèse de la période', h:2, mode:'classe'},
+    {type:'eval', t:'Évaluation de fin de cycle', h:2, mode:'classe'},
+  ].map(e=>({id:perId(), exo:'', postes:1, rem:null, ...e}));
+}
+function perNew(){
+  const t=new Date(); t.setDate(t.getDate() + ((8-t.getDay())%7 || 7)); const d1=dayOf(t.toISOString()); t.setDate(t.getDate()+32); const d2=dayOf(t.toISOString());
+  return {id:'', classe:perClasses()[0]||'', titre:'Nouvelle période', theme:'', pub:false, seuil:10, G:3, seances:[], etapes:perModele(), groupes:{}, abs:{}, etat:{},
+    gen:{d1, d2, j:[{j:2, h1:'08:00', h2:'12:00'}, {j:4, h1:'13:30', h2:'17:30'}]}};
+}
+function perFrom(row){
+  const d=JSON.parse(JSON.stringify(row.data||{}));
+  return {seances:[], etapes:[], groupes:{}, abs:{}, etat:{}, G:3, seuil:10, pub:false, theme:'', gen:perNew().gen, ...d, id:row.id, classe:row.classe, titre:row.titre};
+}
+function perPick(id, force){
+  const go=()=>{ const row=PV.list.find(p=>p.id===id); PV.cur=row ? perFrom(row) : perNew(); PV.dirty=!row; PV.who=''; PV.abs=-1; perDraw(); };
+  if(PV.dirty && !force) perAsk('Les modifications de la période ne sont pas enregistrées. Les abandonner ?', 'Abandonner', go); else go();
+}
+function perAsk(msg, yes, fn){
+  modal(`<h2 id="ovtitle">Organisation de la période</h2><p>${esc(msg)}</p><div class="actions"><button class="btn" data-x="no">Annuler</button><button class="btn primary" data-x="yes">${esc(yes)}</button></div>`,
+    {yes:()=>{ closeModal(); fn(); }, no:()=>{ closeModal(); perDraw(); }}, 'no');
+}
+const perRoster = P => PV.roster.filter(s=>(s.classe||'')===P.classe);
+function perCalcFor(P){ return perCalc(P, perRoster(P), perAuto(P, PV.suivi)); }
+function perTouch(redraw=true){ PV.dirty=true; if(redraw) perDraw(); else { const d=$('pv-dirty'); if(d) d.textContent='Modifications non enregistrées'; } }
+
+function perDraw(){
+  const box=$('console'); if(box.hidden || !PV.on) return;
+  const P=PV.cur, sx=window.scrollY;
+  const tabs=[['per','1. Période et séances'], ['etp','2. Étapes'], ['grp','3. Groupes'], ['ag','4. Agenda et absences'], ['sv','5. Suivi des élèves']];
+  let h=`<div class="cs-in pv"><header class="cs-head"><div><h1>Organisation de la période</h1><p>Agenda des séances, rotation des activités, absences et remédiation.</p></div><span class="spacer"></span><button class="btn" id="pv-back">← Console</button></header>`;
+  if(PV.msg) h+=`<p class="${PV.msg==='Chargement…' || PV.msg==='Enregistrement…' ? 'note' : 'err'}">${esc(PV.msg)}</p>`;
+  if(P){
+    h+=`<div class="pv-bar"><label class="field">Période <select id="pv-sel">${PV.list.map(p=>`<option value="${esc(p.id)}"${p.id===P.id?' selected':''}>${esc(p.titre)} · ${esc(p.classe)}</option>`).join('')}<option value=""${P.id?'':' selected'}>${P.id ? '+ Nouvelle période' : esc(P.titre)+' (nouvelle)'}</option></select></label>
+      <span class="note" id="pv-dirty">${PV.dirty ? 'Modifications non enregistrées' : P.id ? 'Enregistrée' : ''}</span><span class="spacer"></span>
+      ${P.id ? '<button class="btn" id="pv-del">Supprimer la période</button>' : ''}<button class="btn primary" id="pv-save">Enregistrer</button></div>
+      <nav class="pv-tabs" role="tablist">${tabs.map(([k,t])=>`<button class="pv-tab" role="tab" data-tab="${k}" aria-selected="${PV.tab===k}">${t}</button>`).join('')}</nav>
+      <section class="pv-body">${({per:perTabPer, etp:perTabEtp, grp:perTabGrp, ag:perTabAg, sv:perTabSv})[PV.tab](P)}</section>`;
+  }
+  box.innerHTML=h+'</div>';
+  window.scrollTo(0, sx);
+  perBind(box);
+}
+function perBind(box){
+  const P=PV.cur, on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
+  on('pv-back', ()=>{ const go=()=>{ PV.on=false; consoleDraw(); }; if(PV.dirty) perAsk('Les modifications de la période ne sont pas enregistrées. Quitter quand même ?', 'Quitter', go); else go(); });
+  on('pv-save', perSave);
+  on('pv-del', ()=>perAsk(`Supprimer la période « ${P.titre} » ? Les élèves ne verront plus ce parcours.`, 'Supprimer', perDel));
+  if($('pv-sel')) $('pv-sel').onchange=ev=>perPick(ev.target.value);
+  box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ PV.tab=b.dataset.tab; perDraw(); });
+  // champs : data-p = chemin dans la période (ex. titre, e.2.h, e.2.rem.t, s.1.h1, gen.j.0.h1)
+  box.querySelectorAll('[data-p]').forEach(el=>{
+    const val=()=>el.type==='checkbox' ? el.checked : el.type==='number' ? (el.value==='' ? '' : +el.value) : el.value;
+    el.addEventListener('input', ()=>{ if(el.tagName==='SELECT' || el.type==='checkbox') return; perSet(el.dataset.p, val()); perTouch(false); });
+    el.addEventListener('change', ()=>{ perSet(el.dataset.p, val()); if(el.dataset.p==='classe'){ P.groupes={}; P.abs={}; P.etat={}; } perTouch(el.tagName==='SELECT' || el.type==='checkbox' || el.type==='number' || el.type==='date' || el.type==='time'); });
+  });
+  box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>perAct(b.dataset.act, b.dataset.i, b));
+  box.querySelectorAll('[data-grp]').forEach(el=>el.onchange=()=>{ P.groupes[el.dataset.grp]=+el.value; perTouch(); });
+  box.querySelectorAll('[data-abs]').forEach(el=>el.onchange=()=>{ const id=el.dataset.abs, k=el.dataset.k, L=new Set(P.abs[id]||[]); el.checked ? L.add(k) : L.delete(k); P.abs[id]=[...L]; if(!P.abs[id].length) delete P.abs[id]; perTouch(); });
+  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [id, eid]=b.dataset.st.split('\u0001'), cyc=['', 'ok', 'dif', 'rem'], cur=((P.etat[id]||{})[eid])||'', nx=cyc[(cyc.indexOf(cur)+1)%cyc.length];
+    const m=P.etat[id]||(P.etat[id]={}); if(nx) m[eid]=nx; else delete m[eid]; if(!Object.keys(m).length) delete P.etat[id]; perTouch(); });
+  box.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ PV.who = PV.who===b.dataset.who ? '' : b.dataset.who; perDraw(); });
+}
+function perSet(path, v){
+  const P=PV.cur, k=path.split('.'), root={e:P.etapes, s:P.seances, gen:P.gen}[k[0]];
+  let o=root || P, i=root ? 1 : 0;
+  for(; i<k.length-1; i++){ if(o[k[i]]==null || typeof o[k[i]]!=='object') o[k[i]]={}; o=o[k[i]]; }
+  o[k[k.length-1]]=v;
+  if(k[0]==='e' && k[2]==='type' && perTy(P.etapes[+k[1]]).fixe) P.etapes[+k[1]].mode='classe';
+  if(k[0]==='s') P.seances.sort((a,b)=>perSKey(a).localeCompare(perSKey(b)));
+}
+function perAct(a, i, el){
+  const P=PV.cur, E=P.etapes; i=+i;
+  if(a==='e-add'){ E.push({id:perId(), type:'tp', t:'Nouvelle activité', exo:'', h:2, mode:'rot', postes:1, rem:null}); }
+  else if(a==='e-up' && i>0){ [E[i-1], E[i]]=[E[i], E[i-1]]; }
+  else if(a==='e-down' && i<E.length-1){ [E[i+1], E[i]]=[E[i], E[i+1]]; }
+  else if(a==='e-del'){ E.splice(i,1); }
+  else if(a==='e-rem'){ if(!E[i].rem) E[i].rem={t:'Remédiation : '+E[i].t, exo:'', h:1}; PV.open[E[i].id]=!PV.open[E[i].id]; perDraw(); return; }
+  else if(a==='e-remdel'){ E[i].rem=null; PV.open[E[i].id]=false; }
+  else if(a==='e-model'){ perAsk('Remplacer les étapes par le modèle type (cours, exercices, 3 activités pratiques en rotation, remédiation, synthèse, évaluation) ?', 'Remplacer', ()=>{ P.etapes=perModele(); perTouch(); }); return; }
+  else if(a==='j-add'){ P.gen.j.push({j:5, h1:'08:00', h2:'12:00'}); }
+  else if(a==='j-del'){ P.gen.j.splice(i,1); }
+  else if(a==='s-gen'){ const go=()=>{ perGen(P); perTouch(); }; if(P.seances.length) perAsk('Remplacer la liste des séances par celles générées ? Les absences déjà notées aux mêmes dates et heures sont conservées.', 'Remplacer', go); else go(); return; }
+  else if(a==='s-add'){ const l=P.seances[P.seances.length-1]; P.seances.push({d:l ? l.d : dayOf(new Date().toISOString()), h1:l ? l.h1 : '08:00', h2:l ? l.h2 : '12:00'}); perSet('s.0.d', P.seances[0].d); }
+  else if(a==='s-del'){ P.seances.splice(i,1); }
+  else if(a==='g-alpha' || a==='g-rand'){
+    const L=perRoster(P).map(s=>String(s.evalqId)); if(a==='g-rand') for(let k=L.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [L[k],L[j]]=[L[j],L[k]]; }
+    const G=Math.max(1,P.G|0), per=Math.ceil(L.length/G); P.groupes={}; L.forEach((id,k)=>{ P.groupes[id]=Math.min(G-1, Math.floor(k/per)); });
+  }
+  else if(a==='abs'){ PV.abs = PV.abs===i ? -1 : i; perDraw(); return; }
+  else return;
+  perTouch();
+}
+/** Séances de toutes les semaines entre les deux dates, aux jours et heures choisis. */
+function perGen(P){
+  const g=P.gen, out=[], d=new Date(g.d1+'T12:00:00'), f=new Date(g.d2+'T12:00:00');
+  for(let k=0; d<=f && k<400; k++, d.setDate(d.getDate()+1)) g.j.forEach(j=>{ if(+j.j===d.getDay() && perMin(j.h2)>perMin(j.h1)) out.push({d:dayOf(d.toISOString()), h1:j.h1, h2:j.h2}); });
+  P.seances=out.sort((a,b)=>perSKey(a).localeCompare(perSKey(b)));
+}
+async function perSave(){
+  const P=PV.cur;
+  if(!P.classe){ PV.msg='Choisissez la classe de la période (onglet 1).'; perDraw(); return; }
+  if(!P.seances.length){ PV.msg='Ajoutez au moins une séance (onglet 1).'; perDraw(); return; }
+  const C=perCalcFor(P), calc={};
+  Object.entries(C.out).forEach(([id,o])=>{ calc[id]={g:o.g, i:o.L.map(x=>[x.e, x.a, x.n, x.k])}; });
+  const {id, classe, titre, ...data}=P;
+  PV.msg='Enregistrement…'; perDraw();
+  try{
+    const j=await apiT('perSave', {key:teacherKey, periode:{id, classe, titre, data, calc}});
+    const row=j.periode; PV.list=PV.list.filter(p=>p.id!==row.id).concat(row).sort((a,b)=>a.titre.localeCompare(b.titre,'fr'));
+    P.id=row.id; PV.dirty=false; PV.msg=''; flash(P.pub ? 'Période enregistrée : les élèves voient leur parcours.' : 'Période enregistrée (pas encore visible par les élèves).');
+  }catch(e){ PV.msg=e.message; }
+  perDraw();
+}
+async function perDel(){
+  const P=PV.cur;
+  try{ await apiT('perDel', {key:teacherKey, id:P.id}); PV.list=PV.list.filter(p=>p.id!==P.id); PV.msg=''; perPick(PV.list[0] ? PV.list[0].id : '', true); flash('Période supprimée.'); }
+  catch(e){ PV.msg=e.message; perDraw(); }
+}
+
+/* onglet 1 : période et séances */
+function perTabPer(P){
+  const cls=perClasses(), tot=perSlots(P).length, N=perNominal(P);
+  const jsel=(v,p)=>`<select data-p="${p}">${PER_JOURS.map((j,k)=>k ? `<option value="${k}"${+v===k?' selected':''}>${j}</option>` : '').join('')}</select>`;
+  let h=`<div class="pv-card"><h3>Période</h3><div class="pv-row">
+    <label class="field" style="flex:2">Titre<input type="text" data-p="titre" value="${esc(P.titre)}" maxlength="120"></label>
+    <label class="field">Classe<select data-p="classe">${(cls.includes(P.classe) || !P.classe ? cls : [...cls, P.classe]).map(c=>`<option${c===P.classe?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+    <label class="field" title="Une activité liée notée sous ce seuil déclenche la remédiation">Seuil de difficulté (/20)<input type="number" min="0" max="20" step="0.5" data-p="seuil" value="${esc(P.seuil)}"></label></div>
+    <label class="field">Thème abordé et objectifs<textarea data-p="theme" rows="3" placeholder="Ex. : installation d'un système d'alarme intrusion ; objectifs : câbler, paramétrer, mettre en service…">${esc(P.theme||'')}</textarea></label>
+    <label class="pv-chk"><input type="checkbox" data-p="pub"${P.pub?' checked':''}> Montrer leur parcours aux élèves (sur l’accueil de l’atelier, une fois connectés)</label></div>`;
+  h+=`<div class="pv-card"><h3>Séances d’atelier</h3><p class="note">Indiquez les dates de la période et les jours d’atelier de la classe, puis générez les séances. Supprimez ensuite les jours fériés ou sans cours.</p>
+    <div class="pv-row"><label class="field">Du<input type="date" data-p="gen.d1" value="${esc(P.gen.d1||'')}"></label><label class="field">Au<input type="date" data-p="gen.d2" value="${esc(P.gen.d2||'')}"></label></div>
+    ${P.gen.j.map((j,k)=>`<div class="pv-row pv-j"><label class="field">Jour${jsel(j.j, `gen.j.${k}.j`)}</label><label class="field">De<input type="time" data-p="gen.j.${k}.h1" value="${esc(j.h1)}"></label><label class="field">À<input type="time" data-p="gen.j.${k}.h2" value="${esc(j.h2)}"></label><button class="btn sm" data-act="j-del" data-i="${k}" aria-label="Enlever ce jour">✕</button></div>`).join('')}
+    <div class="pv-row"><button class="btn sm" data-act="j-add">+ Un autre jour</button><button class="btn" data-act="s-gen">Générer les séances</button></div>
+    <div class="qz-gridwrap"><table class="syn plan pv-tb"><thead><tr><th>Date</th><th>Début</th><th>Fin</th><th class="num">Durée</th><th></th></tr></thead><tbody>
+    ${P.seances.map((s,k)=>`<tr><td><input type="date" data-p="s.${k}.d" value="${esc(s.d)}"> <small>${esc(perDate(s.d, {weekday:'long'}))}</small></td><td><input type="time" data-p="s.${k}.h1" value="${esc(s.h1)}"></td><td><input type="time" data-p="s.${k}.h2" value="${esc(s.h2)}"></td><td class="num">${perHrs(Math.max(0, Math.floor((perMin(s.h2)-perMin(s.h1))/30)))}</td><td><button class="btn sm" data-act="s-del" data-i="${k}" aria-label="Supprimer la séance">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="note">Aucune séance.</td></tr>'}
+    </tbody></table></div><div class="pv-row"><button class="btn sm" data-act="s-add">+ Ajouter une séance</button><span class="spacer"></span>
+    <b>${P.seances.length} séance${P.seances.length>1?'s':''} · ${perHrs(tot)}</b><span class="${N.end>tot ? 'err' : 'note'}">Étapes prévues (avec la rotation) : ${perHrs(N.end)}</span></div></div>`;
+  return h;
+}
+/* onglet 2 : étapes */
+function perTabEtp(P){
+  const exos=ALL(), exOpt=v=>`<option value="">—</option>`+exos.map((e,k)=>`<option value="${esc(e.id)}"${e.id===v?' selected':''}>${k+1}. ${esc(String(e.title||'').slice(0,70))}</option>`).join('');
+  const tySel=(v,p)=>`<select data-p="${p}">${Object.entries(PER_TY).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${x.t}</option>`).join('')}</select>`;
+  let h=`<div class="pv-card"><h3>Étapes de la période, dans l’ordre</h3>
+    <p class="note"><b>Classe entière</b> : toute la classe en même temps (cours, synthèse, évaluation…). <b>Rotation</b> : des étapes « rotation » qui se suivent forment un atelier tournant. Chaque groupe les fait dans un ordre décalé ; <b>Postes</b> = nombre de groupes qui peuvent faire l’activité en même temps. Le <b>temps de remédiation</b> sert aux rattrapages des absents et à la remédiation ; les autres élèves y font de l’approfondissement.</p>
+    <div class="qz-gridwrap"><table class="syn plan pv-tb pv-etp"><thead><tr><th>#</th><th>Type</th><th>Titre</th><th>Activité de l’atelier</th><th>Durée (h)</th><th>Organisation</th><th>Postes</th><th>Remédiation</th><th></th></tr></thead><tbody>`;
+  P.etapes.forEach((e,i)=>{
+    const fixe=perTy(e).fixe, rot=perRot(e);
+    h+=`<tr style="--c:${perTy(e).c}" class="pv-er"><td class="num">${i+1}</td><td>${tySel(e.type, `e.${i}.type`)}</td><td><input type="text" data-p="e.${i}.t" value="${esc(e.t||'')}" maxlength="120"></td><td><select data-p="e.${i}.exo" class="pv-exo">${exOpt(e.exo)}</select></td>
+      <td><input type="number" min="0.5" max="40" step="0.5" data-p="e.${i}.h" value="${esc(e.h)}" style="width:64px"></td>
+      <td>${fixe ? '<span class="note">Classe entière</span>' : `<select data-p="e.${i}.mode"><option value="classe"${rot?'':' selected'}>Classe entière</option><option value="rot"${rot?' selected':''}>Rotation</option></select>`}</td>
+      <td>${rot ? `<input type="number" min="1" max="12" step="1" data-p="e.${i}.postes" value="${esc(perCap(e))}" style="width:56px">` : ''}</td>
+      <td>${fixe ? '' : `<button class="btn sm" data-act="e-rem" data-i="${i}" aria-expanded="${!!PV.open[e.id]}">${e.rem ? `✎ ${perHrs(perN(e.rem))}` : '+ Prévoir'}</button>`}</td>
+      <td class="pv-btns"><button class="btn sm" data-act="e-up" data-i="${i}" aria-label="Monter">↑</button><button class="btn sm" data-act="e-down" data-i="${i}" aria-label="Descendre">↓</button><button class="btn sm" data-act="e-del" data-i="${i}" aria-label="Supprimer l’étape">✕</button></td></tr>`;
+    if(PV.open[e.id] && e.rem) h+=`<tr class="pv-rem"><td></td><td colspan="8"><div class="pv-row"><b>Remédiation</b> (placée après l’étape pour les élèves en difficulté) :
+      <label class="field" style="flex:2">Travail à faire<input type="text" data-p="e.${i}.rem.t" value="${esc(e.rem.t||'')}" maxlength="120"></label>
+      <label class="field">Activité de l’atelier<select data-p="e.${i}.rem.exo" class="pv-exo">${exOpt(e.rem.exo)}</select></label>
+      <label class="field">Durée (h)<input type="number" min="0.5" max="20" step="0.5" data-p="e.${i}.rem.h" value="${esc(e.rem.h)}" style="width:64px"></label>
+      <button class="btn sm" data-act="e-remdel" data-i="${i}">Pas de remédiation</button></div></td></tr>`;
+  });
+  h+=`</tbody></table></div><div class="pv-row"><button class="btn" data-act="e-add">+ Ajouter une étape</button><button class="btn" data-act="e-model">Modèle type</button></div></div>`;
+  return h;
+}
+/* onglet 3 : groupes de rotation */
+function perTabGrp(P){
+  const L=perRoster(P), G=Math.max(1,P.G|0), nRot=P.etapes.filter(perRot).length;
+  let h=`<div class="pv-card"><h3>Groupes de rotation</h3><div class="pv-row"><label class="field">Nombre de groupes<input type="number" min="1" max="12" step="1" data-p="G" value="${G}" style="width:80px"></label>
+    <span class="note">${nRot ? `${nRot} activité${nRot>1?'s':''} en rotation : en général un groupe par poste.` : 'Aucune étape en rotation : les groupes ne servent pas.'}</span><span class="spacer"></span>
+    <button class="btn" data-act="g-alpha">Répartir par ordre alphabétique</button><button class="btn" data-act="g-rand">Répartir au hasard</button></div>`;
+  if(!L.length) return h+`<p class="note">Aucun élève dans la classe « ${esc(P.classe)} ».</p></div>`;
+  h+=`<div class="pv-groups">${Array.from({length:G}, (_,g)=>{ const M=L.filter((s,k)=>perGroupOf(P, String(s.evalqId), k)===g);
+    return `<div class="pv-g"><h4>Groupe ${g+1} <small>· ${M.length} élève${M.length>1?'s':''}</small></h4>${M.map(s=>{ const id=String(s.evalqId); return `<div class="pv-gs"><span>${esc(s.nom)} ${esc(s.prenom)}</span><select data-grp="${esc(id)}" aria-label="Groupe de ${esc(s.prenom)} ${esc(s.nom)}">${Array.from({length:G}, (_,k)=>`<option value="${k}"${k===g?' selected':''}>G${k+1}</option>`).join('')}</select></div>`; }).join('') || '<p class="note">Vide.</p>'}</div>`; }).join('')}</div></div>`;
+  return h;
+}
+/* onglet 4 : agenda (emploi du temps des groupes, absences, rattrapages) */
+function perTabAg(P){
+  if(!P.seances.length) return '<div class="pv-card"><p class="note">Ajoutez d’abord les séances (onglet 1).</p></div>';
+  const C=perCalcFor(P), N=C.N, S=N.S, E=P.etapes, L=perRoster(P), G=N.G, name=id=>{ const s=L.find(x=>String(x.evalqId)===id); return s ? `${s.prenom} ${s.nom.charAt(0)}.` : id; };
+  let h='';
+  const libre=N.T-N.end;
+  if(libre>0 && N.end>0) h+=`<p class="note">Après la dernière étape, il reste ${perHrs(libre)} de séances sans rien de prévu : ajoutez des étapes ou supprimez des séances (onglet 1).</p>`;
+  if(C.warn.length) h+=`<div class="pv-card pv-warn"><h3>À régler</h3><ul>${C.warn.map(w=>`<li>${esc(w.msg)}</li>`).join('')}</ul></div>`;
+  h+=`<div class="pv-leg">${Object.values(PER_TY).map(x=>`<span class="pv-pill" style="--c:${x.c}">${x.t}</span>`).join('')}<span class="pv-tag r">Rattrapage</span><span class="pv-tag m">Remédiation</span></div>`;
+  // morceaux de chaque groupe, par séance
+  const seg=Array.from({length:P.seances.length}, ()=>Array.from({length:G}, ()=>[]));
+  N.items.forEach((I,g)=>I.forEach(it=>perSegs(S, it).forEach(x=>{ if(x.s>=0) seg[x.s][g].push({...x, e:it.e, key:it.e+'@'+it.a}); })));
+  P.seances.forEach((s,i)=>{
+    const k=perSKey(s), absents=L.filter(x=>((P.abs||{})[String(x.evalqId)]||[]).includes(k));
+    const cuts=[...new Set([perMin(s.h1), perMin(s.h2), ...seg[i].flat().flatMap(x=>[x.m1, x.m2])])].sort((a,b)=>a-b);
+    const rows=[]; for(let r=0; r<cuts.length-1; r++){ const m=cuts[r]; rows.push({m1:m, m2:cuts[r+1], c:seg[i].map(L2=>L2.find(x=>x.m1<=m && m<x.m2)||null)}); }
+    let tb='';
+    rows.forEach((r,ri)=>{
+      const full=r.c.every(x=>x && x.key===r.c[0].key) && !perRot(E[r.c[0].e]);
+      tb+=`<tr><th class="pv-hh">${perHM(r.m1)}–${perHM(r.m2)}</th>`;
+      if(r.c.every(x=>!x)) tb+=`<td colspan="${G}" class="pv-c idle">Rien de prévu</td>`;
+      else if(full){ const e=E[r.c[0].e]; tb+=`<td colspan="${G}" class="pv-c" style="--c:${perTy(e).c}">${perPill(e)} ${esc(e.t)} <small>· toute la classe</small></td>`; }
+      else r.c.forEach((x,g)=>{
+        const prev=ri>0 && !(rows[ri-1].c.every(y=>y && y.key===rows[ri-1].c[0].key) && !perRot(E[rows[ri-1].c[0].e])) ? rows[ri-1].c[g] : null;
+        if(x && prev && prev.key===x.key) return;
+        let span=1; for(let q=ri+1; q<rows.length; q++){ const R=rows[q], f=R.c.every(y=>y && y.key===R.c[0].key) && !perRot(E[R.c[0].e]); if(f || !R.c[g] || !x || R.c[g].key!==x.key) break; span++; }
+        if(!x){ tb+=`<td class="pv-c idle">Attente · autonomie</td>`; return; }
+        const e=E[x.e]; tb+=`<td class="pv-c" rowspan="${span}" style="--c:${perTy(e).c}">${perPill(e)} ${esc(e.t)}</td>`;
+      });
+      tb+='</tr>';
+    });
+    // rattrapages et remédiations des élèves dans cette séance
+    const extra=[];
+    Object.entries(C.out).forEach(([id,o])=>o.L.forEach(it=>{ if(it.k!=='r' && it.k!=='m') return; perSegs(S, it).forEach(x=>{ if(x.s===i) extra.push({id, it, x}); }); }));
+    h+=`<div class="pv-card pv-day"><div class="pv-sh"><b>${esc(perDate(s.d))}</b> <span>${esc(s.h1)}–${esc(s.h2)}</span><span class="spacer"></span>
+      <button class="btn sm${absents.length ? ' pv-hasabs' : ''}" data-act="abs" data-i="${i}" aria-expanded="${PV.abs===i}">Absents : ${absents.length ? absents.map(x=>esc(`${x.prenom} ${x.nom.charAt(0)}.`)).join(', ') : 'aucun'} ${PV.abs===i ? '▴' : '▾'}</button></div>`;
+    if(PV.abs===i) h+=`<div class="pv-abs"><p class="note">Cochez les élèves absents à cette séance : leurs étapes manquées sont replacées automatiquement.</p><div class="pl-grid">${L.map(x=>{ const id=String(x.evalqId); return `<label class="pl-st"><input type="checkbox" data-abs="${esc(id)}" data-k="${esc(k)}"${((P.abs||{})[id]||[]).includes(k)?' checked':''}> ${esc(x.nom)} ${esc(x.prenom)}</label>`; }).join('') || '<span class="note">Aucun élève.</span>'}</div></div>`;
+    h+=`<div class="qz-gridwrap"><table class="pv-tt"><thead><tr><th></th>${Array.from({length:G}, (_,g)=>`<th>Groupe ${g+1}</th>`).join('')}</tr></thead><tbody>${tb}</tbody></table></div>`;
+    if(extra.length) h+=`<ul class="pv-extra">${extra.sort((a,b)=>a.x.m1-b.x.m1).map(({id,it,x})=>{ const e=E[it.e]; return `<li><span class="pv-h">${perHM(x.m1)}–${perHM(x.m2)}</span> <b>${esc(name(id))}</b> <span class="pv-tag ${it.k}">${PER_K[it.k]}</span> ${esc(it.k==='m' ? (e.rem && e.rem.t) : e.t)}</li>`; }).join('')}</ul>`;
+    h+='</div>';
+  });
+  return h;
+}
+/* onglet 5 : suivi des élèves (étapes faites, difficultés, remédiations) */
+function perTabSv(P){
+  const L=perRoster(P), E=P.etapes, C=perCalcFor(P), S=C.N.S, auto=perAuto(P, PV.suivi);
+  if(!L.length) return `<div class="pv-card"><p class="note">Aucun élève dans la classe « ${esc(P.classe)} ».</p></div>`;
+  const when=it=>{ const x=perSegs(S, it)[0]; return !x || x.s<0 ? '' : perDate(P.seances[x.s].d, {weekday:'short', day:'numeric', month:'numeric'}); };
+  let h=`<div class="pv-card"><h3>Suivi des élèves</h3><p class="note">Cliquez sur une case pour changer l’état : <b>✓ fait</b> → <b>⚠ difficulté</b> (la remédiation de l’étape est alors placée dans son parcours) → <b>✓ remédié</b> → automatique.
+    En automatique, l’état vient des notes de l’activité liée depuis le début de la période (${PV.suivi ? `meilleure note sous ${fmtNote(+P.seuil||10)}/20 = difficulté` : 'notes indisponibles'}). Cliquez sur un nom pour voir le parcours de l’élève.</p>
+    <div class="sv-scroll"><table class="syn pv-sv"><thead><tr><th>Élève</th><th>Gr.</th>${E.map((e,i)=>`<th class="pv-svh" style="--c:${perTy(e).c}" title="${esc(perTy(e).t)}">${i+1}. ${esc(String(e.t||'').slice(0,28))}</th>`).join('')}</tr></thead><tbody>`;
+  L.forEach(s=>{
+    const id=String(s.evalqId), o=C.out[id]||{L:[], g:0}, man=(P.etat||{})[id]||{}, au=auto[id]||{};
+    h+=`<tr><td><button class="linkbtn" data-who="${esc(id)}" aria-expanded="${PV.who===id}">${esc(s.nom)} ${esc(s.prenom)}</button></td><td class="num">${o.g+1}</td>`;
+    E.forEach(e=>{
+      const st=man[e.id] || au[e.id] || '', isAuto=!man[e.id] && !!au[e.id], its=o.L.filter(y=>E[y.e]===e);
+      const r=its.find(y=>y.k==='r'), m=its.find(y=>y.k==='m'), ab=its.some(y=>y.k==='abs'), n=its.find(y=>y.k==='n');
+      let t, cls='';
+      if(st==='ok'){ t='✓ fait'; cls='ok'; }
+      else if(st==='rem'){ t='✓ remédié'; cls='ok'; }
+      else if(st==='dif'){ t='⚠ difficulté' + (m ? (m.a<0 ? ' · remédiation à placer' : ` · remédiation ${when(m)}`) : e.rem ? '' : ' · pas de remédiation prévue'); cls='dif'; }
+      else if(ab){ t = r ? (r.a<0 ? 'Absent · à replacer' : `Absent · rattrapage ${when(r)}`) : 'Absent'; cls = r && r.a<0 ? 'bad' : 'abs'; }
+      else t = n ? when(n) : '';
+      h+=`<td><button class="pv-st ${cls}" data-st="${esc(id)}\u0001${esc(e.id)}" title="${isAuto ? 'Déduit des notes' : st ? 'Choisi par le professeur' : 'Date prévue'} · cliquer pour changer">${esc(t)}${isAuto ? ' <small>auto</small>' : ''}</button></td>`;
+    });
+    h+='</tr>';
+    if(PV.who===id) h+=`<tr class="pv-whorow"><td colspan="${E.length+2}"><div class="pv-who"><h4>Parcours de ${esc(s.prenom)} ${esc(s.nom)} · groupe ${o.g+1}</h4>${perParcoursHTML(P, o.L, {etat:perState(P, auto, id), abs:(P.abs||{})[id]||[]})}</div></td></tr>`;
+  });
+  return h+'</tbody></table></div></div>';
+}
+
+/* ----- Accueil de l'élève : « Mon parcours » ----- */
+var PARC=null, PARC_AT=0, PARC_TOK='';
+function perFetch(){
+  if(!CFG.api || !session) return;
+  if(PARC_TOK!==session.token){ PARC=null; PARC_AT=0; PARC_TOK=session.token; }
+  if(Date.now()-PARC_AT<300000) return;
+  PARC_AT=Date.now();
+  api('parcours', {token:session.token}).then(j=>{ PARC=j.periodes||[]; if(!$('home').hidden) renderHome(); }).catch(()=>{});
+}
+function perHomeHTML(){
+  if(!session || teacher) return '';
+  perFetch();
+  const today=dayOf(new Date().toISOString());
+  const L=(PARC||[]).filter(p=>(p.seances||[]).length && p.items && p.seances[p.seances.length-1].d>=today);
+  if(!L.length) return '';
+  return L.map(p=>{
+    const items=p.items.i.map(([e,a,n,k])=>({e,a,n,k})), d0=p.seances[0].d;
+    const done=x=>{ const d=session.done && session.done[x]; return !!d && dayOf(d.date)>=d0; };
+    return `<details class="pv-home" open><summary><span class="hm-h">Mon parcours · ${esc(p.titre)}</span><span class="hm-nb">groupe ${(p.items.g|0)+1}</span></summary>
+      <div class="pv-hb">${p.theme ? `<p class="hm-d">${esc(p.theme)}</p>` : ''}${perParcoursHTML(p, items, {done, etat:p.etat, abs:p.abs, link:true, short:true})}</div></details>`;
+  }).join('');
+}
+function perHomeBind(box){ box.querySelectorAll('[data-pvx]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.pvx); }); }
+
 
 
 
