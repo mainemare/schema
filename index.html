@@ -5050,24 +5050,34 @@ function perParseH(t){
 }
 function perHfr(v){ const m=String(v||'').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1])+'h'+m[2] : esc(v||''); }
 /* thèmes de l'atelier (parties, sous-parties, QCM, exercices du professeur) et leurs activités */
+/* sous-thèmes des thèmes trop longs (clé du thème → [titre, fiches]) */
+var PER_SOUS = {'4fonctions': [
+  ['Commande à relais : boutons, contacteurs, mémoires, temporisations', ['qz-bp','qz-ti2','qz-ti3','qz-ti4']],
+  ['Dialogue : signalisations et terminaux', ['qz-ti5','qz-ti6','qz-ti13']],
+  ['Capteurs et détecteurs', ['qz-ti8','qz-ti9','qz-ti14','qz-ti15']],
+  ['Modules logiques', ['qz-ti10','qz-ti11','qz-ti12']],
+  ['Automates : ladder et SFC', ['qz-ti16','qz-ti17','qz-ti18','qz-ti19']]]};
 function perThemes(){
   const all=ALL(), out=[], seen=new Set();
-  const add=(k, t, ids)=>{ const L=all.filter(e=>!seen.has(e.id) && ids.includes(e.parent||e.id)); L.forEach(e=>seen.add(e.id)); if(L.length) out.push({k, t, L}); };
+  /* la fiche d'abord, puis ses applications */
+  const add=(k, t, ids)=>{ const L=all.filter(e=>!seen.has(e.id) && ids.includes(e.parent||e.id)); L.forEach(e=>seen.add(e.id));
+    const pos=e=>ids.indexOf(e.parent||e.id); L.sort((a,b)=>pos(a)-pos(b) || (a.parent?1:0)-(b.parent?1:0) || L.indexOf(a)-L.indexOf(b));
+    if(L.length) out.push({k, t, L}); };
   (typeof PARTS!=='undefined' ? PARTS : []).forEach(p=>{
     if(p.qcm) (typeof QCM_SUBS!=='undefined' ? QCM_SUBS : []).forEach(s=>add('Q'+s.k, 'QCM – '+s.t, PARTS_QCM[s.k]||[]));
-    else if(p.subs) p.subs.forEach(u=>add(p.n+u.k, `${p.n}. ${p.t} – ${u.t}`, u.ids));
+    else if(p.subs) p.subs.forEach(u=>{ (PER_SOUS[p.n+u.k]||[]).forEach(([t, ids], j)=>add(p.n+u.k+'.'+(j+1), `${p.n}. ${u.t} › ${t}`, ids)); add(p.n+u.k, `${p.n}. ${p.t} – ${u.t}`, u.ids); });
     else add(String(p.n), p.exam ? p.t : `${p.n}. ${p.t}`, p.ids);
   });
   const rest=all.filter(e=>!seen.has(e.id)); if(rest.length) out.push({k:'perso', t:'Exercices du professeur', L:rest});
   return out;
 }
 function perThOf(exo){ const t=perThemes().find(t=>t.L.some(e=>e.id===exo)); return t ? t.k : ''; }
-function perEtTh(o){ return o.th || (o.exo ? perThOf(o.exo) : ''); }
+function perEtTh(o){ const TH=perThemes(); if(o.th && TH.some(t=>t.k===o.th) && (!o.exo || TH.find(t=>t.k===o.th).L.some(e=>e.id===o.exo))) return o.th; return o.exo ? perThOf(o.exo) : ''; }
 /* deux menus : le thème, puis l'activité de ce thème */
 function perExoSel(TH, o, p){
   const th=perEtTh(o), T=TH.find(t=>t.k===th);
   return `<span class="pv-ths"><select data-p="${p}.th" aria-label="Thème"><option value="">Thème…</option>${TH.map(t=>`<option value="${esc(t.k)}"${t.k===th?' selected':''}>${esc(t.t)}</option>`).join('')}</select>`
-    + `<select data-p="${p}.exo" class="pv-exo" aria-label="Activité"${T ? '' : ' disabled'}>${T ? `<option value="">Activité…</option>`+T.L.map(e=>`<option value="${esc(e.id)}"${e.id===o.exo?' selected':''}>${esc(String(e.title||'').slice(0,80))}</option>`).join('') : '<option value="">Choisissez d’abord le thème</option>'}</select></span>`;
+    + `<select data-p="${p}.exo" class="pv-exo" aria-label="Activité"${T ? '' : ' disabled'}>${T ? `<option value="">Activité…</option>`+T.L.map(e=>`<option value="${esc(e.id)}"${e.id===o.exo?' selected':''}>${e.parent ? '\u00a0\u00a0↳ ' : ''}${esc(String(e.title||'').slice(0,80))}</option>`).join('') : '<option value="">Choisissez d’abord le thème</option>'}</select></span>`;
 }
 /* glisser une ligne par sa poignée (souris, tablette) ; fin(de, vers) avec vers = indice d'insertion */
 function perDrag(box, sel, fin){
