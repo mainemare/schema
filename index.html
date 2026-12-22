@@ -751,9 +751,26 @@ body.quiz #cgBox{display:none}
 .sc-l{list-style:none;margin:10px 0;padding:0;font-size:14px}.sc-l li{display:grid;grid-template-columns:50px 1fr 76px;gap:8px;align-items:center;padding:3px 0}.sc-l .v{display:block;color:var(--muted)}
 .sc-l b{text-align:right;font-variant-numeric:tabular-nums}.sc-l li>i{position:relative;height:10px;background:var(--bg);border-radius:3px}.sc-l i i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:3px}.sc-l .bad i i{background:var(--bad)}.sc-l u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
 .sc-intro{margin:auto;padding:16px 20px;max-width:720px;overflow-y:auto}.sc-intro h2{margin:0 0 6px}.sc-roles{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.sc-roles .btn{flex:1 1 180px;min-height:72px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center}.sc-roles small{font-size:13px;font-weight:400}.sc-intro li{margin:4px 0}
-@media (max-width:900px){.sc-top{flex-wrap:wrap}.sc-ti{flex:1;overflow:hidden;text-overflow:ellipsis}.sc-tabs{flex:1 0 100%}}
-@media (max-width:700px){.sc-bar{flex-wrap:wrap}.sc-al{flex:1 1 40%;font-size:15px!important}.sc-bar .btn{flex:1;padding:6px 8px;font-size:15px}.sc-t{width:52px;min-height:44px}.sc-t small{font-size:9px}.sc-pan{right:8px;width:calc(100% - 16px)}}
-@media (max-height:560px){.sc-t{min-height:40px}.sc-t small{display:none}.sc-time{font-size:28px}.sc-bar .btn{min-height:40px}}
+.sc-c{display:none!important}
+/* mobile et tablette : une seule barre fine en bas, outils réduits, tout le reste au schéma */
+@media (max-width:1024px),(pointer:coarse){
+.sc-c{display:inline-flex!important}.sc-vue~*,.sc-c{flex:none}
+.sc-top:has(.sc-tabs){display:none}
+.sc-tools{gap:0;padding:2px;width:44px;scrollbar-width:none}.sc-tools hr{margin:1px 0}.sc-t{width:40px;min-height:40px;border-radius:6px}.sc-t span{font-size:19px}.sc-t small{display:none}
+.sc-bar{gap:6px;padding:3px 6px;border-top-width:3px}.sc-bar .btn{min-height:40px;font-size:15px;padding:3px 12px;align-items:center;justify-content:center;text-align:center}
+.sc-fo{font:inherit;font-size:15px;height:40px;max-width:170px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.sc-chr{min-width:78px}.sc-n{font-size:11px}.sc-time{font-size:24px}.sc-al{font-size:15px;line-height:1.1}.sc-bar[data-k=rouge] .sc-al{font-size:16px}
+.sc-bar .sc-st{font-size:14px;padding:2px 8px}.sc-st small{font-size:11px}
+.sc-msg{right:56px;bottom:8px;max-width:calc(100% - 68px);padding:7px 12px;font-size:14px}.sc-pan{right:50px;top:4px;bottom:4px;width:min(360px,calc(100% - 58px))}
+.sc-pan .btn{margin-top:4px}}
+/* écran en hauteur : outils en ligne sous le schéma, pour lui laisser toute la largeur */
+@media (max-width:1024px) and (orientation:portrait),(pointer:coarse) and (orientation:portrait){
+.sc-mid{flex-direction:column}.sc-tools{flex-direction:row;justify-content:center;width:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}.sc-tools hr{width:0;height:26px;margin:auto 6px;border:0;border-left:1px solid var(--line)}
+.sc-msg{right:12px;bottom:54px;max-width:calc(100% - 24px)}.sc-pan{right:4px;bottom:50px;width:min(400px,calc(100% - 8px))}}
+/* téléphone en hauteur : la barre passe sur deux lignes */
+@media (max-width:600px) and (orientation:portrait){
+.sc-bar{display:grid;grid-template:"al al al al" "ba fo ch st" "go go ok ok"/40px minmax(0,1fr) auto minmax(0,1fr)}.sc-bar [data-a=back]{grid-area:ba;padding:0;justify-content:center}.sc-fo{grid-area:fo;width:100%;max-width:none}.sc-chr{grid-area:ch;min-width:66px;text-align:center}.sc-st{grid-area:st}.sc-bar [data-a=go]{grid-area:go}.sc-bar [data-a=ok]{grid-area:ok}.sc-al{grid-area:al;text-align:center}.sc-al:empty{display:none}}
+@media (max-height:400px){.sc-t{min-height:34px}.sc-t span{font-size:17px}.sc-bar .btn,.sc-fo{min-height:34px;height:34px}}
 </style>
 
 </head><body>
@@ -4589,6 +4606,8 @@ function scOpen(e) {
   const trou = () => { if (st.t0 && Date.now() - st.seen > SC_TROU) { pause(st.seen); save(); msg('Le chronomètre a été mis en pause : l’atelier est resté fermé plus de 30 minutes.', 1); draw(); return true; } return false; };
   async function veille(on) { try { if (on && !lock && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (dead || !st || !st.t0) return l.release(); lock = l; l.onrelease = () => { if (lock === l) lock = null; }; } else if (!on && lock) { const l = lock; lock = null; await l.release(); } } catch (x) {} }
   function son() { try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); if (!ac) return; [0, .3].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .18); }); } catch (x) {} }
+  /* mobile et tablette : pleine page dès l'ouverture (le navigateur l'accepte seulement après un appui) */
+  const plein = () => { try { el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (x) {} }, tactile = () => matchMedia('(pointer:coarse)').matches;
   const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (x) {} };
 
   function choix() {
@@ -4607,16 +4626,18 @@ function scOpen(e) {
       <div class="sc-mid"><div class="sc-vue"><div class="sc-pl"><img alt="" draggable="false"><svg><g></g></svg></div><div class="sc-load">Chargement du schéma…</div></div>
         <div class="sc-tools">${T('pen', '🖍', 'Surligner')}${T('pan', '✋', 'Déplacer')}${T('gom', '⌫', 'Gomme')}${A('undo', '↶', 'Annuler')}<hr>${A('plus', '+', 'Zoom +')}${A('moins', '−', 'Zoom −')}${A('fit', '⤢', 'Tout voir')}${el.requestFullscreen ? A('full', '⛶', 'Plein écran') : ''}</div>
         <div class="sc-msg" role="status" hidden></div><div class="sc-pan" hidden></div></div>
-      <div class="sc-bar"><div class="sc-chr"><small class="sc-n"></small><b class="sc-time" role="timer"></b></div><div class="sc-al" role="alert"></div>
+      <div class="sc-bar"><button class="btn sc-c" data-a="back" title="Retour" aria-label="Retour">←</button><select class="sc-c sc-fo" aria-label="Folio">${e.pages.map((p, i) => `<option value="${i}">${esc(p.t)}</option>`).join('')}</select><div class="sc-chr"><small class="sc-n"></small><b class="sc-time" role="timer"></b></div><div class="sc-al" role="alert"></div>
         <button class="btn" data-a="go"></button><button class="btn primary" data-a="ok">✓ Fil câblé</button><button class="btn sc-st" data-a="stat"></button></div>`;
     el.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = b.dataset.tool; outils(); });
     el.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { page = st.page = +b.dataset.pg; save(); charge(); });
-    const X = { back: fin, role: () => { pause(); save(); veille(false); choix(); }, undo, plus: () => zoom(1.35), moins: () => zoom(1 / 1.35), fit: cadre, full: () => { try { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {}); } catch (x) {} }, go, ok, stat };
+    q('.sc-fo').onchange = ev => { page = st.page = +ev.target.value; save(); charge(); };
+    const X = { back: fin, role: cableur, undo, plus: () => zoom(1.35), moins: () => zoom(1 / 1.35), fit: cadre, full: () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else plein(); }, go, ok, stat };
     el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => X[b.dataset.a]());
     pointeur(); outils(); trou(); if (st.t0) veille(true); charge(); draw(); clearInterval(tick); tick = setInterval(bat, 500);
   }
   function outils() { el.querySelectorAll('[data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); }); q('.sc-vue').dataset.tool = tool; }
   function charge() {
+    q('.sc-fo').value = page;
     const p = e.pages[page], im = q('.sc-pl img'), sv = q('.sc-pl svg'), ld = q('.sc-load');
     el.querySelectorAll('[data-pg]').forEach((b, i) => { b.classList.toggle('on', i === page); b.setAttribute('aria-selected', i === page); if (i === page) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
     ld.hidden = false; ld.textContent = 'Chargement du schéma…'; im.onload = () => { ld.hidden = true; }; im.onerror = () => { ld.textContent = 'Schéma non chargé. Vérifiez la connexion, puis rouvrez ce folio.'; };
@@ -4653,6 +4674,7 @@ function scOpen(e) {
     const t = { id: id(), p: page, v, f: '' }; st.tr.push(t); op({ k: 't', id: t.id }); save(); draw();
     if (!st.t0 && !st.acc) msg('Trait ajouté. Le chronomètre n’est pas lancé : ce fil sera compté sans temps.');
   }
+  function cableur() { pause(); save(); veille(false); choix(); }
   const op = o => { st.ops.push(o); if (st.ops.length > 60) st.ops.shift(); };
   function gomme(p) {
     const R = Math.max(22, 14 / V.s), dist = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
@@ -4683,8 +4705,9 @@ function scOpen(e) {
       <dl><div><dt>Fils câblés</dt><dd>${n}${t ? ' / ' + t : ''}</dd></div><div><dt>Temps moyen par fil</dt><dd class="${b.moy > SC_MAX ? 'bad' : ''}">${b.moy ? scT(b.moy) : '–'}</dd></div><div><dt>Temps total</dt><dd>${scT(b.s + now())}</dd></div><div><dt>Fils de plus de 6 min</dt><dd class="${b.long ? 'bad' : ''}">${b.long}</dd></div>${t > n && b.moy ? `<div><dt>Temps restant estimé</dt><dd>${scT((t - n) * b.moy)}</dd></div>` : ''}</dl>
       <label class="sc-tot">Nombre de fils à câbler <input type="number" min="1" max="300" inputmode="numeric" value="${t || ''}"></label>
       <ol class="sc-l">${st.fils.map((f, i) => `<li class="${f.ms > SC_MAX ? 'bad' : ''}"><span>Fil ${i + 1}</span><i><i style="width:${f.ms ? Math.max(2, f.ms / mx * 100) : 0}%"></i><u style="left:${SC_MAX / mx * 100}%"></u></i><b>${f.ms ? scT(f.ms) : 'sans temps'}</b></li>`).join('') || '<li class="v">Aucun fil câblé pour le moment.</li>'}</ol>
-      <button class="btn sm danger" data-b="raz">Tout effacer et recommencer</button>`;
+      <button class="btn sm sc-c" data-b="role">Changer de câbleur (${esc(e.roles.find(o => o.k === role).t)})</button> <button class="btn sm danger" data-b="raz">Tout effacer et recommencer</button>`;
     p.hidden = false; q('[data-b=x]').onclick = () => { p.hidden = true; };
+    q('[data-b=role]').onclick = cableur;
     q('.sc-tot input').onchange = ev => { const v = Math.round(+ev.target.value); if (v > 0 && v <= 300) st.tot = v; else delete st.tot; save(); draw(); stat(true); };
     q('[data-b=raz]').onclick = ev => { const x = ev.currentTarget; if (!x.dataset.s) { x.dataset.s = 1; x.textContent = 'Confirmer : effacer le surlignage et les temps'; return; } const tt = st.tot; st = { fils: [], tr: [], ops: [], acc: 0, t0: 0, seen: Date.now(), page }; if (tt) st.tot = tt; veille(false); save(); p.hidden = true; draw(); msg('Tout est effacé.'); };
   }
@@ -4703,6 +4726,7 @@ function scOpen(e) {
     if (dead) return; if (st) { pause(); save(); } dead = true; clearInterval(tick); clearTimeout(msg.t); veille(false); ro.disconnect(); document.removeEventListener('visibilitychange', vis); if (document.fullscreenElement === el) document.exitFullscreen().catch(() => {}); if (ac) ac.close().catch(() => {}); el.remove(); scCur = null; document.body.classList.remove('sc-on'); showHome();
   }
   document.addEventListener('visibilitychange', vis); ro.observe(el); document.body.classList.add('sc-on'); scCur = { fin };
+  if (tactile() && el.requestFullscreen) plein();
   role ? vue() : choix();
 }
 
