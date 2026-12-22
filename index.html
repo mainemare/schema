@@ -717,6 +717,43 @@ body.quiz #cgBox{display:none}
 .pv-hb{padding:0 14px 10px}
 .pv-cr{font-style:normal;font-size:12px;font-weight:700;color:#7a3ea6;background:var(--prof-soft);border-radius:4px;padding:0 5px}
 .pv-more>summary{cursor:pointer;color:#7a3ea6;font-weight:600;font-size:14px;margin:4px 0}
+/* rubrique 10 : schémas de câblage */
+.sc{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}body.sc-on{overflow:hidden}
+.sc [hidden]{display:none!important}
+.sc-top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.sc-top .btn{white-space:nowrap}.sc-ti{white-space:nowrap}
+.sc-tabs{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.sc-tabs button{font:inherit;font-size:14px;white-space:nowrap;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.sc-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
+.sc-mid{position:relative;flex:1;min-height:0;display:flex}
+.sc-vue{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#8a929c;cursor:crosshair}
+.sc-vue[data-tool=pan]{cursor:grab}.sc-vue.grab{cursor:grabbing}.sc-vue[data-tool=gom]{cursor:pointer}
+.sc-pl{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;will-change:transform}.sc-pl img{display:block;max-width:none;pointer-events:none}
+.sc-pl svg{position:absolute;left:0;top:0;mix-blend-mode:multiply;pointer-events:none}
+.sc-pl polyline{fill:none;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}.sc-pl .fait{stroke:#ffe100}.sc-pl .enc{stroke:#ff9d2e}
+.sc-load{position:absolute;inset:0;margin:auto;height:max-content;width:max-content;max-width:90%;background:var(--surface);padding:10px 16px;border-radius:8px}
+.sc-tools{display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--surface);border-left:1px solid var(--line);overflow-y:auto}.sc-tools hr{width:100%;border:0;border-top:1px solid var(--line);margin:2px 0}
+.sc-t{font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;width:72px;min-height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.1}
+.sc-t span{font-size:22px}.sc-t small{font-size:11px}.sc-t:hover{background:var(--bg)}.sc-t.on{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.sc-msg{position:absolute;left:12px;right:100px;bottom:12px;margin:auto;width:max-content;max-width:calc(100% - 120px);padding:10px 16px;border-radius:8px;background:var(--ink);color:var(--surface);font-weight:600;pointer-events:none}.sc-msg.bad{background:#b3261e;color:#fff}
+.sc-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border-top:4px solid var(--line)}
+.sc-bar .btn{min-height:50px;font-size:17px;padding:6px 18px;white-space:nowrap}
+.sc-chr{display:flex;flex-direction:column;line-height:1.05;min-width:108px}.sc-n{color:var(--muted);font-weight:600;white-space:nowrap}.sc-time{font-size:38px;font-variant-numeric:tabular-nums}
+.sc-al{flex:1;font-weight:700;font-size:18px;min-width:0}
+.sc-bar[data-k=vert]{border-top-color:var(--ok)}.sc-bar[data-k=vert] .sc-time{color:var(--ok)}
+.sc-bar[data-k=orange]{border-top-color:#e08600}.sc-bar[data-k=orange] .sc-time,.sc-bar[data-k=orange] .sc-al{color:var(--warn)}
+.sc-bar[data-k=rouge]{background:#b3261e;border-top-color:#7d1610;color:#fff}.sc-bar[data-k=rouge] :is(.sc-time,.sc-n){color:#fff}.sc-bar[data-k=rouge] .sc-al{font-size:22px}
+.sc-bar.stop .sc-time{opacity:.6}.sc-bar .sc-go{border-color:var(--ok);background:var(--ok);color:var(--surface)}
+.sc-bar .sc-st{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.sc-st small{font-size:12px;opacity:.8}
+.sc-pan{position:absolute;right:92px;top:8px;bottom:8px;width:min(380px,calc(100% - 100px));overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0004}
+.sc-ph{display:flex;justify-content:space-between;align-items:center}.sc-ph h2{margin:0;font-size:20px}
+.sc-pan dl{margin:10px 0}.sc-pan dl div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}.sc-pan dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}.sc-pan .bad{color:var(--bad)}
+.sc-tot{display:flex;justify-content:space-between;align-items:center;font-size:14px}.sc-tot input{font:inherit;width:5em;min-height:38px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.sc-l{list-style:none;margin:10px 0;padding:0;font-size:14px}.sc-l li{display:grid;grid-template-columns:50px 1fr 76px;gap:8px;align-items:center;padding:3px 0}.sc-l .v{display:block;color:var(--muted)}
+.sc-l b{text-align:right;font-variant-numeric:tabular-nums}.sc-l li>i{position:relative;height:10px;background:var(--bg);border-radius:3px}.sc-l i i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:3px}.sc-l .bad i i{background:var(--bad)}.sc-l u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.sc-intro{margin:auto;padding:16px 20px;max-width:720px;overflow-y:auto}.sc-intro h2{margin:0 0 6px}.sc-roles{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.sc-roles .btn{flex:1 1 180px;min-height:72px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center}.sc-roles small{font-size:13px;font-weight:400}.sc-intro li{margin:4px 0}
+@media (max-width:900px){.sc-top{flex-wrap:wrap}.sc-ti{flex:1;overflow:hidden;text-overflow:ellipsis}.sc-tabs{flex:1 0 100%}}
+@media (max-width:700px){.sc-bar{flex-wrap:wrap}.sc-al{flex:1 1 40%;font-size:15px!important}.sc-bar .btn{flex:1;padding:6px 8px;font-size:15px}.sc-t{width:52px;min-height:44px}.sc-t small{font-size:9px}.sc-pan{right:8px;width:calc(100% - 16px)}}
+@media (max-height:560px){.sc-t{min-height:40px}.sc-t small{display:none}.sc-time{font-size:28px}.sc-bar .btn{min-height:40px}}
 </style>
 
 </head><body>
@@ -1474,6 +1511,7 @@ function refreshTools(){
 const sel = () => W().find(w=>w.id===selected);
 
 function selectEx(id){
+  { const sc=typeof scFind==='function' && scFind(id); if(sc) return scOpen(sc); }
   cancelDraw(); ex = ALL().find(e=>e.id===id) || BUILTIN[0]; baseFresh(ex);
   selected=null; selCab=null; picked=null; undoStack=[]; showSol=false; lastResult=null; stale=false;
   flagged={wires:new Set(),terms:new Set()};
@@ -4494,6 +4532,180 @@ function crGradeView() {
   if (ro) ro.onclick = async () => { try { const j = await apiT('crReopen', { key: teacherKey, rowId: c.rowId }); list[i] = { ...c, ...j.cr, reponses: c.reponses }; crTeacher(); flash('L\'élève peut de nouveau modifier son compte rendu.'); } catch (err) { $('cr-gmsg').textContent = err.message; } };
 }
 
+/* ---------- Rubrique 10 : schémas de câblage (armoire réelle, surligneur, chronomètre par fil) ---------- */
+const SC_MAX = 6 * 60000, SC_TROU = 30 * 60000;
+var SCHEMS = [{"id":"sc-pompage","schem":true,"title":"Station de pompage – logique câblée","d":"Deux pompes, relais de niveau et voyants.","roles":[{"k":"1","t":"Élève 1","n":38},{"k":"2","t":"Élève 2","n":35},{"k":"A","t":"Armoire complète","n":73}],"pages":[{"t":"Puissance","w":4000,"h":2828,"i":"img/ac5aca9e2a43.webp"},{"t":"Commande","w":4000,"h":2828,"i":"img/2ae22ffe17a2.webp"},{"t":"Relais de niveau","w":4000,"h":2828,"i":"img/5da6946ac28b.webp"},{"t":"Signalisation","w":4000,"h":2828,"i":"img/5c82c0259b3a.webp"},{"t":"Nomenclature 1","w":4000,"h":2828,"i":"img/b8319bfbe854.webp"},{"t":"Nomenclature 2","w":4000,"h":2828,"i":"img/457c27584946.webp"},{"t":"Pupitre P1","w":4000,"h":2828,"i":"img/00907d5e44e0.webp"},{"t":"Platine A1","w":2828,"h":3999,"i":"img/62186acf455a.webp"},{"t":"Bornier","w":4000,"h":2828,"i":"img/114b397bba57.webp"}]},{"id":"sc-arrosage","schem":true,"title":"Arrosage – logique relais","d":"Grand parc, petit parc, intégré et brumiseur.","roles":[{"k":"1","t":"Élève 1","n":0},{"k":"2","t":"Élève 2","n":0},{"k":"A","t":"Armoire complète","n":69}],"pages":[{"t":"Alimentation","w":4000,"h":2828,"i":"img/87cf24c4b92c.webp"},{"t":"Modes de fonctionnement","w":4000,"h":2828,"i":"img/17b011dae637.webp"},{"t":"Électrovannes","w":4000,"h":2828,"i":"img/e6a75e8f80ba.webp"},{"t":"Pression ballon","w":4000,"h":2828,"i":"img/544879306138.webp"},{"t":"Bornier","w":4000,"h":2828,"i":"img/b9a25e0e8bfd.webp"},{"t":"Platine","w":2828,"h":4000,"i":"img/2ea39a6cbd0d.webp"},{"t":"Pupitre","w":4000,"h":2828,"i":"img/baaaff6c0708.webp"},{"t":"Nomenclature","w":4000,"h":2828,"i":"img/3b72c005b752.webp"}]},{"id":"sc-levage","schem":true,"title":"Tour de levage – commande relais","d":"Moteur frein à deux sens de marche.","roles":[{"k":"1","t":"Élève 1","n":37},{"k":"2","t":"Élève 2","n":40},{"k":"A","t":"Armoire complète","n":77}],"pages":[{"t":"Alimentation","w":4000,"h":2828,"i":"img/d1253d495db3.webp"},{"t":"Moteur frein","w":4000,"h":2828,"i":"img/7e5f57f0d73e.webp"},{"t":"Signalisation","w":4000,"h":2828,"i":"img/4fdf07686a7c.webp"},{"t":"Platine","w":2828,"h":3999,"i":"img/f8b5e01c8225.webp"},{"t":"Pupitre","w":4000,"h":2828,"i":"img/b93dc5c91b5c.webp"},{"t":"Nomenclature 1","w":4000,"h":2828,"i":"img/dfed863b33da.webp"},{"t":"Nomenclature 2","w":4000,"h":2828,"i":"img/580e3f990164.webp"}]},{"id":"sc-levsecu","schem":true,"title":"Levage – armoire sécurité relais","d":"Module d’arrêt d’urgence et contacteurs de ligne.","roles":[{"k":"1","t":"Élève 1","n":40},{"k":"2","t":"Élève 2","n":40},{"k":"A","t":"Armoire complète","n":85}],"pages":[{"t":"Alimentations","w":4000,"h":2828,"i":"img/982529dac05d.webp"},{"t":"Puissance","w":4000,"h":2828,"i":"img/48104cc6b50b.webp"},{"t":"Module de sécurité","w":4000,"h":2828,"i":"img/3918644d2da8.webp"},{"t":"Contacteurs de ligne","w":4000,"h":2828,"i":"img/03cd31c7161e.webp"},{"t":"Signalisation","w":4000,"h":2828,"i":"img/e72be7cb1105.webp"},{"t":"Fonctionnement","w":4000,"h":2828,"i":"img/0f1dacac4cf9.webp"},{"t":"Coffret","w":4000,"h":2828,"i":"img/efb31887ee85.webp"},{"t":"Nomenclature 1","w":4000,"h":2828,"i":"img/b7eff2a72703.webp"},{"t":"Nomenclature 2","w":4000,"h":2828,"i":"img/c621804405b7.webp"}]},{"id":"sc-convoyeur","schem":true,"title":"Convoyeur – commande par relais","d":"Alimentation, sécurité et sens de marche.","roles":[{"k":"1","t":"Élève 1","n":0},{"k":"2","t":"Élève 2","n":0},{"k":"A","t":"Armoire complète","n":78}],"pages":[{"t":"Puissance","w":4000,"h":2828,"i":"img/cff8c895e5d0.webp"},{"t":"Commande 1","w":4000,"h":2828,"i":"img/16e375863abd.webp"},{"t":"Commande 2","w":4000,"h":2828,"i":"img/7d67c08b8cb7.webp"},{"t":"Nomenclature 1","w":4000,"h":2828,"i":"img/acf660186aca.webp"},{"t":"Nomenclature 2","w":4000,"h":2828,"i":"img/d206723276de.webp"},{"t":"Platine","w":2828,"h":4000,"i":"img/5d460ce5589c.webp"}]}];
+const scFind = id => (typeof SCHEMS !== 'undefined' && SCHEMS || []).find(e => e.id === id);
+const scKey = (e, r) => storeKey() + ':schem:' + e.id + ':' + r;
+const scRead = (e, r) => { try { const s = JSON.parse(localStorage.getItem(scKey(e, r)) || 'null'); if (s && Array.isArray(s.fils) && Array.isArray(s.tr)) return s; } catch (x) {} return null; };
+const scRole = e => { let r = ''; try { r = localStorage.getItem(scKey(e, 'role')) || ''; } catch (x) {} return e.roles.some(o => o.k === r) ? r : ''; };
+const scTot = (e, r, st) => st && st.tot || (e.roles.find(o => o.k === r) || {}).n || 0;
+const scT = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return (s >= 3600 ? Math.floor(s / 3600) + ' h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + (s >= 3600 ? '' : ':' + String(s % 60).padStart(2, '0')); };
+function scState(e) {
+  const r = scRole(e), st = r && scRead(e, r); if (!st || !(st.fils.length || st.tr.length || st.acc)) return { cls: '', txt: '' };
+  const n = st.fils.length, t = scTot(e, r, st);
+  return t && n >= t ? { cls: 'done', txt: `Câblage terminé · ${n} fils` } : { cls: 'cur', txt: `En cours · ${n}${t ? '/' + t : ''} fil${n > 1 ? 's' : ''}` };
+}
+/* tracé à main levée -> segments droits */
+function scDroit(P, tol) {
+  const rdp = L => { if (L.length < 3) return L; const a = L[0], b = L[L.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); let m = 0, k = 0;
+    for (let i = 1; i < L.length - 1; i++) { const p = L[i], v = d < 1 ? Math.hypot(p[0] - a[0], p[1] - a[1]) : Math.abs(dy * (p[0] - a[0]) - dx * (p[1] - a[1])) / d; if (v > m) { m = v; k = i; } }
+    return m > tol ? [...rdp(L.slice(0, k + 1)).slice(0, -1), ...rdp(L.slice(k))] : [a, b]; };
+  let V = rdp(P).map(p => p.slice()); const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  while (V.length > 2 && len(V[0], V[1]) < tol * 1.6) V.shift();
+  while (V.length > 2 && len(V[V.length - 1], V[V.length - 2]) < tol * 1.6) V.pop();
+  const dir = (a, b) => { const x = Math.abs(a[0] - b[0]), y = Math.abs(a[1] - b[1]); return y < x * .3 ? 'h' : x < y * .3 ? 'v' : ''; };
+  for (let i = 1; i < V.length - 1;) { const d = dir(V[i - 1], V[i]); if (d && d === dir(V[i], V[i + 1])) V.splice(i, 1); else i++; }
+  const D = V.slice(1).map((b, i) => dir(V[i], b));
+  D.forEach((d, i) => { const k = d === 'h' ? 1 : d === 'v' ? 0 : -1; if (k < 0) return; const m = (V[i][k] + V[i + 1][k]) / 2; V[i][k] = V[i + 1][k] = m; });
+  return { V, D };
+}
+/* recale chaque segment droit sur le trait imprimé le plus proche */
+function scCale(o, img) {
+  const R = 30;
+  o.D.forEach((d, i) => { if (!d) return; const h = d === 'h', k = h ? 1 : 0, a = o.V[i], b = o.V[i + 1], u = Math.min(a[1 - k], b[1 - k]), L = Math.abs(a[1 - k] - b[1 - k]); if (L < 20) return;
+    try {
+      const n = Math.min(300, Math.ceil(L / 3)), c = document.createElement('canvas'), W = 2 * R; c.width = h ? n : W; c.height = h ? W : n;
+      const g = c.getContext('2d', { willReadFrequently: true }), p = a[k] - R; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      h ? g.drawImage(img, u, p, L, W, 0, 0, n, W) : g.drawImage(img, p, u, W, L, 0, 0, W, n);
+      const px = g.getImageData(0, 0, c.width, c.height).data, s = new Array(W).fill(0);
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (px[(y * c.width + x) * 4] < 150) s[h ? y : x]++;
+      let best = -1, q = 0; s.forEach((v, j) => { if (v < n * .55) return; const w = v / n - Math.abs(j - R) / R * .5; if (best < 0 || w > q) { best = j; q = w; } }); if (best < 0) return;
+      let j0 = best, j1 = best; while (j0 > 0 && s[j0 - 1] > n * .5) j0--; while (j1 < W - 1 && s[j1 + 1] > n * .5) j1++;
+      if (j1 - j0 < 16) a[k] = b[k] = p + (j0 + j1 + 1) / 2;
+    } catch (x) {} });
+  return o.V.map(p => p.map(Math.round));
+}
+let scCur = null;
+function scOpen(e) {
+  if (scCur) scCur.fin();
+  const el = document.createElement('div'); el.className = 'sc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', e.title); document.body.append(el);
+  let role = scRole(e), st = null, tool = 'pen', page = 0, V = { s: 1, x: 0, y: 0 }, fit = 1, live = null, tick = 0, lock = null, lastSave = 0, ac = null, dead = false;
+  const q = s => el.querySelector(s), id = () => Math.random().toString(36).slice(2, 9);
+  const save = () => { st.seen = Date.now(); lastSave = st.seen; try { localStorage.setItem(scKey(e, role), JSON.stringify(st)); } catch (x) { msg('Enregistrement impossible sur cet appareil.', 1); } };
+  const now = () => st.acc + (st.t0 ? Date.now() - st.t0 : 0), tot = () => scTot(e, role, st);
+  const pause = at => { if (st.t0) { st.acc += Math.max(0, (at || Date.now()) - st.t0); st.t0 = 0; } };
+  const msg = (t, bad) => { const m = q('.sc-msg'); if (!m) return; m.textContent = t; m.classList.toggle('bad', !!bad); m.hidden = !t; clearTimeout(msg.t); if (t) msg.t = setTimeout(() => { m.hidden = true; }, 5000); };
+  const trou = () => { if (st.t0 && Date.now() - st.seen > SC_TROU) { pause(st.seen); save(); msg('Le chronomètre a été mis en pause : l’atelier est resté fermé plus de 30 minutes.', 1); draw(); return true; } return false; };
+  async function veille(on) { try { if (on && !lock && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (dead || !st || !st.t0) return l.release(); lock = l; l.onrelease = () => { if (lock === l) lock = null; }; } else if (!on && lock) { const l = lock; lock = null; await l.release(); } } catch (x) {} }
+  function son() { try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); if (!ac) return; [0, .3].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .18); }); } catch (x) {} }
+  const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (x) {} };
+
+  function choix() {
+    st = null; clearInterval(tick); el.innerHTML = `<div class="sc-top"><button class="btn" data-a="back">← Retour</button><b class="sc-ti">${esc(e.title)}</b></div>
+      <div class="sc-intro"><h2>Quel câblage réalisez-vous ?</h2><p>${esc(e.d)}</p><div class="sc-roles">${e.roles.map(o => { const s = scRead(e, o.k), n = s ? s.fils.length : 0; return `<button class="btn primary" data-role="${o.k}">${esc(o.t)}<small>${o.n ? o.n + ' fils' : 'zones « ' + esc(o.t) + ' » du schéma'}${n ? ` · ${n} déjà câblé${n > 1 ? 's' : ''}` : ''}</small></button>`; }).join('')}</div>
+      <ol><li>Appuyez sur <b>Démarrer</b> et câblez un fil dans l’armoire.</li><li>Surlignez ce fil sur le schéma.</li><li>Appuyez sur <b>Fil câblé</b> : le temps est noté et le chronomètre repart pour le fil suivant.</li></ol>
+      <p>Objectif : <b>6 minutes au maximum par fil</b>. Mettez en pause si vous arrêtez de câbler.</p></div>`;
+    q('[data-a=back]').onclick = fin;
+    el.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { role = b.dataset.role; try { localStorage.setItem(scKey(e, 'role'), role); } catch (x) {} vue(); });
+    q('[data-role]').focus();
+  }
+  function vue() {
+    st = scRead(e, role) || { fils: [], tr: [], ops: [], acc: 0, t0: 0, seen: Date.now(), page: 0 }; st.ops = st.ops || []; page = Math.min(st.page || 0, e.pages.length - 1);
+    const T = (k, i, t) => `<button class="sc-t" data-tool="${k}" title="${t}" aria-label="${t}"><span aria-hidden="true">${i}</span><small>${t}</small></button>`, A = (k, i, t) => `<button class="sc-t" data-a="${k}" title="${t}" aria-label="${t}"><span aria-hidden="true">${i}</span><small>${t}</small></button>`;
+    el.innerHTML = `<div class="sc-top"><button class="btn" data-a="back">← Retour</button><b class="sc-ti">${esc(e.title)}</b><button class="btn" data-a="role" title="Changer de câbleur">${esc(e.roles.find(o => o.k === role).t)} ▾</button><div class="sc-tabs" role="tablist">${e.pages.map((p, i) => `<button role="tab" data-pg="${i}">${esc(p.t)}</button>`).join('')}</div></div>
+      <div class="sc-mid"><div class="sc-vue"><div class="sc-pl"><img alt="" draggable="false"><svg><g></g></svg></div><div class="sc-load">Chargement du schéma…</div></div>
+        <div class="sc-tools">${T('pen', '🖍', 'Surligner')}${T('pan', '✋', 'Déplacer')}${T('gom', '⌫', 'Gomme')}${A('undo', '↶', 'Annuler')}<hr>${A('plus', '+', 'Zoom +')}${A('moins', '−', 'Zoom −')}${A('fit', '⤢', 'Tout voir')}${el.requestFullscreen ? A('full', '⛶', 'Plein écran') : ''}</div>
+        <div class="sc-msg" role="status" hidden></div><div class="sc-pan" hidden></div></div>
+      <div class="sc-bar"><div class="sc-chr"><small class="sc-n"></small><b class="sc-time" role="timer"></b></div><div class="sc-al" role="alert"></div>
+        <button class="btn" data-a="go"></button><button class="btn primary" data-a="ok">✓ Fil câblé</button><button class="btn sc-st" data-a="stat"></button></div>`;
+    el.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { tool = b.dataset.tool; outils(); });
+    el.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { page = st.page = +b.dataset.pg; save(); charge(); });
+    const X = { back: fin, role: () => { pause(); save(); veille(false); choix(); }, undo, plus: () => zoom(1.35), moins: () => zoom(1 / 1.35), fit: cadre, full: () => { try { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {}); } catch (x) {} }, go, ok, stat };
+    el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => X[b.dataset.a]());
+    pointeur(); outils(); trou(); if (st.t0) veille(true); charge(); draw(); clearInterval(tick); tick = setInterval(bat, 500);
+  }
+  function outils() { el.querySelectorAll('[data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); }); q('.sc-vue').dataset.tool = tool; }
+  function charge() {
+    const p = e.pages[page], im = q('.sc-pl img'), sv = q('.sc-pl svg'), ld = q('.sc-load');
+    el.querySelectorAll('[data-pg]').forEach((b, i) => { b.classList.toggle('on', i === page); b.setAttribute('aria-selected', i === page); if (i === page) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+    ld.hidden = false; ld.textContent = 'Chargement du schéma…'; im.onload = () => { ld.hidden = true; }; im.onerror = () => { ld.textContent = 'Schéma non chargé. Vérifiez la connexion, puis rouvrez ce folio.'; };
+    im.alt = `${e.title} – ${p.t}`; im.width = p.w; im.height = p.h; im.src = p.i; if (im.complete && im.naturalWidth) ld.hidden = true;
+    sv.setAttribute('viewBox', `0 0 ${p.w} ${p.h}`); sv.setAttribute('width', p.w); sv.setAttribute('height', p.h); cadre(); traits();
+  }
+  const pose = () => { const b = q('.sc-vue'), p = e.pages[page], w = p.w * V.s, h = p.h * V.s, k = (v, L, B) => L <= B ? (B - L) / 2 : Math.min(40, Math.max(B - L - 40, v)); V.x = k(V.x, w, b.clientWidth); V.y = k(V.y, h, b.clientHeight); q('.sc-pl').style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; };
+  function cadre() { const b = q('.sc-vue'), p = e.pages[page]; fit = Math.min(b.clientWidth / p.w, b.clientHeight / p.h) || .1; V.s = fit; pose(); }
+  function zoom(k, cx, cy) { const b = q('.sc-vue'); if (cx === undefined) { cx = b.clientWidth / 2; cy = b.clientHeight / 2; } const s = Math.min(3, Math.max(fit, V.s * k)), r = s / V.s; V.x = cx - (cx - V.x) * r; V.y = cy - (cy - V.y) * r; V.s = s; pose(); }
+  const poly = (P, c) => `<polyline points="${P.map(p => p.join()).join(' ')}" class="${c}"/>`;
+  function traits() { q('.sc-pl g').innerHTML = st.tr.filter(t => t.p === page).map(t => poly(t.v, t.f ? 'fait' : 'enc')).join('') + (live ? poly(live, 'enc') : ''); }
+  function pointeur() {
+    const b = q('.sc-vue'), P = new Map(); let g = null, stylet = false;
+    const xy = ev => { const r = b.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }, im = p => [(p[0] - V.x) / V.s, (p[1] - V.y) / V.s];
+    const deux = () => { const [u, v] = [...P.values()]; return { c: [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], d: Math.hypot(u[0] - v[0], u[1] - v[1]) || 1 }; };
+    b.oncontextmenu = ev => ev.preventDefault();
+    b.onpointerdown = ev => { if (P.size > 1) return; ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch (x) {} const p = xy(ev); P.set(ev.pointerId, p); if (ev.pointerType === 'pen') stylet = true;
+      if (P.size === 2) { if (live) { live = null; traits(); } g = { k: 'pz', ...deux() }; return; }
+      const t = ev.button > 0 || (stylet && ev.pointerType === 'touch') ? 'pan' : tool; g = { k: t, p }; b.classList.toggle('grab', t === 'pan');
+      if (t === 'pen') { live = [im(p)]; } if (t === 'gom') gomme(im(p)); };
+    b.onpointermove = ev => { if (!P.has(ev.pointerId) || !g) return; const p = xy(ev); P.set(ev.pointerId, p);
+      if (g.k === 'pz') { if (P.size < 2) return; const n = deux(); V.x += n.c[0] - g.c[0]; V.y += n.c[1] - g.c[1]; zoom(n.d / g.d, n.c[0], n.c[1]); g = { k: 'pz', ...n }; }
+      else if (g.k === 'pan') { V.x += p[0] - g.p[0]; V.y += p[1] - g.p[1]; g.p = p; pose(); }
+      else if (g.k === 'pen' && live) { live.push(im(p)); traits(); } };
+    const up = ev => { if (!P.delete(ev.pointerId)) return; b.classList.remove('grab');
+      if (g && g.k === 'pen' && live) { const L = live; live = null; if (ev.type !== 'pointercancel') trait(L); traits(); }
+      if (g && g.k === 'pz' && P.size) { g = { k: 'fin' }; } else if (!P.size) g = null; };
+    b.onpointerup = up; b.onpointercancel = up;
+    b.onwheel = ev => { ev.preventDefault(); const p = xy(ev); zoom(Math.exp(-Math.max(-120, Math.min(120, ev.deltaMode ? ev.deltaY * 30 : ev.deltaY)) * .0025), p[0], p[1]); };
+  }
+  function trait(L) {
+    const a = L[0], z = Math.max(...L.map(p => Math.hypot(p[0] - a[0], p[1] - a[1]))); if (z * V.s < 10) return;
+    const im = q('.sc-pl img'), o = scDroit(L, Math.max(9, 7 / V.s)), v = im.complete && im.naturalWidth ? scCale(o, im) : o.V.map(p => p.map(Math.round));
+    const t = { id: id(), p: page, v, f: '' }; st.tr.push(t); op({ k: 't', id: t.id }); save(); draw();
+    if (!st.t0 && !st.acc) msg('Trait ajouté. Le chronomètre n’est pas lancé : ce fil sera compté sans temps.');
+  }
+  const op = o => { st.ops.push(o); if (st.ops.length > 60) st.ops.shift(); };
+  function gomme(p) {
+    const R = Math.max(22, 14 / V.s), dist = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
+    let best = null, m = R; st.tr.forEach(t => { if (t.p !== page) return; for (let i = 1; i < t.v.length; i++) { const d = dist(t.v[i - 1], t.v[i]); if (d < m) { m = d; best = t; } } });
+    if (!best) return; st.tr = st.tr.filter(t => t !== best); let fil = null, pos = -1;
+    if (best.f && !st.tr.some(t => t.f === best.f)) { pos = st.fils.findIndex(f => f.id === best.f); fil = st.fils[pos]; st.fils.splice(pos, 1); msg(`Le fil ${pos + 1} n’a plus de surlignage : il est retiré du compte. « Annuler » le remet.`); }
+    op({ k: 'x', t: best, fil, pos }); save(); draw();
+  }
+  function undo() {
+    const o = st.ops.pop(); if (!o) return msg('Rien à annuler.');
+    if (o.k === 't') st.tr = st.tr.filter(t => t.id !== o.id);
+    if (o.k === 'x') { if (o.fil) st.fils.splice(o.pos, 0, o.fil); st.tr.push(o.t); }
+    if (o.k === 'f') { const f = st.fils.find(f => f.id === o.id); if (f) { st.fils = st.fils.filter(x => x !== f); st.tr.forEach(t => { if (t.f === f.id) t.f = ''; }); st.acc += f.ms || 0; msg('Dernier fil dévalidé : son temps est remis au chronomètre.'); } }
+    save(); draw();
+  }
+  function go() { audio(); if (st.t0) { pause(); veille(false); } else { st.t0 = Date.now(); veille(true); } save(); draw(); }
+  function ok() {
+    audio(); if (!st.tr.some(t => !t.f)) { tool = 'pen'; outils(); return msg('Surlignez d’abord ce fil sur le schéma, puis appuyez sur « Fil câblé ».', 1); }
+    const ms = now(), run = !!st.t0, f = { id: id(), ms: ms >= 1000 ? ms : null }; st.fils.push(f); st.tr.forEach(t => { if (!t.f) t.f = f.id; }); op({ k: 'f', id: f.id });
+    st.acc = 0; st.t0 = run ? Date.now() : 0; const n = st.fils.length, t = tot();
+    if (t && n >= t) { st.t0 = 0; veille(false); save(); draw(); return stat(true); }
+    msg(f.ms === null ? `Fil ${n} noté sans temps.` : `Fil ${n} câblé en ${scT(ms)}. ` + (ms > SC_MAX ? 'Plus de 6 min : accélérez sur le suivant.' : 'Dans les temps.'), ms > SC_MAX); save(); draw();
+  }
+  const bilan = () => { const L = st.fils.filter(f => f.ms), s = L.reduce((a, f) => a + f.ms, 0); return { L, s, moy: L.length ? s / L.length : 0, long: L.filter(f => f.ms > SC_MAX).length }; };
+  function stat(end) {
+    const p = q('.sc-pan'); if (!p.hidden && end !== true) { p.hidden = true; return; } const b = bilan(), n = st.fils.length, t = tot(), mx = Math.max(SC_MAX * 1.2, ...b.L.map(f => f.ms));
+    p.innerHTML = `<div class="sc-ph"><h2>${t && n >= t ? 'Câblage terminé' : 'Mes temps'}</h2><button class="btn sm" data-b="x">Fermer</button></div>
+      <dl><div><dt>Fils câblés</dt><dd>${n}${t ? ' / ' + t : ''}</dd></div><div><dt>Temps moyen par fil</dt><dd class="${b.moy > SC_MAX ? 'bad' : ''}">${b.moy ? scT(b.moy) : '–'}</dd></div><div><dt>Temps total</dt><dd>${scT(b.s + now())}</dd></div><div><dt>Fils de plus de 6 min</dt><dd class="${b.long ? 'bad' : ''}">${b.long}</dd></div>${t > n && b.moy ? `<div><dt>Temps restant estimé</dt><dd>${scT((t - n) * b.moy)}</dd></div>` : ''}</dl>
+      <label class="sc-tot">Nombre de fils à câbler <input type="number" min="1" max="300" inputmode="numeric" value="${t || ''}"></label>
+      <ol class="sc-l">${st.fils.map((f, i) => `<li class="${f.ms > SC_MAX ? 'bad' : ''}"><span>Fil ${i + 1}</span><i><i style="width:${f.ms ? Math.max(2, f.ms / mx * 100) : 0}%"></i><u style="left:${SC_MAX / mx * 100}%"></u></i><b>${f.ms ? scT(f.ms) : 'sans temps'}</b></li>`).join('') || '<li class="v">Aucun fil câblé pour le moment.</li>'}</ol>
+      <button class="btn sm danger" data-b="raz">Tout effacer et recommencer</button>`;
+    p.hidden = false; q('[data-b=x]').onclick = () => { p.hidden = true; };
+    q('.sc-tot input').onchange = ev => { const v = Math.round(+ev.target.value); if (v > 0 && v <= 300) st.tot = v; else delete st.tot; save(); draw(); stat(true); };
+    q('[data-b=raz]').onclick = ev => { const x = ev.currentTarget; if (!x.dataset.s) { x.dataset.s = 1; x.textContent = 'Confirmer : effacer le surlignage et les temps'; return; } const tt = st.tot; st = { fils: [], tr: [], ops: [], acc: 0, t0: 0, seen: Date.now(), page }; if (tt) st.tot = tt; veille(false); save(); p.hidden = true; draw(); msg('Tout est effacé.'); };
+  }
+  function draw() { traits(); const b = bilan(), t = tot(); q('[data-a=stat]').innerHTML = `<b>${st.fils.length}${t ? '/' + t : ''} fil${(t || st.fils.length) > 1 ? 's' : ''}</b><small>${b.moy ? 'moyenne ' + scT(b.moy) : 'Mes temps'}</small>`; aff(); }
+  function aff() {
+    const m = now(), t = tot(), n = st.fils.length, fini = t && n >= t, bar = q('.sc-bar'), k = m > SC_MAX ? 'rouge' : m > SC_MAX * .75 ? 'orange' : m ? 'vert' : '';
+    if (bar.dataset.k !== k) bar.dataset.k = k; bar.classList.toggle('stop', !st.t0);
+    q('.sc-n').textContent = (fini ? 'Terminé' : 'Fil ' + (n + 1)) + (!st.t0 && m ? ' · pause' : ''); q('.sc-time').textContent = scT(m);
+    const al = k === 'rouge' ? 'Plus de 6 min : accélérez !' : k === 'orange' ? 'Terminez ce fil : 6 min maximum' : ''; if (q('.sc-al').textContent !== al) q('.sc-al').textContent = al;
+    const g = q('[data-a=go]'), gt = st.t0 ? '⏸ Pause' : m ? '▶ Reprendre' : '▶ Démarrer'; if (g.textContent !== gt) g.textContent = gt; g.classList.toggle('sc-go', !st.t0);
+  }
+  function bat() { if (!st || trou()) return; const m = now(); if (st.t0 && m > SC_MAX && bat.f !== st.fils.length) { if (m < SC_MAX + 5000) son(); bat.f = st.fils.length; } if (m <= SC_MAX) bat.f = -1; aff(); if (st.t0 && Date.now() - lastSave > 5000) save(); }
+  const vis = () => { if (!document.hidden && st) { if (!trou() && st.t0) veille(true); aff(); } };
+  const ro = new ResizeObserver(() => { if (!st || !q('.sc-vue')) return; const z = V.s <= fit * 1.02; if (z) cadre(); else pose(); });
+  function fin() {
+    if (dead) return; if (st) { pause(); save(); } dead = true; clearInterval(tick); clearTimeout(msg.t); veille(false); ro.disconnect(); document.removeEventListener('visibilitychange', vis); if (document.fullscreenElement === el) document.exitFullscreen().catch(() => {}); if (ac) ac.close().catch(() => {}); el.remove(); scCur = null; document.body.classList.remove('sc-on'); showHome();
+  }
+  document.addEventListener('visibilitychange', vis); ro.observe(el); document.body.classList.add('sc-on'); scCur = { fin };
+  role ? vue() : choix();
+}
+
 var PARTS = [
   {n:0, t:'Symboles', d:'Symboles à savoir par cœur, 5 par activité, du plus courant au plus complexe. Dessinez sur la grille (1 carreau = 5 mm), puis donnez le repère et les numéros de bornes. Entraînement libre ; pendant un créneau planifié par le professeur, l\'activité devient une évaluation notée.', ids:['sym-1','sym-2','sym-3','sym-4']},
   {n:1, t:'Câblage de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','ex10','ex11','ex12','ex13','ex14','ex15','ex16','ex17']},
@@ -4507,6 +4719,7 @@ var PARTS = [
   {n:6, t:'Sécurité électrique', d:'', ids:[]},
   {n:7, t:'Électrotechnique', d:'À faire avec la leçon du cours ouverte : on vient ici pour répondre, calculer et se corriger.', ids:[1,2,3,4,5,6,7,8,9,10,11,14,15,16,17,18,20].map(n=>'qz-etk'+n)},
   {n:8, t:'Mise en service', d:'Comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
+  {n:10, t:'Schémas de câblage', d:'Câblez votre armoire avec le schéma en grand : surlignez chaque fil câblé et suivez votre temps. Objectif : 6 minutes au maximum par fil.', ids:["sc-pompage","sc-arrosage","sc-levage","sc-levsecu","sc-convoyeur"]},
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl','e2-ccf','evsym1','evsym2','evsym3']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
@@ -4517,8 +4730,9 @@ var PARTS_QCM = {"habitat":["qcm-1mq6nrg2","qcm-1hn0vfio"],"tertiaire":["qcm-1rb
 var QCM_SUBS = [{k:'habitat', t:'Habitat'}, {k:'tertiaire', t:'Tertiaire', grp:[['Centrale anti-intrusion', 1, 7], ['Système de sécurité incendie', 8, 13], ['Éclairage de sécurité', 14, 16]]}, {k:'industrie', t:'Industrie'}, {k:'techno', t:'Technologie'}, {k:'symboles', t:'Symboles'}, {k:'mes', t:'Mise en service'}, {k:'electro', t:'Électrotechnique'}, {k:'systeme', t:'Système'}];
 var hmOpen = {};
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
-function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)).filter(Boolean) : CUSTOM.slice(); }
+function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)||scFind(id)).filter(Boolean) : CUSTOM.slice(); }
 function exState(e){
+  if(e.schem) return scState(e);
   const st=store[e.id]||{};
   if(e.libre && !(st.done && !st.done.libre)){ const x=examState(e); if(x.fin) return {cls:'cur', txt:`Évaluation ouverte jusqu'à ${fmtHour(x.fin)}`}; if(x.next) return {cls:'', txt:`Entraînement · évaluation ${fmtWhen(x.next.d)}`}; return st.done ? {cls:'', txt:`Entraînement : ${fmtNote(st.done.note)}/20`} : {cls:'', txt:'Entraînement libre'}; }
   if(st.done) return {cls:'done', txt:`Terminé aujourd'hui · ${fmtNote(st.done.note)}/20`};
@@ -4558,7 +4772,7 @@ function renderHome(){
     const nf=e=>+(String(e.title).match(/\bF(\d+)\b/)||[])[1]||0, G=u.grp.map(([t, a, b], i)=>({t, k:u.k+i, L:L.filter(e=>nf(e)>=a && nf(e)<=b)})), rest=L.filter(e=>!G.some(g=>g.L.includes(e)));
     return `<div class="hm-subs hm-grps">${G.filter(g=>g.L.length).map(g=>`<details class="hm-sub" name="hm-grp" data-sub="${g.k}"${hmOpen[g.k] ?? evs(g.L) ? ' open' : ''}><summary><span class="hm-h">${esc(g.t)}</span>${evs(g.L)?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${g.L.length} QCM</span></summary><div class="hm-list">${g.L.map(btn).join('')}</div></details>`).join('')}${rest.length ? `<div class="hm-list">${rest.map(btn).join('')}</div>` : ''}</div>`;
   }
-  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
+  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?'<span class="hm-k">Armoire à câbler</span>':e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
   h+=`</div></div>`;
   box.innerHTML=h;
   perHomeBind(box);
@@ -4827,7 +5041,7 @@ function perSegs(S, it){
   for(let k=it.a; k<it.a+it.n; k++){ const x=S[k]; if(!x){ out.push({s:-1}); break; } const l=out[out.length-1]; if(l && l.s===x.s && l.m2===x.m) l.m2=x.e; else out.push({s:x.s, m1:x.m, m2:x.e}); }
   return out;
 }
-const perExo = id => id && ALL().find(e=>e.id===id);
+const perExo = id => id && (ALL().find(e=>e.id===id) || scFind(id));
 /** Activités d'une étape : plusieurs identifiants séparés par des virgules. */
 const perExos = v => String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
 const perPill = (e, txt) => `<span class="pv-pill" style="--c:${perTy(e).c}">${esc(txt || perTy(e).t)}</span>`;
@@ -5125,7 +5339,7 @@ var PER_SOUS = {'4fonctions': [
   ['Modules logiques', ['qz-ti10','qz-ti11','qz-ti12']],
   ['Automates : ladder et SFC', ['qz-ti16','qz-ti17','qz-ti18','qz-ti19']]]};
 function perThemes(){
-  const all=ALL(), out=[], seen=new Set();
+  const all=[...ALL(), ...SCHEMS], out=[], seen=new Set();
   /* la fiche d'abord, puis ses applications */
   const add=(k, t, ids)=>{ const L=all.filter(e=>!seen.has(e.id) && ids.includes(e.parent||e.id)); L.forEach(e=>seen.add(e.id));
     const pos=e=>ids.indexOf(e.parent||e.id); L.sort((a,b)=>pos(a)-pos(b) || (a.parent?1:0)-(b.parent?1:0) || L.indexOf(a)-L.indexOf(b));
