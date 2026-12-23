@@ -785,7 +785,7 @@ body.quiz #cgBox{display:none}
 @media (min-width:900px){.des:has(.ed){display:grid;grid-template-columns:154px minmax(0,1fr);column-gap:10px;align-items:start}.des:has(.ed)>*{grid-column:2}.des:has(.ed)>.des-o{grid-column:1/-1}.des:has(.ed)>.des-p{grid-column:1;grid-row:2/5;align-content:start}}
 .des-r input[type=text][data-dr]{width:5.2em;min-width:0}.des-r input[data-dt]{width:min(100%,18em)}
 /* exemple de compte rendu de maintenance */
-.mx .spacer{flex:1}.mx-ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mx .spacer{flex:1}.mx-ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--p,50%)) minmax(0,1fr)}
 .mx-s{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--surface)}.mx-b{display:flex;gap:6px;padding:8px}.mx-b button{flex:1;font:inherit;font-weight:700;padding:6px;min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.mx-b small{display:block;font-weight:400}.mx-b button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .mx-d{flex:1;min-height:0;background:#fff}.mx-d svg{display:block;width:100%;height:100%}.mx-x{margin:0;padding:10px 14px;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
 .mx-r{overflow:auto;padding:14px 18px 40px;font-size:15px;line-height:1.45}.mx-r h1{font-size:21px;margin:0 0 8px}.mx-r h2{font-size:17px;margin:20px 0 6px;padding:5px 10px;border-radius:6px;background:var(--accent-soft)}.mx-r h3{font-size:15px;margin:12px 0 4px}.mx-r p,.mx-r ul{margin:5px 0}
@@ -795,7 +795,13 @@ body.quiz #cgBox{display:none}
 .mx-t{font-size:14px}.mx-r .mx-t{min-width:540px}.mx-r .mx-t td,.mx-r .mx-t th{padding:6px}.mx-t td:nth-child(n+3){white-space:nowrap}
 .mx-d{touch-action:none;cursor:grab;overflow:hidden}.mx-b{gap:4px}.mx-b small{font-size:11px;line-height:1.15}.mx-z{display:flex;gap:4px;padding:5px 8px;border-top:1px solid var(--line)}.mx-z button{font:inherit;font-size:14px;min-height:34px;min-width:38px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 .mx-nv{display:flex;justify-content:space-between;align-items:center;padding:0 10px 8px}.mx-l{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:5px 0;padding:8px 12px;font:inherit;text-align:left;border:1px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--ink);cursor:pointer}.mx-l i{font-size:12px;color:var(--accent);white-space:nowrap}.mx-l.on{background:var(--accent);color:#fff}.mx-l.on i{color:#fff}.mx-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 6px}
-@media (max-width:860px){.mx-b small{display:none}.mx-b button{min-height:34px}.mx-d{height:36vh}.mx-z{padding:3px 8px}.mx-x{max-height:15vh;overflow:auto}.mx-nv{padding:0 8px 5px}}
+@media (max-width:860px){.mx-b small{display:none}.mx-b button{min-height:34px}.mx-d{height:var(--h,36vh)}.mx-z{padding:3px 8px}.mx-x{max-height:15vh;overflow:auto}.mx-nv{padding:0 8px 5px}}
+
+/* séparation déplaçable */
+.mx-s{position:relative;z-index:2;min-width:0}.mx-sp{position:absolute;top:0;bottom:0;right:-11px;width:22px;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center;z-index:3}.mx-sp::before{content:'';position:absolute;top:0;bottom:0;left:9px;width:3px;background:transparent}
+.mx-sp i{position:relative;width:12px;height:54px;border-radius:7px;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}.mx-sp i::after{content:'';position:absolute;inset:15px 4px;border:solid #fff;border-width:0 1.5px}.mx-sp:hover::before,.mx-sp.on::before,.mx-sp:focus-visible::before{background:var(--accent)}.mx-sp:focus{outline:0}
+.mx-r{padding-left:22px}
+@media (max-width:860px){.mx-s{position:sticky}.mx-sp{position:relative;inset:auto;width:100%;height:24px;cursor:row-resize;border-top:1px solid var(--line)}.mx-sp::before{inset:auto 0 0;width:auto;height:3px}.mx-sp i{width:64px;height:12px}.mx-sp i::after{inset:4px 20px;border-width:1.5px 0}.mx-r{padding-left:12px}}
 /* lecture de schéma : tableau de fonctionnement */
 .lc-lg{display:flex;flex-wrap:wrap;gap:3px 14px;padding:0 10px 6px;font-size:13px}.lc-lg i{display:inline-block;width:22px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle}.lc-lg .lc-of{background:repeating-linear-gradient(90deg,#6b7280 0 4px,transparent 4px 8px)}
 .lc .mx-x{min-height:96px}.lc [hidden]{display:none!important}
@@ -805,7 +811,7 @@ body.quiz #cgBox{display:none}
 .lc-a{font:inherit;text-align:left;border:0;background:none;color:var(--ink);padding:4px 0}button.lc-a{cursor:pointer}button.lc-a:hover{color:var(--accent)}.lc-c{display:flex;align-items:center;justify-content:center;gap:3px;min-height:42px;font:inherit;font-size:18px;font-weight:700;border-radius:6px}.lc-c.v{color:var(--ok)}.lc-c.x{color:#d42020;background:#d4202018}.lc-c.x s{font-weight:400;font-size:15px;opacity:.75}
 button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(--ink);cursor:pointer;padding:0}.lc-l.cur,.lc-l.on{background:var(--accent-soft)}.lc-v{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0}.lc-v .btn{min-height:44px}.lc-v span{flex:1;min-width:220px;color:var(--muted);font-size:14px}.lc-f{margin-top:14px}
 @media (max-width:1180px){.lc-h,.lc-l{grid-template-columns:repeat(var(--n,8),minmax(0,1fr))}.lc-a,.lc-h>span{grid-column:1/-1}.lc-h>span{display:none}}
-@media (max-width:860px){.lc-h{position:static}.lc .mx-x{min-height:0;max-height:17vh}.lc-lg{font-size:12px;gap:1px 10px;padding-bottom:3px}.lc .mx-d{height:32vh}}
+@media (max-width:860px){.lc-h{position:static}.lc .mx-x{min-height:0;max-height:17vh}.lc-lg{font-size:12px;gap:1px 10px;padding-bottom:3px}.lc .mx-d{height:var(--h,32vh)}}
 .lc .lc-l .lc-a{font-size:15px}
 @media (max-width:860px){.lc-c{flex-wrap:wrap;align-content:center;gap:0 3px;min-height:52px}.lc-c::before{content:attr(data-n);flex:0 0 100%;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}}
 
@@ -813,7 +819,7 @@ button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(-
 .lc-bat{animation:lcBat 1.4s steps(1) infinite}@keyframes lcBat{0%{opacity:1}50%{opacity:.12}}@media (prefers-reduced-motion:reduce){.lc-bat{animation:none}}
 /* plus de 9 appareils : l'action passe au-dessus des cases */
 .lc-gr .lc-h,.lc-gr .lc-l{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.lc-gr .lc-a{grid-column:1/-1}.lc-gr .lc-h>span{display:none}.lc-gr .lc-h button{font-size:12px}
-@media (max-width:560px){.lc-gr .lc-h,.lc-gr .lc-l{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.lc.lc-7 .lc-h,.lc.lc-7 .lc-l{grid-template-columns:repeat(7,minmax(0,1fr))}.lc-7 .lc-c{flex-wrap:wrap;align-content:center;gap:0 3px;min-height:52px}.lc-7 .lc-c::before{content:attr(data-n);flex:0 0 100%;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
 /* première mise sous tension guidée */
 .ms h2{font-size:19px;margin:4px 0 10px;line-height:1.25}.ms .sc-top .spacer{flex:1}
 .ms-pg{display:flex;gap:4px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.ms-pg span{flex:1;text-align:center;font-size:13px;font-weight:700;padding:3px 0;border-radius:4px;background:var(--bg);color:var(--muted)}.ms-pg .ok{background:var(--ok-soft);color:var(--ok)}.ms-pg .on{background:var(--accent);color:var(--surface)}
@@ -5380,6 +5386,24 @@ function mxRapport(pr) {
   <p><b>Vérification du fonctionnement :</b> fonctionnement correct ☑ oui ☐ non</p><p><b>Nom et signature du ou des intervenants :</b> ${MX_V}</p>`;
 }
 SCHEMS.push(...[['mx-atu', 'Exemple 1 : compte rendu complété, arrêts d’urgence du mélangeur'], ['mx-bob', 'Exemple 2 : compte rendu complété, bobine du relais KA0 du mélangeur']].map(([id, title]) => ({ id, schem: true, exemple: true, title, d: 'Les observations et les mesures sont montrées sur les schémas du système.', roles: [], pages: [] })));
+/** Séparation déplaçable entre le schéma et le texte : largeur sur grand écran (--p, en %), hauteur du schéma sur petit écran (--h, en px). Le dessin suit la place disponible. */
+function mxSep(el, maj) {
+  const g = el.querySelector('.mx-m'), s = el.querySelector('.mx-s'), d = el.querySelector('.mx-d'), b = document.createElement('div'), K = 'atelier-separation';
+  let v = {}; try { v = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (x) {}
+  b.className = 'mx-sp'; b.tabIndex = 0; b.setAttribute('role', 'separator'); b.setAttribute('aria-label', 'Séparation entre le schéma et le tableau'); b.title = 'Glissez pour agrandir le schéma ou le tableau. Double-clic : taille normale.'; b.innerHTML = '<i></i>'; s.append(b);
+  const haut = () => getComputedStyle(g).display === 'block', borne = (x, a, z) => Math.max(a, Math.min(Math.max(a, z), x));
+  const pose = () => { const h = haut(); b.setAttribute('aria-orientation', h ? 'horizontal' : 'vertical');
+    if (v.p) g.style.setProperty('--p', borne(v.p, 30, 78) + '%'); else g.style.removeProperty('--p');
+    if (v.h && h) g.style.setProperty('--h', borne(v.h, 110, g.clientHeight - (s.offsetHeight - d.offsetHeight) - 130) + 'px'); else g.style.removeProperty('--h');
+    b.setAttribute('aria-valuenow', Math.round(h ? 100 * d.offsetHeight / Math.max(1, g.clientHeight) : v.p || 50)); if (maj) maj(); };
+  const garde = () => { try { localStorage.setItem(K, JSON.stringify(v)); } catch (x) {} };
+  const va = (x, y) => { if (haut()) v.h = borne(y - d.getBoundingClientRect().top - (s.getBoundingClientRect().bottom - d.getBoundingClientRect().bottom), 110, g.clientHeight - (s.offsetHeight - d.offsetHeight) - 130); else { const q = g.getBoundingClientRect(); v.p = borne(100 * (x - q.left) / q.width, 30, 78); } pose(); };
+  let o = null; b.onpointerdown = ev => { ev.preventDefault(); const q = b.getBoundingClientRect(); o = [ev.clientX - (q.left + q.width / 2), ev.clientY - q.bottom]; try { b.setPointerCapture(ev.pointerId); } catch (x) {} b.classList.add('on'); };
+  b.onpointermove = ev => { if (o) va(ev.clientX - o[0], ev.clientY - o[1]); }; b.onpointerup = b.onpointercancel = () => { if (o) { o = null; b.classList.remove('on'); garde(); } };
+  b.ondblclick = () => { v = {}; pose(); garde(); };
+  b.onkeydown = ev => { const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[ev.key]; if (!k) return; ev.preventDefault(); if (haut()) v.h = borne(d.offsetHeight + k * 20, 110, g.clientHeight - (s.offsetHeight - d.offsetHeight) - 130); else v.p = borne((v.p || 50) + k * 2, 30, 78); pose(); garde(); };
+  const R = new ResizeObserver(() => { if (!el.isConnected) return R.disconnect(); if (!o) pose(); }); R.observe(g); pose();
+}
 function mxOpen(e) {
   mxCharge(e.id);
   if (scCur) scCur.fin();
@@ -5402,7 +5426,7 @@ function mxOpen(e) {
   const P = new Map(); box.onpointerdown = ev => { P.set(ev.pointerId, [ev.clientX, ev.clientY]); try { box.setPointerCapture(ev.pointerId); } catch (e) {} };
   box.onpointermove = ev => { const o = P.get(ev.pointerId); if (!o) return; const n = [ev.clientX, ev.clientY], a = box.firstChild.getScreenCTM().a; if (P.size === 1) { z[0] -= (n[0] - o[0]) / a; z[1] -= (n[1] - o[1]) / a; pose(); } else { const u = [...P].find(([i]) => i !== ev.pointerId)[1], d0 = Math.hypot(o[0] - u[0], o[1] - u[1]), d1 = Math.hypot(n[0] - u[0], n[1] - u[1]); if (d0 > 10 && d1 > 10) zoom(d1 / d0, (n[0] + u[0]) / 2, (n[1] + u[1]) / 2); } P.set(ev.pointerId, n); };
   box.onpointerup = box.onpointercancel = ev => P.delete(ev.pointerId); box.addEventListener('wheel', ev => { ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
-  aff('m1'); q('[data-a=fin]').focus({ preventScroll: true });
+  mxSep(el); aff('m1'); q('[data-a=fin]').focus({ preventScroll: true });
 }
 function mxImp() {
   const o = document.getElementById('ms-print'); if (o) o.remove(); const f = document.createElement('iframe'); f.id = 'ms-print'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.append(f);
@@ -5561,6 +5585,7 @@ function lcOpen(e) {
   const P = new Map(); box.onpointerdown = ev => { P.set(ev.pointerId, [ev.clientX, ev.clientY]); try { box.setPointerCapture(ev.pointerId); } catch (x) {} };
   box.onpointermove = ev => { const o = P.get(ev.pointerId); if (!o) return; const n = [ev.clientX, ev.clientY], a = box.firstChild.getScreenCTM().a; if (P.size === 1) { z[0] -= (n[0] - o[0]) / a; z[1] -= (n[1] - o[1]) / a; pose(); } else { const u = [...P].find(([i]) => i !== ev.pointerId)[1], d0 = Math.hypot(o[0] - u[0], o[1] - u[1]), d1 = Math.hypot(n[0] - u[0], n[1] - u[1]); if (d0 > 10 && d1 > 10) zoom(d1 / d0, (n[0] + u[0]) / 2, (n[1] + u[1]) / 2); } P.set(ev.pointerId, n); };
   box.onpointerup = box.onpointercancel = ev => P.delete(ev.pointerId); box.addEventListener('wheel', ev => { ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
+  mxSep(el, () => { const W = q('.mx-r').clientWidth, n = G.C.length; el.classList.toggle('lc-gr', n > 9 || W < 200 + 46 * n); el.classList.toggle('lc-7', W < 20 + 36 * n); });
   repondre(); q('[data-a=fin]').focus({ preventScroll: true });
 }
 /* ---------- Deuxième tableau : le malaxeur, folio 005 (avec les folios 003, 004 et 007) ---------- */
