@@ -780,6 +780,15 @@ body.quiz #cgBox{display:none}
 @media print{.des-w{max-height:none;overflow:visible}}
 @media (min-width:900px){.des:has(.ed){display:grid;grid-template-columns:154px minmax(0,1fr);column-gap:10px;align-items:start}.des:has(.ed)>*{grid-column:2}.des:has(.ed)>.des-o{grid-column:1/-1}.des:has(.ed)>.des-p{grid-column:1;grid-row:2/5;align-content:start}}
 .des-r input[type=text][data-dr]{width:5.2em;min-width:0}.des-r input[data-dt]{width:min(100%,18em)}
+/* exemple de compte rendu de maintenance */
+.mx .spacer{flex:1}.mx-ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mx-s{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--surface)}.mx-b{display:flex;gap:6px;padding:8px}.mx-b button{flex:1;font:inherit;font-weight:700;padding:6px;min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}.mx-b small{display:block;font-weight:400}.mx-b button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mx-d{flex:1;min-height:0;background:#fff}.mx-d svg{display:block;width:100%;height:100%}.mx-x{margin:0;padding:10px 14px;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.mx-r{overflow:auto;padding:14px 18px 40px;font-size:15px;line-height:1.45}.mx-r h1{font-size:21px;margin:0 0 8px}.mx-r h2{font-size:17px;margin:20px 0 6px;padding:5px 10px;border-radius:6px;background:var(--accent-soft)}.mx-r h3{font-size:15px;margin:12px 0 4px}.mx-r p,.mx-r ul{margin:5px 0}
+.mx-tw{overflow-x:auto}.mx-r table{border-collapse:collapse;width:100%;margin:6px 0;background:var(--surface)}.mx-r td,.mx-r th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.mx-r th{background:var(--bg)}.mx-t{min-width:600px}.mx-t tr[data-mx]{cursor:pointer}.mx-t tr.on td{background:var(--accent-soft)}.mx-t button{font:inherit;white-space:nowrap;padding:5px 8px;border:1px solid var(--accent);border-radius:5px;background:none;color:var(--accent);cursor:pointer}
+.mx-o{color:var(--ok)}.mx-n{color:#d42020}.mx-c{padding:8px 12px;border-left:5px solid #d42020;background:var(--surface)}.mx-v{color:var(--muted)}.mx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px}.mx-k{list-style:none;padding:0}.mx-k .on{font-weight:700}
+@media (max-width:860px){.mx-m{display:block;overflow:auto}.mx-s{position:sticky;top:0;border-right:0;border-bottom:2px solid var(--line);z-index:1}.mx-b{padding:5px 8px}.mx-b button{min-height:40px;padding:3px}.mx-d{height:40vh;flex:none}.mx-x{font-size:13px;padding:6px 10px}.mx-r{overflow:visible;padding:12px}}
+.mx-t{font-size:14px}.mx-r .mx-t{min-width:540px}.mx-r .mx-t td,.mx-r .mx-t th{padding:6px}.mx-t td:nth-child(n+3){white-space:nowrap}
 /* première mise sous tension guidée */
 .ms h2{font-size:19px;margin:4px 0 10px;line-height:1.25}.ms .sc-top .spacer{flex:1}
 .ms-pg{display:flex;gap:4px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.ms-pg span{flex:1;text-align:center;font-size:13px;font-weight:700;padding:3px 0;border-radius:4px;background:var(--bg);color:var(--muted)}.ms-pg .ok{background:var(--ok-soft);color:var(--ok)}.ms-pg .on{background:var(--accent);color:var(--surface)}
@@ -1580,7 +1589,7 @@ function refreshTools(){
 const sel = () => W().find(w=>w.id===selected);
 
 function selectEx(id){
-  { const sc=typeof scFind==='function' && scFind(id); if(sc) return sc.mst ? mstOpen(sc) : scOpen(sc); }
+  { const sc=typeof scFind==='function' && scFind(id); if(sc) return sc.exemple ? mxOpen(sc) : sc.mst ? mstOpen(sc) : scOpen(sc); }
   cancelDraw(); ex = ALL().find(e=>e.id===id) || BUILTIN[0]; baseFresh(ex);
   selected=null; selCab=null; picked=null; undoStack=[]; showSol=false; lastResult=null; stale=false;
   flagged={wires:new Set(),terms:new Set()};
@@ -5241,6 +5250,79 @@ function mstOpen(e) {
   draw();
 }
 
+/* ---------- Maintenance industrielle : exemple de compte rendu complété (arrêts d'urgence du mélangeur), voltmètre placé sur le schéma ---------- */
+/* t: titre court ; n / r : bornes des cordons Com et +V ; row : ligne du tableau des tests ; ok ; dit : ce que la mesure prouve */
+const MX_T = [
+  { t: 'Test 1', n: ['Q8-N', 90, 300], r: ['Q8-2', 150, 300], v: '24 V ~', ok: 1, vm: [240, 555], row: ['Disjoncteurs Q7 et Q8, transformateur T2, fils 11 et 12', '24 V ~'], dit: 'Le voltmètre est placé à la sortie de Q8. Il affiche 24 V ~ : Q7, T2, Q8 et les fils 11 et 12 sont bons. L’alimentation n’est pas en cause.' },
+  { t: 'Test 2', n: ['KA0-A2', 420, 655], r: ['S1-1', 420, 105], v: '24 V ~', ok: 1, vm: [610, 390], row: ['Fils 82 et 77', '24 V ~'], dit: 'Le voltmètre est placé à l’entrée de la chaîne des arrêts d’urgence. Il affiche 24 V ~ : la tension arrive bien jusqu’à la borne 1 de S1, et le fil 77 est bon.' },
+  { t: 'Test 3', n: ['KA0-A2', 420, 655], r: ['S1-2', 420, 155], v: '0 V ~', ok: 0, vm: [610, 390], row: ['ATU S1 (1-2)', '24 V ~'], dit: 'Le cordon noir reste sur KA0-A2. Seul le cordon rouge passe de la borne 1 à la borne 2 de S1. Il affiche 0 V : la tension entre dans S1 mais n’en sort pas. Le bouton n’est pas enclenché, son contact NC devrait donc être fermé : il est défectueux.' },
+];
+function mxSvg(i) {
+  const T = MX_T[i], R = '#d42020', N = '#1b2330', B = '#1565c0', G = '#8b95a3', L = (d, c = N, w = 2, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+  const X = (x, y, t, o = '') => `<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="14" fill="${N}" ${o}>${t}</text>`, gr = 'font-weight="700"', fin = 'text-anchor="end"', pt = (x, y, c = N) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`;
+  const au = (y, k, nom, c) => `<g transform="translate(420 ${y}) scale(1.25)" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${desSym('au')}</g>${X(385, y + 5, k, gr + ' ' + fin)}${X(438, y + 5, nom, 'font-size="13"')}${X(408, y - 14, '1', 'font-size="12" ' + fin)}${X(408, y + 26, '2', 'font-size="12" ' + fin)}`;
+  const con = (y, a, b, up) => L(up ? `M412 ${y + 4}L420 ${y - 4}L428 ${y + 4}M412 ${y + 11}L420 ${y + 3}L428 ${y + 11}` : `M412 ${y - 4}L420 ${y + 4}L428 ${y - 4}M412 ${y + 3}L420 ${y + 11}L428 ${y + 3}`, G, 1.6) + X(404, y + 8, `${a} · ${b}`, 'font-size="13" ' + fin);
+  let s = '';
+  // alimentation 24 V, schéma simplifié
+  s += L('M90 40V62M150 40V62M90 98V128M150 98V128', N) + `<rect x="70" y="62" width="100" height="36" rx="3" fill="#fff" stroke="${N}" stroke-width="2"/>` + X(120, 85, 'Q7', gr + ' text-anchor="middle"');
+  s += L('M90 128V140H104M150 128V140H136', N) + `<circle cx="120" cy="153" r="19" fill="none" stroke="${N}" stroke-width="2"/><circle cx="120" cy="177" r="19" fill="none" stroke="${N}" stroke-width="2"/>` + X(158, 162, 'T2', gr) + X(158, 180, 'sortie 24 V ~', 'font-size="12"');
+  s += L('M103 187H90V240', B) + L('M137 187H150V240', R);
+  s += `<rect x="70" y="240" width="100" height="36" rx="3" fill="#fff" stroke="${N}" stroke-width="2"/>` + X(120, 263, 'Q8', gr + ' text-anchor="middle"') + L('M90 276V320', B) + L('M150 276V320', R) + X(82, 296, 'N', 'font-size="12" ' + fin) + X(158, 296, '2', 'font-size="12"') + X(178, 296, 'fils 11 et 12', 'font-size="12"');
+  s += L('M150 320H270V60H340', R, 2, 'stroke-dasharray="7 5"') + L('M90 320V690H340', B, 2, 'stroke-dasharray="7 5"') + X(280, 200, 'suite du circuit', 'font-size="12" fill-opacity=".7" transform="rotate(90 280 200)"');
+  // chaîne des arrêts d'urgence
+  s += L('M340 60H500', R) + pt(420, 60, R) + X(345, 52, 'fil 82', 'font-size="13"') + L('M340 690H500', B) + pt(420, 690, B) + X(345, 708, 'fil 77', 'font-size="13"') + L('M420 60V105', R);
+  s += au(130, 'S1', 'ATU ARMOIRE', N) + L('M420 155V192M420 203V235M420 285V315M420 326V352M420 363V400M420 450V486M420 497V575', G);
+  s += con(196, 'B5', '1', true) + au(260, 'S2', 'ATU PUPITRE', N) + con(318, 'B5', '2') + con(356, 'B4', '5', true);
+  s += `<rect x="332" y="376" width="216" height="98" fill="none" stroke="${N}" stroke-width="1.2" stroke-dasharray="6 4"/>` + au(425, 'S3', 'ATU P.O.', N) + con(489, 'B4', '6');
+  s += L('M420 635V690', B) + L('M420 575V590M420 620V635', G) + L('M420 620V690', B) + `<rect x="392" y="590" width="56" height="30" fill="#fff" stroke="${N}" stroke-width="2"/>` + X(385, 610, 'KA0', gr + ' ' + fin) + X(414, 586, 'A1', 'font-size="12" ' + fin) + X(414, 636, 'A2', 'font-size="12" ' + fin) + X(385, 626, 'en service', 'font-size="12" ' + fin);
+  // défaut trouvé
+  if (!T.ok) s += `<ellipse cx="419" cy="130" rx="20" ry="36" fill="#d42020" fill-opacity=".13" stroke="${R}" stroke-width="2.5"/>` + X(446, 96, 'contact NC défectueux', `${gr} style="fill:${R}" font-size="13"`);
+  // voltmètre et cordons
+  const [vx, vy] = T.vm, [, nx, ny] = T.n, [, rx, ry] = T.r;
+  const cr = i ? `M${rx} ${ry}C${rx + 130} ${ry - (i === 1 ? 20 : -5)} ${vx} ${ry + 20} ${vx} ${vy - 34}` : `M${rx} ${ry}C${rx + 60} ${ry + 5} ${vx} ${ry + 10} ${vx} ${vy - 34}`, cn = i ? `M${nx} ${ny}C${nx + 120} ${ny + 5} ${vx} ${ny - 40} ${vx} ${vy + 34}` : `M${nx} ${ny}C${nx + 10} ${vy + 100} ${vx} ${vy + 95} ${vx} ${vy + 34}`;
+  s += L(cr, '#fff', 9) + L(cr, R, 4.5) + L(cn, '#fff', 9) + L(cn, '#111', 4.5) + `<circle cx="${rx}" cy="${ry}" r="7" fill="#fff" stroke="${R}" stroke-width="4"/><circle cx="${nx}" cy="${ny}" r="7" fill="#fff" stroke="#111" stroke-width="4"/>`;
+  s += `<circle cx="${vx}" cy="${vy}" r="34" fill="#ffe9a8" stroke="${N}" stroke-width="2.5"/>` + X(vx, vy + 11, 'V', gr + ' text-anchor="middle" style="font-size:32px"') + X(vx + 9, vy - 42, '+V', `${gr} style="fill:${R}"`) + X(vx + 9, vy + 54, 'Com', gr);
+  const ax = vx + 42; s += `<rect x="${ax}" y="${vy - 21}" width="92" height="42" rx="6" fill="#20262e"/>` + X(ax + 46, vy + 8, T.v, `text-anchor="middle" ${gr} style="font-size:21px;fill:${T.ok ? '#8ff0a8' : '#ff9d9d'}"`);
+  return `<svg viewBox="20 24 740 696" role="img" aria-label="${T.t} : voltmètre entre ${T.n[0]} et ${T.r[0]}, lecture ${T.v}"><rect width="760" height="720" fill="#fff"/>${s}</svg>`;
+}
+const MX_V = '<i class="mx-v">à compléter le jour de l’intervention</i>';
+function mxRapport(cur, pr) {
+  const tb = (H, L, c = '') => `<div class="mx-tw"><table class="${c}"><thead><tr>${H.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${L.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, k = (L, on) => `<ul class="mx-k">${L.map(x => `<li${on.includes(x) ? ' class="on"' : ''}>${on.includes(x) ? '☑' : '☐'} ${x}</li>`).join('')}</ul>`;
+  return `<h1>Compte rendu de maintenance corrective : mélangeur</h1>
+  <h2>I. Mise en évidence de la panne</h2><h3>De quelle manière se manifeste la défaillance ?</h3><p>L’enclenchement du disjoncteur Q1 fonctionne correctement jusqu’au relâchement de la clé « Mise en service ».</p>
+  <h3>Que peut-on observer à ce stade ?</h3><ul><li>Voyant H01 « Présence tension » allumé.</li><li>KA0 = 0, KA1 = 1, KA2 = 0, K02 = 0, KA3 = 0, KDET = 1, KA11 = 0.</li><li>Aucun disjoncteur n’est déclenché.</li><li>Le voyant blanc de la colonne lumineuse est allumé.</li><li>Les arrêts d’urgence (ATU) ne sont pas enclenchés.</li></ul>
+  <h2>II. Recherche du circuit défaillant</h2><p>KA0 reste à 0 alors qu’aucun arrêt d’urgence n’est enclenché. Le circuit à contrôler est donc celui de la bobine KA0 : son alimentation 24 V ~, puis les contacts S1, S2 et S3 en série.</p>${pr ? '' : '<p>Le schéma est affiché avec le voltmètre. Choisissez un test pour voir où se placent les cordons.</p>'}
+  <h2>III. Tableau des différents tests effectués</h2><p>Condition des trois tests : <b>sous tension, Q1 enclenché par maintien de SA0</b>. Moyen : <b>voltmètre, position V ~</b>.</p>
+  <div class="mx-tw"><table class="mx-t"><thead><tr><th>Test</th><th>Éléments à tester</th><th>Critère</th><th>Com</th><th>+ V</th><th>Mesure</th><th>Conforme</th></tr></thead><tbody>${MX_T.map((t, i) => `<tr${pr ? '' : ` data-mx="${i}"`}${i === cur && !pr ? ' class="on"' : ''}><td>${pr ? i + 1 : `<button data-mx="${i}" aria-pressed="${i === cur}">Voir ${i + 1}</button>`}</td><td>${t.row[0]}</td><td>${t.row[1]}</td><td>${t.n[0]}</td><td>${t.r[0]}</td><td><b>${t.v}</b></td><td><b class="${t.ok ? 'mx-o' : 'mx-n'}">${t.ok ? 'Oui' : 'Non'}</b></td></tr>`).join('')}</tbody></table></div>
+  ${pr ? `<div class="mx-3">${MX_T.map((t, i) => `<figure>${mxSvg(i)}<figcaption><b>${t.t} : Com ${t.n[0]}, +V ${t.r[0]}</b><br>${t.dit}</figcaption></figure>`).join('')}</div>` : ''}
+  <p class="mx-c"><b>Cause de la panne :</b> contact NC de S1 (1-2) défectueux.</p>
+  <h2>IV. Remise en état en toute sécurité</h2>${tb(['Procédure', 'Moyens nécessaires'], [['1. Mise hors tension (séparation)', 'Appareil de sectionnement général, EPI'], ['2. Condamnation', 'Cadenas et pancarte'], ['3. Identification, vérification de l’équipement', 'Schémas'], ['4. Vérification d’absence de tension (VAT)', 'VAT testé avant et après, gants isolants vérifiés, écran facial'], ['5. Remplacement du contact NC de S1', 'Contact de même référence, outils isolés, fils repérés avant de débrancher'], ['6. Remise sous tension et essai', 'Essai de mise en service, puis essai de chaque arrêt d’urgence']])}
+  <h2>V. Compte rendu de maintenance corrective</h2>${tb(['Date', 'Heure de début', 'Heure de fin', 'Durée'], [[MX_V, MX_V, MX_V, MX_V]])}
+  ${tb(['Nom du système', 'Fonction du système', 'Circuit de l’intervention'], [['Mélangeur', 'Mélanger des produits', 'Commande 24 V ~ : chaîne des arrêts d’urgence S1, S2, S3 et relais KA0']])}
+  <h3>Objet de l’intervention</h3><p>Le système ne reste pas en service : Q1 ne tient pas quand on relâche la clé « Mise en service ».</p>
+  <div class="mx-g"><div><h3>Type de maintenance</h3>${k(['Corrective', 'Préventive conditionnelle', 'Préventive systématique', 'Amélioratrice'], ['Corrective'])}</div><div><h3>Zone d’intervention</h3>${k(['Opérative', 'Commande', 'Sécurité/protection', 'Dialogue/pupitre', 'Alimentation en énergie'], ['Commande', 'Sécurité/protection'])}</div><div><h3>Intervention à caractère</h3>${k(['Mécanique', 'Électrique', 'Hydraulique', 'Pneumatique', 'Électronique/informatique', 'Autre'], ['Électrique'])}</div></div>
+  <h3>Compte rendu du travail</h3><p>Constat : KA0 ne s’enclenche pas, alors qu’aucun arrêt d’urgence n’est enclenché. L’alimentation 24 V ~ est présente à la sortie de Q8, puis à la borne 1 de S1. Il n’y a plus de tension à la borne 2 : le contact NC de S1, sur l’armoire, reste ouvert.</p><p>Après consignation et VAT, le contact NC de S1 est remplacé par un contact identique. Après la remise sous tension, KA0 s’enclenche et le système reste en service quand on relâche la clé. L’appui sur chaque arrêt d’urgence coupe bien le système.</p>
+  <h3>Propositions d’amélioration</h3><p>Tester chaque arrêt d’urgence pendant la maintenance préventive et garder un contact NC de rechange en stock.</p>
+  <h3>Coût de l’intervention</h3>${tb(['Pièce', 'Référence', 'Coût', 'Main d’œuvre'], [['Contact NC pour arrêt d’urgence S1', 'À relever sur l’appareil en place', MX_V, 'Taux horaire × nombre d’heures']])}
+  <p><b>Vérification du fonctionnement :</b> fonctionnement correct ☑ oui ☐ non</p><p><b>Nom et signature du ou des intervenants :</b> ${MX_V}</p>`;
+}
+SCHEMS.push({ id: 'mx-atu', schem: true, exemple: true, title: 'Exemple de compte rendu complété : arrêts d’urgence du mélangeur', d: 'Trois mesures avec le voltmètre placé sur le schéma.', roles: [], pages: [] });
+function mxOpen(e) {
+  if (scCur) scCur.fin();
+  const el = document.createElement('div'); el.className = 'sc mx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', e.title);
+  let c = 0, dead = false; const fin = () => { if (dead) return; dead = true; el.remove(); scCur = null; document.body.classList.remove('sc-on'); showHome(); };
+  el.innerHTML = `<div class="sc-top"><button class="btn sm" data-a="fin">◀ Retour</button><b class="mx-ti">Exemple complété : mélangeur</b><span class="spacer"></span><button class="btn sm" data-a="imp">Imprimer</button></div><div class="mx-m"><section class="mx-s"><div class="mx-b" role="group" aria-label="Choisir un test">${MX_T.map((t, i) => `<button data-mx="${i}">${t.t}<small>${t.v}</small></button>`).join('')}</div><div class="mx-d"></div><p class="mx-x" aria-live="polite"></p></section><section class="mx-r">${mxRapport(0)}</section></div>`;
+  document.body.append(el); document.body.classList.add('sc-on'); scCur = { fin };
+  const aff = i => { c = i; el.querySelector('.mx-d').innerHTML = mxSvg(i); const T = MX_T[i]; el.querySelector('.mx-x').innerHTML = `<b>Cordon noir (Com) sur ${T.n[0]}, cordon rouge (+V) sur ${T.r[0]}.</b> ${T.dit}`; el.querySelectorAll('button[data-mx]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mx === i)); el.querySelectorAll('tr[data-mx]').forEach(r => r.classList.toggle('on', +r.dataset.mx === i)); };
+  el.onclick = ev => { const b = ev.target.closest('[data-mx]'), a = ev.target.closest('[data-a]'); if (b) aff(+b.dataset.mx); else if (a) a.dataset.a === 'fin' ? fin() : mxImp(); };
+  aff(0); el.querySelector('[data-a=fin]').focus({ preventScroll: true });
+}
+function mxImp() {
+  const o = document.getElementById('ms-print'); if (o) o.remove(); const f = document.createElement('iframe'); f.id = 'ms-print'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.append(f);
+  f.contentDocument.open(); f.contentDocument.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Exemple de compte rendu de maintenance</title><style>@page{size:A4;margin:12mm}body{font:11px Arial,sans-serif;color:#1b2330;margin:0}h1{font-size:18px;margin:0 0 6px}h2{font-size:14px;margin:12px 0 4px;padding:3px 6px;background:#dbe3ee;break-after:avoid}h3{font-size:12px;margin:8px 0 2px;break-after:avoid}p,ul{margin:3px 0}table{border-collapse:collapse;width:100%;margin:4px 0}td,th{border:1px solid #8a94a3;padding:3px 5px;text-align:left;vertical-align:top}th{background:#e8ecf2}tr,figure{break-inside:avoid}.mx-3{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0;border:1px solid #8a94a3;padding:4px}svg{width:100%}.mx-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mx-k{list-style:none;padding:0}.mx-k .on{font-weight:700}.mx-v{color:#667}</style></head><body>${mxRapport(-1, true)}</body></html>`); f.contentDocument.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} }, 300);
+}
+
 var PARTS = [
   {n:0, t:'Symboles', d:'Symboles à savoir par cœur, 5 par activité, du plus courant au plus complexe. Dessinez sur la grille (1 carreau = 5 mm), puis donnez le repère et les numéros de bornes. Entraînement libre ; pendant un créneau planifié par le professeur, l\'activité devient une évaluation notée.', ids:['sym-1','sym-2','sym-3','sym-4']},
   {n:1, t:'Câblage de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','ex10','ex11','ex12','ex13','ex14','ex15','ex16','ex17']},
@@ -5255,7 +5337,7 @@ var PARTS = [
   {n:7, t:'Électrotechnique', d:'À faire avec la leçon du cours ouverte : on vient ici pour répondre, calculer et se corriger.', ids:[1,2,3,4,5,6,7,8,9,10,11,14,15,16,17,18,20].map(n=>'qz-etk'+n)},
   {n:10, t:'Réalisations industrielles', d:'Câblez votre armoire avec le schéma en grand : surlignez chaque fil câblé et suivez votre temps. Objectif : 6 minutes au maximum par fil.', ids:["sc-pompage","sc-arrosage","sc-levage","sc-levsecu","sc-convoyeur"]},
   {n:11, t:'Mise en service', d:'Pour apprendre : commencez par les trois mises sous tension guidées (générale, transformateur, moteur), en accès libre. Ensuite, comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['mst-inv','mst-tr','mst-mot','cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
-  {n:13, t:'Maintenance industrielle', d:'Compte rendu d\'une activité de maintenance corrective, à remplir pendant le créneau donné par le professeur. Il est évalué par le professeur : C8 (diagnostiquer) et C11 (compléter les documents).', ids:['cr-maint']},
+  {n:13, t:'Maintenance industrielle', d:'Commencez par l\'exemple complété, en accès libre : il montre où placer le voltmètre. Ensuite, compte rendu d\'une activité de maintenance corrective, à remplir pendant le créneau donné par le professeur. Il est évalué par le professeur : C8 (diagnostiquer) et C11 (compléter les documents).', ids:['mx-atu','cr-maint']},
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl','e2-ccf','evsym1','evsym2','evsym3']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
@@ -5268,7 +5350,7 @@ var hmOpen = {};
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
 function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)||scFind(id)).filter(Boolean) : CUSTOM.slice(); }
 function exState(e){
-  if(e.schem) return e.mst ? msState(e) : scState(e);
+  if(e.schem) return e.exemple ? {cls:'', txt:''} : e.mst ? msState(e) : scState(e);
   const st=store[e.id]||{};
   if(e.libre && !(st.done && !st.done.libre)){ const x=examState(e); if(x.fin) return {cls:'cur', txt:`Évaluation ouverte jusqu'à ${fmtHour(x.fin)}`}; if(x.next) return {cls:'', txt:`Entraînement · évaluation ${fmtWhen(x.next.d)}`}; return st.done ? {cls:'', txt:`Entraînement : ${fmtNote(st.done.note)}/20`} : {cls:'', txt:'Entraînement libre'}; }
   if(st.done) return {cls:'done', txt:`Terminé aujourd'hui · ${fmtNote(st.done.note)}/20`};
@@ -5308,7 +5390,7 @@ function renderHome(){
     const nf=e=>+(String(e.title).match(/\bF(\d+)\b/)||[])[1]||0, G=u.grp.map(([t, a, b], i)=>({t, k:u.k+i, L:L.filter(e=>nf(e)>=a && nf(e)<=b)})), rest=L.filter(e=>!G.some(g=>g.L.includes(e)));
     return `<div class="hm-subs hm-grps">${G.filter(g=>g.L.length).map(g=>`<details class="hm-sub" name="hm-grp" data-sub="${g.k}"${hmOpen[g.k] ?? evs(g.L) ? ' open' : ''}><summary><span class="hm-h">${esc(g.t)}</span>${evs(g.L)?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${g.L.length} QCM</span></summary><div class="hm-list">${g.L.map(btn).join('')}</div></details>`).join('')}${rest.length ? `<div class="hm-list">${rest.map(btn).join('')}</div>` : ''}</div>`;
   }
-  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?('<span class="hm-k">'+(e.mst?'Méthode guidée':'Armoire à câbler')+'</span>'):e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
+  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?('<span class="hm-k">'+(e.exemple?'Exemple complété':e.mst?'Méthode guidée':'Armoire à câbler')+'</span>'):e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
   h+=`</div></div>`;
   box.innerHTML=h;
   perHomeBind(box);
