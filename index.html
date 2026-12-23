@@ -800,14 +800,20 @@ body.quiz #cgBox{display:none}
 .lc-lg{display:flex;flex-wrap:wrap;gap:3px 14px;padding:0 10px 6px;font-size:13px}.lc-lg i{display:inline-block;width:22px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle}.lc-lg .lc-of{background:repeating-linear-gradient(90deg,#6b7280 0 4px,transparent 4px 8px)}
 .lc .mx-x{min-height:96px}.lc [hidden]{display:none!important}
 .lc-new{stroke-dasharray:1;stroke-dashoffset:0;animation:lcNew 1.6s ease-in-out}@keyframes lcNew{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.lc-new{animation:none}}
-.lc-t{background:var(--surface);border:1px solid var(--line);border-radius:8px}.lc-h,.lc-l{display:grid;grid-template-columns:minmax(150px,1fr) repeat(8,42px);align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.lc-t{background:var(--surface);border:1px solid var(--line);border-radius:8px}.lc-h,.lc-l{display:grid;grid-template-columns:minmax(150px,1fr) repeat(var(--n,8),42px);align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid var(--line)}
 .lc-h{position:sticky;top:-14px;background:var(--bg);font-weight:700;z-index:1;border-radius:8px 8px 0 0}.lc-h button{font:inherit;font-size:14px;font-weight:700;min-height:38px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--accent);cursor:pointer}
 .lc-a{font:inherit;text-align:left;border:0;background:none;color:var(--ink);padding:4px 0}button.lc-a{cursor:pointer}button.lc-a:hover{color:var(--accent)}.lc-c{display:flex;align-items:center;justify-content:center;gap:3px;min-height:42px;font:inherit;font-size:18px;font-weight:700;border-radius:6px}.lc-c.v{color:var(--ok)}.lc-c.x{color:#d42020;background:#d4202018}.lc-c.x s{font-weight:400;font-size:15px;opacity:.75}
 button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(--ink);cursor:pointer;padding:0}.lc-l.cur,.lc-l.on{background:var(--accent-soft)}.lc-v{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0}.lc-v .btn{min-height:44px}.lc-v span{flex:1;min-width:220px;color:var(--muted);font-size:14px}.lc-f{margin-top:14px}
-@media (max-width:1180px){.lc-h,.lc-l{grid-template-columns:repeat(8,minmax(0,1fr))}.lc-a,.lc-h>span{grid-column:1/-1}.lc-h>span{display:none}}
+@media (max-width:1180px){.lc-h,.lc-l{grid-template-columns:repeat(var(--n,8),minmax(0,1fr))}.lc-a,.lc-h>span{grid-column:1/-1}.lc-h>span{display:none}}
 @media (max-width:860px){.lc-h{position:static}.lc .mx-x{min-height:0;max-height:17vh}.lc-lg{font-size:12px;gap:1px 10px;padding-bottom:3px}.lc .mx-d{height:32vh}}
 .lc .lc-l .lc-a{font-size:15px}
 @media (max-width:860px){.lc-c{flex-wrap:wrap;align-content:center;gap:0 3px;min-height:52px}.lc-c::before{content:attr(data-n);flex:0 0 100%;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}}
+
+.lc-h button{font-size:clamp(12px,1.6vw,14px)}.lc-c{flex-wrap:wrap}.lc-c.x s{white-space:nowrap}
+.lc-bat{animation:lcBat 1.4s steps(1) infinite}@keyframes lcBat{0%{opacity:1}50%{opacity:.12}}@media (prefers-reduced-motion:reduce){.lc-bat{animation:none}}
+/* plus de 9 appareils : l'action passe au-dessus des cases */
+.lc-gr .lc-h,.lc-gr .lc-l{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.lc-gr .lc-a{grid-column:1/-1}.lc-gr .lc-h>span{display:none}.lc-gr .lc-h button{font-size:12px}
+@media (max-width:560px){.lc-gr .lc-h,.lc-gr .lc-l{grid-template-columns:repeat(7,minmax(0,1fr))}}
 /* première mise sous tension guidée */
 .ms h2{font-size:19px;margin:4px 0 10px;line-height:1.25}.ms .sc-top .spacer{flex:1}
 .ms-pg{display:flex;gap:4px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.ms-pg span{flex:1;text-align:center;font-size:13px;font-weight:700;padding:3px 0;border-radius:4px;background:var(--bg);color:var(--muted)}.ms-pg .ok{background:var(--ok-soft);color:var(--ok)}.ms-pg .on{background:var(--accent);color:var(--surface)}
@@ -5409,9 +5415,9 @@ SCHEMS.push({ id: 'lec-melang', schem: true, lec: true, title: 'Mélangeur : tab
 const LC_C = ['H01', 'H02', 'H11', 'H12', 'K02', 'KA0', 'L', 'Q1'];
 /* où se trouve chaque appareil : folio, x, y, rayons, rôle */
 const LC_E = {
-  H01: [3, 1285, 503, 62, 34, 'voyant incolore « sous tension », entre les fils 21 et 16'], H02: [3, 1285, 616, 62, 34, 'voyant rouge « jeux de barres sous tension, porte ouverte », entre les fils 35 et 16'],
-  H11: [3, 1181, 290, 66, 36, 'voyant « pupitre sous tension », entre les fils 21 et 22'], H12: [5, 333, 1035, 62, 36, 'voyant de la partie opérative, entre les fils 77 et 82'],
-  K02: [3, 1182, 362, 44, 50, 'bobine entre les fils 21 et 22'], KA0: [5, 553, 1050, 66, 38, 'bobine du relais « en service », entre les fils 46 et 77'],
+  H01: [3, 1285, 503, 62, 34, 'voyant incolore « sous tension », entre les fils 21 et 16'], H02: [3, 1285, 616, 62, 34, 'voyant rouge « jeux de barres sous tension, porte ouverte », entre les fils 35 et 16'],
+  H11: [3, 1181, 290, 66, 36, 'voyant « pupitre sous tension », entre les fils 21 et 22'], H12: [5, 333, 1035, 62, 36, 'voyant de la partie opérative, entre les fils 77 et 82'],
+  K02: [3, 1182, 362, 44, 50, 'bobine entre les fils 21 et 22'], KA0: [5, 553, 1050, 66, 38, 'bobine du relais « en service », entre les fils 46 et 77'],
   L: [3, 737, 344, 60, 42, 'éclairage de l’armoire, commandé par le contact de porte S0 (13-14)'], Q1: [3, 240, 740, 120, 52, 'disjoncteur général des jeux de barres. Sa bobine D1-D4 est en bas du folio : sans tension sur elle, Q1 s’ouvre']
 };
 /* fils : [folio, couleur (p phase, n neutre, r 24 V, b 0 V), tracé, condition] dans le sens du courant */
@@ -5437,7 +5443,7 @@ const LC_N = [
   [5, 'b', 'M260 463V1035H319M260 717H479V1125H1047V1063M260 772H195V840M553 1125V1063M653 1125V940M763 1125V1063M255 467H230V418M285 418H200V478', s => s.q1],
   [5, 'r', 'M553 150V1038', s => s.q1 && !s.atu], [5, 'r', 'M763 330V755M763 702H972V760', s => s.q1 && s.ka0]
 ];
-const LC_K = { p: ['#000', .42], n: ['#35c3ff', .62], r: ['#f01818', .5], b: ['#1257d6', .5] };
+const LC_K = { p: ['#000', .42], n: ['#35c3ff', .62], r: ['#f01818', .5], b: ['#1257d6', .5], v: ['#ff8a00', .55] };
 const LC_0 = { q0: 0, k02: 0, door: 0, s10: 0, cart: 1, s11: 0, atu: 0, sa0: 0, q1: 0, ka0: 0 };
 const LC_ZC = [600, 60, 1230, 1100], LC_ZP = [20, 30, 860, 1080], LC_Z5 = [130, 20, 960, 1140];
 /* remise en service : trois étapes communes aux lignes 4, 7, 10 et 15 */
@@ -5459,21 +5465,21 @@ const LC_L = [
     [3, LC_ZC, {}, 'L’autre contact de S0, 21-22, s’ouvre dans le circuit de la bobine de Q1. Rien ne change pour le reste, car SA0 et KA0 étaient déjà ouverts.']]],
   ['Actionner S10', [
     [3, LC_ZC, { s10: 1 }, 'S10 est la clé qui permet de travailler porte ouverte. Son contact entre les fils 33 et 28 remplace le contact de porte S0. Son autre contact, vers H02, se ferme aussi. Mais les fils 33 et 34 n’ont pas encore de tension : rien ne change dans le tableau.']]],
-  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10 (car S0 est ouvert), les contacts S02 et S01 des carters', LC_H2)],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10 (car S0 est ouvert), les contacts S02 et S01 des carters', LC_H2)],
   ['Repositionner S10 sur 0', [
     [3, LC_ZC, { s10: 0 }, 'S10 s’ouvre. La porte est toujours ouverte, donc S0 (21-22) est ouvert aussi : le courant ne passe plus du fil 33 au fil 28. La bobine de Q1 n’est plus alimentée. H02 s’éteint.'],
     [3, null, { q1: 0, ka0: 0 }, 'Sans tension sur sa bobine, Q1 s’ouvre. Les jeux de barres et le fil 34 ne sont plus alimentés. L reste allumé : la porte est ouverte et son circuit est pris avant Q1.'],
     [5, LC_Z5, {}, 'Plus de tension sur L11 et L12, donc plus de 24 V entre 82 et 77 : H12 s’éteint et KA0 retombe.']]],
   ['Actionner S10', [
     [3, LC_ZC, { s10: 1 }, 'S10 se ferme de nouveau, mais KA0 est retombé et SA0 est ouvert : le fil 33 n’a pas de tension. Q1 reste ouvert, donc le fil 34 non plus : H02 reste éteint. Une remise en service volontaire est obligatoire.']]],
-  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, les contacts S02 et S01 des carters', LC_H2)],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, les contacts S02 et S01 des carters', LC_H2)],
   ['Enlever un carter : S01 et S02 sont libérés', [
     [3, LC_ZC, { cart: 0 }, 'S01 et S02 surveillent le carter. Libérés, leurs contacts 13-14 s’ouvrent. S11 est ouvert aussi : le courant ne va plus du fil 30 au fil 19. La bobine de Q1 n’est plus alimentée.'],
     [3, null, { q1: 0, ka0: 0 }, 'Q1 s’ouvre : plus de jeux de barres, plus de fil 34, donc H02 s’éteint. L reste allumé, la porte est ouverte.'],
     [5, LC_Z5, {}, 'T2 n’est plus alimenté : H12 s’éteint et KA0 retombe.']]],
-  ['Actionner S11 « maintenance PO »', [
+  ['Actionner S11 « maintenance PO »', [
     [3, LC_ZC, { s11: 1 }, 'S11 (3-4) remplace les contacts S01 et S02 : il relie les fils 30 et 19. Le chemin vers la bobine est prêt, mais le fil 33 n’a pas de tension, car SA0 et KA0 sont ouverts. Rien ne change dans le tableau.']]],
-  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, S11 (car S01 et S02 sont ouverts)', LC_H2)],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, S11 (car S01 et S02 sont ouverts)', LC_H2)],
   ['Replacer le carter, puis repositionner S11 sur 0', [
     [3, LC_ZC, { cart: 1 }, 'Le carter est en place : S01 et S02 (13-14) se referment. Le courant a maintenant deux chemins entre les fils 30 et 19.'],
     [3, LC_ZC, { s11: 0 }, 'S11 s’ouvre, mais S01 et S02 laissent passer le courant. La bobine de Q1 n’a jamais été coupée : rien ne change. L’ordre est important : d’abord le carter, ensuite S11.']]],
@@ -5482,7 +5488,7 @@ const LC_L = [
     [3, LC_ZC, {}, 'Le contact 13-14 de KA0 s’ouvre : plus d’automaintien. Le fil 33 et la bobine de Q1 ne sont plus alimentés.'],
     [3, null, { q1: 0 }, 'Q1 s’ouvre : H02 s’éteint, les jeux de barres sont hors tension. L reste allumé, car son circuit est pris avant Q1. Attention : l’amont de Q1 est toujours sous tension.'],
     [5, LC_Z5, {}, 'T2 n’est plus alimenté : H12 s’éteint.']]],
-  ['Fermeture de Q1 et SA0 « mise en service » (arrêt d’urgence toujours enclenché)', [
+  ['Fermeture de Q1 et SA0 « mise en service » (arrêt d’urgence toujours enclenché)', [
     [3, LC_ZC, { sa0: 1, q1: 1 }, 'Clé SA0 maintenue, la bobine de Q1 est alimentée et Q1 peut se fermer un court instant.'],
     [5, LC_Z5, {}, 'Le 24 V revient sur le fil 82, mais l’arrêt d’urgence S1 est ouvert : KA0 ne peut pas s’enclencher.'],
     [3, null, { sa0: 0, q1: 0 }, 'On relâche SA0. KA0 (13-14) est ouvert : pas d’automaintien. La bobine de Q1 n’est plus alimentée et Q1 s’ouvre aussitôt. La mise en service est impossible, le système est protégé.'],
@@ -5490,13 +5496,12 @@ const LC_L = [
   ['Déverrouiller l’arrêt d’urgence', [
     [5, LC_Z5, { atu: 0 }, 'Le contact de l’arrêt d’urgence se referme, mais le fil 82 n’a pas de tension car Q1 est ouvert. KA0 reste à 0.'],
     [3, LC_ZC, {}, 'SA0 et KA0 sont ouverts : la bobine de Q1 n’est pas alimentée. Déverrouiller un arrêt d’urgence ne doit jamais remettre la machine en service : il faut une action volontaire.']]],
-  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, les contacts S02 et S01 des carters', LC_H2)]
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, les contacts S02 et S01 des carters', LC_H2)]
 ];
 /** État des huit appareils. */
 const lcVal = s => { const q = +!!s.q1; return [+!!s.k02, +(q && s.s10), +!!s.q0, q, +!!s.q0, +(q && s.ka0), +(s.q0 && s.door), q].map(Number); };
-/* états avant et après chaque étape */
-const LC_S = (() => { let s = { ...LC_0 }; return LC_L.map(([, P]) => P.map(p => { const a = s; s = { ...s, ...p[2] }; return [a, s]; })); })();
-const LC_R = LC_S.map(P => lcVal(P[P.length - 1][1]));
+/* une activité : S = états avant et après chaque étape, R = réponses calculées */
+const LC_G = {}, lcCfg = g => { let s = { ...g.s0 }; g.S = g.L.map(([, P]) => P.map(p => { const a = s; s = { ...s, ...p[2] }; return [a, s]; })); g.R = g.S.map(P => g.val(P[P.length - 1][1])); g.T = g.L.length * g.C.length; return g; };
 /** Pourquoi cet appareil est à 0 ou à 1, en une phrase. */
 function lcPourquoi(c, s) {
   const v = lcVal(s)[LC_C.indexOf(c)];
@@ -5505,48 +5510,52 @@ function lcPourquoi(c, s) {
     KA0: v ? 'le fil 82 est sous tension et S1, S2, S3 laissent passer le courant.' : s.atu ? 'un arrêt d’urgence est enclenché et Q1 est ouvert.' : 'Q1 est ouvert, le fil 82 n’a pas de tension.', L: v ? 'la porte est ouverte, S0 (13-14) est fermé. Ce circuit est pris avant Q1.' : 'la porte est fermée, S0 (13-14) est ouvert.',
     Q1: v ? 'sa bobine D1-D4 est alimentée par KA0 (automaintien), la porte ou S10, et les carters ou S11.' : !(s.sa0 || s.ka0) ? 'sa bobine D1-D4 n’est pas alimentée : ni SA0 ni KA0 ne laissent passer le 24 V.' : 'sa bobine D1-D4 n’est pas alimentée.' }[c];
 }
-function lcSvg(f, a, s, loc) {
-  const F = MX_F[f]; let h = ''; const N = LC_N.filter(n => n[0] === f);
-  for (const k of ['p', 'n', 'r', 'b']) { const on = N.filter(n => n[1] === k && n[3](s)); h += `<g class="lc-g" data-lc="${k}" fill="none" stroke="${LC_K[k][0]}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="${LC_K[k][1]}">${on.map(n => `<path d="${n[2]}"${a && !n[3](a) ? ' pathLength="1" class="lc-new"' : ''}/>`).join('')}</g>`; }
+function lcSvg(G, f, a, s, loc) {
+  const F = MX_F[f]; let h = ''; const N = G.N.filter(n => n[0] === f);
+  for (const k of ['p', 'n', 'r', 'b', 'v']) { const on = N.filter(n => n[1] === k && n[3](s)); h += `<g class="lc-g" data-lc="${k}" fill="none" stroke="${LC_K[k][0]}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="${LC_K[k][1]}">${on.map(n => `<path d="${n[2]}"${n[3](s) === 2 ? ' class="lc-bat"' : a && !n[3](a) ? ' pathLength="1" class="lc-new"' : ''}/>`).join('')}</g>`; }
   if (a) h += `<g fill="none" stroke="#6b7280" stroke-width="9" stroke-dasharray="3 17" stroke-linecap="round" opacity=".75" class="lc-off">${N.filter(n => n[3](a) && !n[3](s)).map(n => `<path d="${n[2]}"/>`).join('')}</g>`;
-  const E = loc && LC_E[loc]; if (E && E[0] === f) h += `<ellipse class="lc-loc" cx="${E[1]}" cy="${E[2]}" rx="${E[3]}" ry="${E[4]}" fill="#ffb300" fill-opacity=".15" stroke="#d98200" stroke-width="6"/>` + (loc === 'Q1' ? '<ellipse class="lc-loc" cx="687" cy="1062" rx="70" ry="36" fill="#ffb300" fill-opacity=".15" stroke="#d98200" stroke-width="6"/>' : '');
+  const E = loc && G.E[loc]; if (E && E[0] === f) h += `<ellipse class="lc-loc" cx="${E[1]}" cy="${E[2]}" rx="${E[3]}" ry="${E[4]}" fill="#ffb300" fill-opacity=".15" stroke="#d98200" stroke-width="6"/>` + (loc === 'Q1' ? '<ellipse class="lc-loc" cx="687" cy="1062" rx="70" ry="36" fill="#ffb300" fill-opacity=".15" stroke="#d98200" stroke-width="6"/>' : '');
   return `<svg viewBox="0 0 2000 ${F[1]}" role="img" aria-label="Folio 00${f}, circuits surlignés"><image href="${F[0]}" width="2000" height="${F[1]}"/>${h}</svg>`;
 }
-const lcKey = () => storeKey() + ':lec:melang';
-const lcRead = () => { try { const s = JSON.parse(localStorage.getItem(lcKey()) || 'null'); if (s && Array.isArray(s.r) && s.r.length <= LC_L.length) return s; } catch (e) {} return null; };
-const lcNote = r => { let n = 0; r.forEach((x, i) => x.forEach((v, j) => { n += v === LC_R[i][j]; })); return n; };
-function lcState() { const s = lcRead(); if (!s || !s.r.length) return { cls: '', txt: '' }; const n = s.r.length; return n >= LC_L.length ? { cls: 'done', txt: `Terminé · ${lcNote(s.r)} / 120` } : { cls: 'cur', txt: `En cours · ligne ${n + 1} sur ${LC_L.length}` }; }
+LC_G['lec-melang'] = lcCfg({ key: 'melang', F: [3, 5], f0: 3, C: LC_C, E: LC_E, N: LC_N, L: LC_L, s0: LC_0, val: lcVal, pq: lcPourquoi, V: {},
+  dep: 'Le schéma est au départ : Q0 est ouvert. Complétez la ligne 1.',
+  intro: '1 = alimenté, allumé, enclenché ou fermé. 0 = au repos, éteint ou ouvert. Donnez l’état <b>à la fin de l’action</b>, clé SA0 relâchée. Q4, Q5, Q6, Q7, Q8 et Q10 sont fermés. Au départ, le carter est en place, S10 et S11 sont sur 0 et les arrêts d’urgence sont déverrouillés.',
+  aide: 'Touchez une case pour choisir 1 ou 0. Touchez un repère (H01, H02…) pour le trouver sur le schéma.' });
+const lcKey = G => storeKey() + ':lec:' + G.key;
+const lcRead = G => { try { const s = JSON.parse(localStorage.getItem(lcKey(G)) || 'null'); if (s && Array.isArray(s.r) && s.r.length <= G.L.length) return s; } catch (e) {} return null; };
+const lcNote = (G, r) => { let n = 0; r.forEach((x, i) => x.forEach((v, j) => { n += v === G.R[i][j]; })); return n; };
+function lcState(e) { const G = LC_G[e.id], s = lcRead(G); if (!s || !s.r.length) return { cls: '', txt: '' }; const n = s.r.length; return n >= G.L.length ? { cls: 'done', txt: `Terminé · ${lcNote(G, s.r)} / ${G.T}` } : { cls: 'cur', txt: `En cours · ligne ${n + 1} sur ${G.L.length}` }; }
 function lcOpen(e) {
-  if (scCur) scCur.fin();
-  const el = document.createElement('div'); el.className = 'sc mx lc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', e.title);
-  let S = lcRead() || { r: [], c: [] }, li = 0, st = -1, f = 3, z = null, loc = '', dead = false;   // li : ligne montrée ; st : étape, -1 = réponse en cours
-  const fin = () => { if (dead) return; dead = true; el.remove(); scCur = null; document.body.classList.remove('sc-on'); showHome(); }, save = () => { try { localStorage.setItem(lcKey(), JSON.stringify(S)); } catch (x) {} };
-  el.innerHTML = `<div class="sc-top"><button class="btn sm" data-a="fin">◀ Retour</button><b class="mx-ti">${e.title}</b><span class="spacer"></span><button class="btn sm" data-a="raz">Recommencer</button></div><div class="mx-m"><section class="mx-s"><div class="mx-b" role="group" aria-label="Schémas">${[3, 5].map(n => `<button data-f="${n}">Folio 00${n}<small>${MX_F[n][2]}</small></button>`).join('')}</div><div class="lc-lg"><span><i style="background:#777"></i>Phase</span><span><i style="background:#7fd9ff"></i>Neutre</span><span><i style="background:#f77"></i>24 V ~</span><span><i style="background:#6f9bea"></i>0 V</span><span><i class="lc-of"></i>Vient d’être coupé</span></div><div class="mx-d"></div><div class="mx-z"><button data-a="moins" aria-label="Réduire">−</button><button data-a="plus" aria-label="Agrandir">+</button><button data-a="tout">Folio entier</button><button data-a="rejoue">Revoir</button></div><div class="mx-x" aria-live="polite"></div><div class="mx-nv"><button class="btn sm" data-a="prec">◀ Précédent</button><span></span><button class="btn sm primary" data-a="suiv">Suivant ▶</button></div></section><section class="mx-r"></section></div>`;
+  const G = LC_G[e.id]; if (scCur) scCur.fin();
+  const el = document.createElement('div'); el.className = 'sc mx lc' + (G.C.length > 9 ? ' lc-gr' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', e.title); el.style.setProperty('--n', G.C.length);
+  let S = lcRead(G) || { r: [], c: [] }, li = 0, st = -1, f = G.f0, z = null, loc = '', dead = false;   // li : ligne montrée ; st : étape, -1 = réponse en cours
+  const fin = () => { if (dead) return; dead = true; el.remove(); scCur = null; document.body.classList.remove('sc-on'); showHome(); }, save = () => { try { localStorage.setItem(lcKey(G), JSON.stringify(S)); } catch (x) {} };
+  el.innerHTML = `<div class="sc-top"><button class="btn sm" data-a="fin">◀ Retour</button><b class="mx-ti">${e.title}</b><span class="spacer"></span><button class="btn sm" data-a="raz">Recommencer</button></div><div class="mx-m"><section class="mx-s"><div class="mx-b" role="group" aria-label="Schémas">${G.F.map(n => `<button data-f="${n}">Folio 00${n}<small>${MX_F[n][2]}</small></button>`).join('')}</div><div class="lc-lg"><span><i style="background:#777"></i>Phase</span><span><i style="background:#7fd9ff"></i>Neutre</span><span><i style="background:#f77"></i>24 V ~</span><span><i style="background:#6f9bea"></i>0 V</span>${G.F.includes(4) ? '<span><i style="background:#ffb867"></i>24 V du variateur</span>' : ''}<span><i class="lc-of"></i>Vient d’être coupé</span></div><div class="mx-d"></div><div class="mx-z"><button data-a="moins" aria-label="Réduire">−</button><button data-a="plus" aria-label="Agrandir">+</button><button data-a="tout">Folio entier</button><button data-a="rejoue">Revoir</button></div><div class="mx-x" aria-live="polite"></div><div class="mx-nv"><button class="btn sm" data-a="prec">◀ Précédent</button><span></span><button class="btn sm primary" data-a="suiv">Suivant ▶</button></div></section><section class="mx-r"></section></div>`;
   document.body.append(el); document.body.classList.add('sc-on'); scCur = { fin };
-  const q = s => el.querySelector(s), box = q('.mx-d'), plein = () => [0, 0, 2000, MX_F[f][1]], der = n => LC_S[n][LC_S[n].length - 1][1], avant = () => li ? der(li - 1) : LC_0;
+  const q = s => el.querySelector(s), box = q('.mx-d'), plein = () => [0, 0, 2000, MX_F[f][1]], der = n => G.S[n][G.S[n].length - 1][1], avant = () => S.r.length >= G.L.length ? der(G.L.length - 1) : li ? der(li - 1) : G.s0;
   const pose = () => { const [x, y, w, h] = z, H = MX_F[f][1]; z = [Math.max(-w / 2, Math.min(2000 - w / 2, x)), Math.max(-h / 2, Math.min(H - h / 2, y)), w, h]; box.firstChild.setAttribute('viewBox', z.map(v => v.toFixed(1)).join(' ')); };
-  const dessin = zone => { const p = st >= 0 && LC_S[li][st]; box.innerHTML = lcSvg(f, p ? p[0] : null, p ? p[1] : avant(), loc); z = (zone || plein()).slice(); pose(); el.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === f)); };
-  const texte = () => { const P = LC_L[li][1], n = q('.mx-nv'), x = q('.mx-x'); n.hidden = st < 0; q('[data-a=rejoue]').hidden = st < 0;
-    if (st < 0) { x.innerHTML = loc ? `<b>${loc}</b> : ${LC_E[loc][5]}.` : S.r.length >= LC_L.length ? 'Touchez une ligne du tableau pour revoir son explication.' : li ? `Le schéma montre les circuits <b>après la ligne ${li}</b>. Imaginez l’action de la ligne ${li + 1}, puis complétez le tableau.` : 'Le schéma est au départ : Q0 est ouvert. Complétez la ligne 1.'; return; }
-    x.innerHTML = loc ? `<b>${loc} = ${LC_R[li][LC_C.indexOf(loc)]}</b> à la fin de la ligne ${li + 1} : ${lcPourquoi(loc, der(li))}` : `<b>Ligne ${li + 1}, étape ${st + 1} sur ${P.length}.</b> ${P[st][3]}`;
-    n.querySelector('span').textContent = `${st + 1} / ${P.length}`; q('[data-a=prec]').disabled = st === 0; const last = st === P.length - 1; q('[data-a=suiv]').textContent = !last ? 'Suivant ▶' : S.r.length >= LC_L.length ? 'Fin de la ligne' : `Répondre à la ligne ${S.r.length + 1} ▶`; };
-  const etape = i => { st = i; loc = ''; const P = LC_L[li][1][i]; f = P[0]; dessin(P[1]); texte(); };
-  const table = () => { const n = S.r.length, end = n >= LC_L.length, r = q('.mx-r');
-    r.innerHTML = `<h1>Tableau de fonctionnement</h1><p>1 = alimenté, allumé, enclenché ou fermé. 0 = au repos, éteint ou ouvert. Donnez l’état <b>à la fin de l’action</b>, clé SA0 relâchée. Q4, Q5, Q6, Q7, Q8 et Q10 sont fermés. Au départ, le carter est en place, S10 et S11 sont sur 0 et les arrêts d’urgence sont déverrouillés.</p>`
-      + `<div class="lc-t"><div class="lc-h"><span>Action</span>${LC_C.map(c => `<button data-loc="${c}" title="Montrer ${c} sur le schéma">${c}</button>`).join('')}</div>`
-      + LC_L.slice(0, end || st >= 0 ? n : n + 1).map(([t], i) => { const ok = i < n; return `<div class="lc-l${ok ? ' ok' : ' cur'}${st >= 0 && i === li ? ' on' : ''}" data-l="${i}">${ok ? `<button class="lc-a" data-voir="${i}"><b>${i + 1}.</b> ${t}</button>` : `<span class="lc-a"><b>${i + 1}.</b> ${t}</span>`}${LC_C.map((c, j) => { if (!ok) { const v = S.c[j]; return `<button class="lc-c" data-n="${c}" data-j="${j}" aria-label="${c} : ${v == null ? 'à compléter' : v}">${v == null ? '?' : v}</button>`; } const v = S.r[i][j], b = LC_R[i][j]; return `<span data-n="${c}" class="lc-c ${v === b ? 'v' : 'x'}" title="${c}">${v === b ? b : `<s>${v}</s>${b}`}</span>`; }).join('')}</div>`; }).join('') + '</div>'
-      + (end ? `<div class="lc-f"><h2>Résultat : ${lcNote(S.r)} / 120, soit ${(Math.round(lcNote(S.r) / 3) / 2).toLocaleString('fr-FR')} / 20</h2><p>${LC_C.map((c, j) => [c, S.r.filter((x, i) => x[j] !== LC_R[i][j]).length]).filter(x => x[1]).map(([c, k]) => `<b>${c}</b> : ${k} erreur${k > 1 ? 's' : ''}`).join(' · ') || 'Aucune erreur, bravo.'}</p><p>Touchez une ligne pour revoir son explication sur le schéma.</p></div>` : st >= 0 ? `<div class="lc-v"><button class="btn" data-a="rep">Répondre à la ligne ${n + 1} ▶</button><span>Suivez d’abord l’explication de la ligne ${li + 1} sur le schéma, avec « Suivant ».</span></div>` : `<div class="lc-v"><button class="btn primary" data-a="val"${LC_C.every((c, j) => S.c[j] != null) ? '' : ' disabled'}>Valider la ligne ${n + 1}</button><span>Touchez une case pour choisir 1 ou 0. Touchez un repère (H01, H02…) pour le trouver sur le schéma.</span></div>`); };
+  const dessin = zone => { const p = st >= 0 && G.S[li][st]; box.innerHTML = lcSvg(G, f, p ? p[0] : null, p ? p[1] : avant(), loc); z = (zone || plein()).slice(); pose(); el.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === f)); };
+  const texte = () => { const P = G.L[li][1], n = q('.mx-nv'), x = q('.mx-x'); n.hidden = st < 0; q('[data-a=rejoue]').hidden = st < 0;
+    if (st < 0) { x.innerHTML = loc ? `<b>${loc}</b> : ${G.E[loc][5]}.` : S.r.length >= G.L.length ? 'Touchez une ligne du tableau pour revoir son explication.' : li ? `Le schéma montre les circuits <b>après la ligne ${li}</b>. Imaginez l’action de la ligne ${li + 1}, puis complétez le tableau.` : G.dep; return; }
+    x.innerHTML = loc ? `<b>${loc} = ${G.R[li][G.C.indexOf(loc)]}</b> à la fin de la ligne ${li + 1} : ${G.pq(loc, der(li))}` : `<b>Ligne ${li + 1}, étape ${st + 1} sur ${P.length}.</b> ${P[st][3]}`;
+    n.querySelector('span').textContent = `${st + 1} / ${P.length}`; q('[data-a=prec]').disabled = st === 0; const last = st === P.length - 1; q('[data-a=suiv]').textContent = !last ? 'Suivant ▶' : S.r.length >= G.L.length ? 'Fin de la ligne' : `Répondre à la ligne ${S.r.length + 1} ▶`; };
+  const etape = i => { st = i; loc = ''; const P = G.L[li][1][i]; f = P[0]; dessin(P[1]); texte(); };
+  const table = () => { const n = S.r.length, end = n >= G.L.length, r = q('.mx-r');
+    r.innerHTML = `<h1>Tableau de fonctionnement</h1><p>${G.intro}</p>`
+      + `<div class="lc-t"><div class="lc-h"><span>Action</span>${G.C.map(c => `<button data-loc="${c}" title="Montrer ${c} sur le schéma">${c}</button>`).join('')}</div>`
+      + G.L.slice(0, end || st >= 0 ? n : n + 1).map(([t], i) => { const ok = i < n; return `<div class="lc-l${ok ? ' ok' : ' cur'}${st >= 0 && i === li ? ' on' : ''}" data-l="${i}">${ok ? `<button class="lc-a" data-voir="${i}"><b>${i + 1}.</b> ${t}</button>` : `<span class="lc-a"><b>${i + 1}.</b> ${t}</span>`}${G.C.map((c, j) => { if (!ok) { const v = S.c[j]; return `<button class="lc-c" data-n="${c}" data-j="${j}" aria-label="${c} : ${v == null ? 'à compléter' : v}">${v == null ? '?' : v}</button>`; } const v = S.r[i][j], b = G.R[i][j]; return `<span data-n="${c}" class="lc-c ${v === b ? 'v' : 'x'}" title="${c}">${v === b ? b : `<s>${v}</s>${b}`}</span>`; }).join('')}</div>`; }).join('') + '</div>'
+      + (end ? `<div class="lc-f"><h2>Résultat : ${lcNote(G, S.r)} / ${G.T}, soit ${(Math.round(lcNote(G, S.r) / G.T * 40) / 2).toLocaleString('fr-FR')} / 20</h2><p>${G.C.map((c, j) => [c, S.r.filter((x, i) => x[j] !== G.R[i][j]).length]).filter(x => x[1]).map(([c, k]) => `<b>${c}</b> : ${k} erreur${k > 1 ? 's' : ''}`).join(' · ') || 'Aucune erreur, bravo.'}</p><p>Touchez une ligne pour revoir son explication sur le schéma.</p></div>` : st >= 0 ? `<div class="lc-v"><button class="btn" data-a="rep">Répondre à la ligne ${n + 1} ▶</button><span>Suivez d’abord l’explication de la ligne ${li + 1} sur le schéma, avec « Suivant ».</span></div>` : `<div class="lc-v"><button class="btn primary" data-a="val"${G.C.every((c, j) => S.c[j] != null) ? '' : ' disabled'}>Valider la ligne ${n + 1}</button><span>${G.aide}</span></div>`); };
   const vers = s => setTimeout(() => { const b = q(s), g = q('.mx-m'); if (!b) return; const bloc = getComputedStyle(g).display === 'block', r = bloc ? g : q('.mx-r'), haut = bloc ? q('.mx-s').offsetHeight + 8 : 90; r.scrollTo({ top: r.scrollTop + b.getBoundingClientRect().top - r.getBoundingClientRect().top - haut, behavior: 'smooth' }); }, 30);
-  const repondre = () => { li = Math.min(S.r.length, LC_L.length - 1); st = -1; loc = ''; f = 3; table(); dessin(); texte(); if (S.r.length) vers(S.r.length < LC_L.length ? '.lc-l.cur' : '.lc-f'); };
+  const repondre = () => { li = Math.min(S.r.length, G.L.length - 1); st = -1; loc = ''; f = G.f0; table(); dessin(); texte(); if (S.r.length) vers(S.r.length < G.L.length ? '.lc-l.cur' : '.lc-f'); };
   const zoom = (k, px, py) => { const m = box.firstChild.getScreenCTM(), b = box.getBoundingClientRect(); if (px == null) { px = b.x + b.width / 2; py = b.y + b.height / 2; } const X = (px - m.e) / m.a, Y = (py - m.f) / m.a, w = Math.max(160, Math.min(2600, z[2] / k)), u = w / z[2]; z = [X - (X - z[0]) * u, Y - (Y - z[1]) * u, w, z[3] * u]; pose(); };
   const A = { fin, rep: () => repondre(), plus: () => zoom(1.4), moins: () => zoom(1 / 1.4), tout: () => { z = plein(); pose(); }, rejoue: () => etape(st), prec: () => etape(Math.max(0, st - 1)),
-    suiv: () => { if (st < LC_L[li][1].length - 1) etape(st + 1); else repondre(); },
-    val: () => { if (!LC_C.every((c, j) => S.c[j] != null)) return; li = S.r.length; S.r.push(LC_C.map((c, j) => S.c[j])); S.c = []; save(); etape(0); table(); vers(`[data-l="${li}"]`); },
+    suiv: () => { if (st < G.L[li][1].length - 1) etape(st + 1); else repondre(); },
+    val: () => { if (!G.C.every((c, j) => S.c[j] != null)) return; li = S.r.length; S.r.push(G.C.map((c, j) => S.c[j])); S.c = []; save(); etape(0); table(); vers(`[data-l="${li}"]`); },
     raz: () => { if (S.r.length && !confirm('Effacer vos réponses et recommencer à la ligne 1 ?')) return; S = { r: [], c: [] }; save(); repondre(); q('.mx-r').scrollTop = 0; } };
   el.onclick = ev => { const t = ev.target, c = t.closest('[data-j]'), g = t.closest('[data-f]'), o = t.closest('[data-loc]'), v = t.closest('[data-voir]'), a = t.closest('[data-a]');
-    if (c) { const j = +c.dataset.j; S.c[j] = S.c[j] === 1 ? 0 : 1; save(); if (st >= 0) { st = -1; li = S.r.length; dessin(); texte(); } table(); q(`[data-j="${j}"]`).focus({ preventScroll: true }); }
+    if (c) { const j = +c.dataset.j; const V = G.V[G.C[j]] || [1, 0]; S.c[j] = V[(V.indexOf(S.c[j]) + 1) % V.length]; save(); if (st >= 0) { st = -1; li = S.r.length; dessin(); texte(); } table(); q(`[data-j="${j}"]`).focus({ preventScroll: true }); }
     else if (g) { f = +g.dataset.f; dessin(); }
-    else if (o) { const k = o.dataset.loc; loc = loc === k ? '' : k; if (loc) f = LC_E[k][0]; const E = LC_E[k]; dessin(loc ? [E[1] - 420, E[2] - 300, 840, 600] : null); texte(); }
+    else if (o) { const k = o.dataset.loc; loc = loc === k ? '' : k; if (loc) f = G.E[k][0]; const E = G.E[k]; dessin(loc ? [E[1] - 420, E[2] - 300, 840, 600] : null); texte(); }
     else if (v) { li = +v.dataset.voir; etape(0); table(); }
     else if (a) A[a.dataset.a](); };
   const P = new Map(); box.onpointerdown = ev => { P.set(ev.pointerId, [ev.clientX, ev.clientY]); try { box.setPointerCapture(ev.pointerId); } catch (x) {} };
@@ -5554,6 +5563,320 @@ function lcOpen(e) {
   box.onpointerup = box.onpointercancel = ev => P.delete(ev.pointerId); box.addEventListener('wheel', ev => { ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
   repondre(); q('[data-a=fin]').focus({ preventScroll: true });
 }
+/* ---------- Deuxième tableau : le malaxeur, folio 005 (avec les folios 003, 004 et 007) ---------- */
+SCHEMS.push({ id: 'lec-malax', schem: true, lec: true, title: 'Mélangeur : tableau de fonctionnement du malaxeur', d: 'Folio 005 : marche, arrêt, défaut fusible et arrêt d’urgence. À faire après le tableau de l’armoire.', roles: [], pages: [] });
+const L2_T = s => s.q1 && s.q10, L2_39 = s => L2_T(s) && !s.def && s.ka0, L2_41 = s => L2_39(s) && !s.arr, L2_40 = s => L2_41(s) && (s.mar || s.km1), L2_V = s => L2_T(s) && s.km1, L2_KD = s => !s.q1 ? 0 : s.pale === 1 ? 1 : s.pale === '0-1' ? 2 : 0;
+const L2_N = [
+  ...LC_N.filter(n => n[0] === 3),
+  /* folio 004 : jeux de barres, Q10, KM1, variateur, moteur */
+  [4, 'p', 'M142 44H1874V245M142 94H1824V245M142 144H1775V245M650 144V245M1137 144V240M1187 94V240M1237 44V240M1137 332V490M1187 332V490M1237 332V490M1137 442H1411V490M1187 417H1461V490M1237 392H1511V490M1775 290V440M1824 290V440M1874 290V440', s => s.q1],
+  [4, 'n', 'M142 193H1725V245M600 193V245M1725 290V440', s => s.q1],
+  [4, 'p', 'M650 290V512M650 472H805V447H820', L2_T], [4, 'n', 'M600 290V512M600 497H820', L2_T],
+  [4, 'p', 'M650 560V621', L2_V], [4, 'n', 'M600 560V621', L2_V],
+  [4, 'p', 'M575 755V1064L596 1078M625 755V1064M675 755V1064L654 1078', s => L2_M(s)],
+  /* folio 005 : commande du malaxeur */
+  [5, 'p', 'M135 54H310V373', L2_T], [5, 'n', 'M135 124H260V373', L2_T],
+  [5, 'r', 'M310 463V840M310 666H404V54H1047V185M310 772H409V1035H349M553 54V150M763 54V105', L2_T],
+  [5, 'b', 'M260 463V1035H319M260 717H479V1125H1047V1063M260 772H195V840M553 1125V1063M653 1125V940M763 1125V1063M255 467H230V418M285 418H200V478', L2_T],
+  [5, 'r', 'M553 195V325', L2_T], [5, 'r', 'M553 370V1038', s => L2_T(s) && !s.atu],
+  [5, 'r', 'M763 152V203M763 254V328', s => L2_T(s) && !s.def], [5, 'r', 'M763 380V578', L2_39], [5, 'r', 'M763 626V752M763 702H972V763', L2_41],
+  [5, 'r', 'M763 803V1038M763 827H653V912M763 951H972V902', L2_40], [5, 'r', 'M972 804V851', s => L2_41(s) && s.km1],
+  [5, 'r', 'M1047 228V1038', s => L2_T(s) && s.def],
+  /* folio 005 : entrées du variateur, alimentées par sa propre source 24 V */
+  [5, 'v', 'M1355 727V49H1879V105M1580 49V105M1729 49V105M1355 288H1251V49H1157V303M1355 323H1435V438M1355 563H1435V478', L2_V], [5, 'v', 'M1157 348V727', s => L2_V(s) && !s.haut],
+  [5, 'v', 'M1580 150V597M1580 323H1480V597M1580 273H1642M1580 637V727M1580 682H1480V640', s => L2_V(s) && s.k0],
+  /* folio 007 : KDET et voyant de défaut */
+  [7, 'r', 'M145 44H1848V170M1724 44V170M1600 44V170M1227 44V343H1351V390M656 44V95M656 143V192M656 243V352M1360 109H1475V170', s => s.q1],
+  [7, 'b', 'M145 1088H1475V1030M145 1138H1351V1027M656 1138V1027M258 1138V977M387 1088V1030M914 1088V1030M1043 1138V930M1043 964H1227V825', s => s.k02],
+  [7, 'r', 'M258 375V640M258 690V950', L2_KD], [7, 'r', 'M1848 218V343H1475V997M1475 343V218M1600 343V218M1724 343V218', s => s.q1 && s.ka11]
+];
+const L2_M = s => L2_V(s) && !s.haut && s.k0;
+const L2_E = {
+  H11: LC_E.H11, Q1: LC_E.Q1, KA0: LC_E.KA0, H1: [5, 653, 926, 54, 38, 'voyant « malaxeur en marche », branché en parallèle avec la bobine KM1, entre les fils 40 et 77'], HA3: [7, 1475, 1013, 62, 38, 'voyant de défaut, entre les fils 129 et 16. Il est allumé par KA11 (13-14), entre autres'],
+  KA11: [5, 1047, 1050, 66, 38, 'bobine du relais défaut, entre les fils 43 et 77'], KM1: [5, 763, 1050, 66, 38, 'bobine du contacteur du malaxeur, entre les fils 40 et 77. Ses pôles sont sur le folio 004'],
+  KDET: [7, 258, 964, 66, 40, 'bobine du relais qui indique que la pâle est devant son détecteur'], M1: [4, 625, 1101, 84, 60, 'moteur du malaxeur, alimenté par le variateur A10']
+};
+const Z4 = [340, 20, 640, 1170], Z5C = [500, 20, 590, 1140], Z5V = [1090, 20, 830, 780], Z7D = [1160, 20, 740, 1160], Z7K = [130, 330, 440, 840];
+const L2_PALE = 'KDET dépend de l’endroit où la pâle s’est arrêtée : on ne peut pas le savoir sur le schéma, on note x.';
+const L2_S12 = a => [
+  [5, Z5C, { mar: 1, km1: 1 }, `${a}Le 24 V suit le fil 82, Q10 (95-96 puis 13-14), KA0 (43-44), S11 (1-2, au repos) et S12 (3-4). Il arrive au fil 40 : la bobine KM1 s’enclenche et H1, en parallèle, s’allume.`],
+  [4, Z4, {}, 'Les pôles de KM1 se ferment : le variateur A10 est alimenté. Mais K0 est sur 0, il n’a pas d’ordre de vitesse : M1 = 0.'],
+  [5, Z5C, { mar: 0 }, `On relâche S12. Le courant passe maintenant par KM1 (13-14) et par le contact SB-SC du variateur, fermé quand le variateur n’est pas en défaut : c’est l’automaintien. KM1 et H1 restent à 1. ${L2_PALE}`]];
+const L2_L = [
+  ['Fermeture de Q1 et SA0 « mise en service »', [
+    [3, LC_ZC, { sa0: 1 }, 'La porte de l’armoire est fermée. On tourne et on maintient la clé SA0 : la bobine de Q1 (D1-D4) est alimentée, Q1 peut être fermé.'],
+    [3, null, { q1: 1 }, 'On ferme Q1 : les jeux de barres sont sous tension et le fil 34 est alimenté. H11 est branché avant Q1, juste après T1 : il était déjà allumé.'],
+    [4, Z4, {}, 'Sur les jeux de barres, Q10 est fermé. L’onduleur A1 a été retiré : la phase et le neutre vont directement vers KM1 et vers T2, par les fils L11 et L12. Les pôles de KM1 sont ouverts : M1 = 0.'],
+    [5, LC_Z5, { ka0: 1 }, 'T2 donne le 24 V entre les fils 82 et 77. Les arrêts d’urgence S1, S2 et S3 sont déverrouillés : KA0 s’enclenche. S12 est ouvert, le courant s’arrête au fil 41 : KM1 = 0 et H1 = 0. Q10 (95-98) est ouvert : KA11 = 0.'],
+    [3, LC_ZC, { sa0: 0 }, 'On relâche SA0 : KA0 (13-14) maintient la bobine de Q1.'],
+    [7, null, {}, `KA11 = 0, donc HA3 = 0. ${L2_PALE}`]]],
+  ['Appui sur S12 « Malaxeur On »', L2_S12('')],
+  ['Appui sur S11 « Malaxeur Off »', [
+    [5, Z5C, { arr: 1, km1: 0 }, 'S11 (1-2) s’ouvre : le fil 41 n’a plus de tension. KM1 retombe et H1 s’éteint. Ce S11 est le bouton du folio 005, pas la clé « maintenance PO » du folio 003.'],
+    [5, Z5C, { arr: 0 }, 'On relâche S11. Le 24 V revient sur le fil 41, mais S12 et KM1 (13-14) sont ouverts : KM1 reste à 0. KA0 n’est pas concerné : Q1 reste fermé.']]],
+  ['Appui sur S12 « Malaxeur On »', L2_S12('')],
+  ['Ouverture de Q10', [
+    [4, Z4, { q10: 0, km1: 0 }, 'Q10 coupe la phase et le neutre vers KM1 et aussi les fils L11 et L12, qui sont pris après lui.'],
+    [5, LC_Z5, { ka0: 0 }, 'T2 n’est plus alimenté : il n’y a plus de 24 V sur le fil 82. KA0, KM1 et H1 passent à 0. KA11 reste à 0 : ce n’est pas un défaut fusible, et il n’y a plus de tension.'],
+    [3, LC_ZC, { q1: 0 }, 'KA0 (13-14) s’ouvre : la bobine de Q1 n’est plus alimentée et Q1 s’ouvre. H11 reste allumé, car T1 est pris avant Q1.'],
+    [7, null, {}, 'Q1 est ouvert, le fil 34 n’a plus de tension : KDET = 0 et HA3 = 0.']]],
+  ['Fermeture de Q10, remise en service (Q1 et SA0), puis appui sur S12 « Malaxeur On »', [
+    [4, Z4, { q10: 1 }, 'On ferme Q10. Q1 est toujours ouvert : rien n’est alimenté en dessous. Il faut d’abord une remise en service.'],
+    [3, LC_ZC, { sa0: 1, q1: 1 }, 'Clé SA0 maintenue, la bobine de Q1 est alimentée et on ferme Q1.'],
+    [5, LC_Z5, { ka0: 1 }, 'L11 et L12 alimentent de nouveau T2 : le 24 V revient et KA0 s’enclenche. On peut relâcher SA0.'],
+    [5, Z5C, { sa0: 0, mar: 1, km1: 1 }, 'On appuie sur S12 : KM1 s’enclenche et H1 s’allume.'],
+    [5, Z5C, { mar: 0 }, `On relâche S12 : KM1 reste enclenché par son automaintien. K0 est sur 0, donc M1 = 0. ${L2_PALE}`]]],
+  ['Tourner K0 sur la position 1, 2 ou 3', [
+    [5, Z5V, { k0: 1, pale: '0-1' }, 'Exemple avec la position 1. Le variateur fournit son propre 24 V (en orange). Le couvercle est baissé : « FDC BAS » (13-14) est fermé et donne l’ordre de marche sur LI1. K0 (3-4) alimente LI3 : vitesse lente. En position 2, c’est LI4 ; en position 3, LI3 et LI4 par les diodes D1 et D2.'],
+    [4, Z4, {}, 'Le variateur alimente le moteur par U, V et W : M1 = 1. KM1 et H1 ne changent pas.'],
+    [7, Z7K, {}, 'La pâle tourne et passe devant son détecteur à chaque tour : KDET s’enclenche puis retombe sans arrêt. On note 0-1.']]],
+  ['Lever un peu le couvercle à la main', [
+    [5, Z5V, { haut: 1, pale: 'x' }, 'Le couvercle n’est plus en bas : « FDC BAS » (13-14) s’ouvre. L’entrée LI1 n’a plus de tension, le variateur n’a plus l’ordre de marche.'],
+    [4, Z4, {}, 'Le variateur arrête le moteur : M1 = 0. Attention, KM1 est toujours fermé : le variateur reste sous tension.'],
+    [5, Z5C, {}, `« FDC BAS » n’est pas dans le circuit de KM1 : KM1 et H1 restent à 1. ${L2_PALE}`]]],
+  ['Baisser le couvercle et positionner la pâle (KDET = 1), puis tourner K0 sur la position 0', [
+    [5, Z5V, { haut: 0, pale: '0-1' }, 'Le couvercle est baissé : « FDC BAS » se ferme et LI1 est de nouveau alimentée. K0 est encore sur une vitesse : le malaxeur repart.'],
+    [5, Z5V, { k0: 0, pale: 1 }, 'Quand la pâle est devant son détecteur, on tourne K0 sur 0 : LI3 et LI4 n’ont plus de tension, le moteur s’arrête. M1 = 0.'],
+    [7, Z7K, {}, 'La pâle est arrêtée devant son détecteur : KDET reste à 1. KM1 n’est pas commandé par K0 : KM1 et H1 restent à 1.']]],
+  ['Défaut fusible Q10 (contact actionné à la main)', [
+    [5, Z5C, { def: 1, km1: 0, ka11: 1 }, 'Le contact de Q10 bascule. 95-96 s’ouvre : KM1 retombe et H1 s’éteint. 95-98 se ferme : le fil 43 est alimenté et KA11 s’enclenche. Le fusible est bon, donc T2 reste alimenté : KA0 et Q1 restent à 1.'],
+    [7, Z7D, {}, 'KA11 (13-14) amène le 24 V du fil 34 au fil 129 : le voyant de défaut HA3 s’allume.'],
+    [7, Z7K, {}, 'La pâle n’a pas bougé et Q1 est fermé : KDET reste à 1.']]],
+  ['Supprimer le défaut fusible', [
+    [5, Z5C, { def: 0, ka11: 0 }, 'Le contact de Q10 revient au repos. 95-98 s’ouvre : KA11 retombe. 95-96 se ferme, mais S12 et KM1 (13-14) sont ouverts : KM1 et H1 restent à 0. Le malaxeur ne redémarre pas tout seul.'],
+    [7, Z7D, {}, 'KA11 (13-14) s’ouvre : HA3 s’éteint.']]],
+  ['Appui sur S12 « Malaxeur On »', [
+    [5, Z5C, { mar: 1, km1: 1 }, 'Le défaut est supprimé : le courant passe de nouveau jusqu’au fil 40. KM1 s’enclenche et H1 s’allume.'],
+    [5, Z5C, { mar: 0 }, 'On relâche S12, KM1 reste enclenché par son automaintien. K0 est sur 0 : M1 = 0. La pâle n’a pas bougé : KDET = 1.']]],
+  ['Appui sur l’arrêt d’urgence du pupitre S2', [
+    [5, LC_Z5, { atu: 1, ka0: 0, km1: 0 }, 'S2 (1-2) s’ouvre : KA0 retombe. Son contact 43-44 s’ouvre : KM1 retombe et H1 s’éteint.'],
+    [3, LC_ZC, { q1: 0 }, 'KA0 (13-14) s’ouvre : la bobine de Q1 n’est plus alimentée et Q1 s’ouvre. H11 reste allumé : le pupitre est toujours sous tension.'],
+    [5, LC_Z5, {}, 'Q1 est ouvert : T2 n’est plus alimenté, il n’y a plus de 24 V sur ce folio.'],
+    [7, null, {}, 'Le fil 34 n’a plus de tension : KDET = 0, même si la pâle est devant son détecteur.']]],
+  ['Déverrouiller l’arrêt d’urgence du pupitre S2', [
+    [5, LC_Z5, { atu: 0 }, 'S2 (1-2) se referme, mais Q1 est ouvert : T2 n’est pas alimenté et le fil 82 n’a pas de tension. Rien ne change. Déverrouiller un arrêt d’urgence ne remet jamais la machine en service.']]],
+  ['Fermeture de Q1 et SA0 « mise en service »', [
+    [3, LC_ZC, { sa0: 1, q1: 1 }, 'Clé SA0 maintenue, la bobine de Q1 est alimentée et on ferme Q1.'],
+    [5, LC_Z5, { ka0: 1 }, 'T2 est alimenté et les arrêts d’urgence sont déverrouillés : KA0 s’enclenche. S12 est ouvert : KM1 et H1 restent à 0. Il faudra appuyer sur S12 pour relancer le malaxeur.'],
+    [3, LC_ZC, { sa0: 0 }, 'On relâche SA0 : KA0 (13-14) maintient la bobine de Q1.'],
+    [7, Z7K, {}, 'La pâle est toujours devant son détecteur et Q1 est fermé : KDET = 1.']]]
+];
+function l2Pourquoi(c, s) {
+  const v = L2_val(s)[L2_C.indexOf(c)], t = !s.q1 ? 'Q1 est ouvert, T2 n’est pas alimenté.' : '';
+  return { H11: 'il est branché directement à la sortie de T1, avant Q1.', Q1: v ? 'sa bobine D1-D4 est alimentée par KA0 (automaintien).' : 'sa bobine D1-D4 n’est pas alimentée : ni SA0 ni KA0 ne laissent passer le 24 V.',
+    KA0: v ? 'T2 donne le 24 V et S1, S2, S3 laissent passer le courant.' : s.atu ? 'l’arrêt d’urgence S2 est enclenché.' : t,
+    KM1: v ? 'il s’est enclenché avec S12 et reste maintenu par son contact 13-14.' : t || (s.def ? 'le contact 95-96 de Q10 est ouvert (défaut fusible).' : 'S12 n’a pas été appuyé depuis la dernière coupure, il n’y a plus d’automaintien.'),
+    H1: v ? 'il est en parallèle avec la bobine KM1, qui est alimentée.' : 'il est en parallèle avec la bobine KM1, qui n’est pas alimentée.', KA11: v ? 'le contact 95-98 de Q10 est fermé (défaut fusible).' : t || 'le contact 95-98 de Q10 est ouvert : pas de défaut fusible.', HA3: v ? 'KA11 (13-14) est fermé et alimente le fil 129.' : 'KA11 est à 0, son contact 13-14 est ouvert.',
+    KDET: v === 1 ? 'la pâle est arrêtée devant son détecteur.' : v === 0 ? 'Q1 est ouvert, le fil 34 n’a pas de tension.' : v === 'x' ? 'la pâle est arrêtée, mais on ne sait pas si elle est devant son détecteur.' : 'la pâle tourne et passe devant son détecteur à chaque tour.',
+    M1: v ? 'KM1 alimente le variateur, le couvercle est baissé (LI1) et K0 donne une vitesse.' : !s.km1 ? 'KM1 est ouvert, le variateur n’est pas alimenté.' : s.haut ? 'le couvercle n’est pas en bas, le variateur n’a pas l’ordre de marche (LI1).' : 'K0 est sur 0, le variateur n’a pas d’ordre de vitesse.' }[c];
+}
+const L2_C = ['H11', 'Q1', 'H1', 'HA3', 'KA0', 'KA11', 'KM1', 'KDET', 'M1'];
+const L2_val = s => { const q = +!!s.q1, k = +!!L2_V(s), d = +!!(q && s.ka11); return [+!!s.q0, q, k, d, +!!(L2_T(s) && s.ka0), d, k, q ? s.pale : 0, +!!L2_M(s)]; };
+LC_G['lec-malax'] = lcCfg({ key: 'malax', F: [3, 4, 5, 7], f0: 5, C: L2_C, E: L2_E, N: L2_N, L: L2_L, s0: { ...LC_0, q0: 1, k02: 1, q10: 1, def: 0, arr: 0, mar: 0, km1: 0, ka11: 0, k0: 0, haut: 0, pale: 'x' }, val: L2_val, pq: l2Pourquoi, V: { KDET: [1, 0, 'x', '0-1'] },
+  dep: 'Le schéma est au départ : Q0 est fermé, Q1 est ouvert. Complétez la ligne 1.',
+  intro: '1 = alimenté, allumé, enclenché, fermé ou en rotation. 0 = au repos, éteint, ouvert ou arrêté. Pour <b>KDET</b> seulement : <b>x</b> = on ne peut pas savoir (la pâle est arrêtée n’importe où), <b>0-1</b> = change sans arrêt (la pâle tourne). Donnez l’état <b>à la fin de l’action</b>, boutons et clé SA0 relâchés. Au départ : Q0 et les autres protections sont fermés, sauf Q1 ; porte de l’armoire fermée, carter en place, couvercle baissé, K0 sur 0, arrêts d’urgence déverrouillés.',
+  aide: 'Touchez une case pour choisir 1 ou 0 (et x ou 0-1 pour KDET). Touchez un repère (H1, KM1…) pour le trouver sur le schéma.' });
+/* ---------- Troisième et quatrième tableaux : le couvercle, folio 006 (avec les folios 003, 004, 005 et 007) ---------- */
+SCHEMS.push({ id: 'lec-couv', schem: true, lec: true, title: 'Mélangeur : tableau de fonctionnement du couvercle', d: 'Folio 006 : ouverture, fermeture, fins de course, tests de F2 et de Q2. À faire après le tableau du malaxeur.', roles: [], pages: [] },
+  { id: 'lec-couvm', schem: true, lec: true, title: 'Mélangeur : couvercle en mode maintenance', d: 'Folio 006 : clé S11 « maintenance partie opérative », boutons S31 et S32, position de la pâle.', roles: [], pages: [] });
+/* pos : couvercle en bas, au milieu (mi) ou en haut ; q2, f2 : 0 = armé, 1 = déclenché ; s11 : clé de maintenance ; s21, s22, s31, s32 : boutons appuyés */
+const L3_KA1 = s => s.q1 && s.pos !== 'haut', L3_KA2 = s => s.q1 && s.pos !== 'bas', L3_26 = s => s.q1 && !s.q2, L3_6 = s => L3_26(s) && !s.f2;
+const L3_HT = s => L3_6(s) ? L2_KD(s) : 0, L3_A = s => L3_HT(s) === 1;
+const L3_103 = s => L3_A(s) && (s.s11 ? s.s31 : s.s21 || s.km21), L3_104 = s => L3_A(s) && (s.s11 ? s.s32 : s.s22 || s.km22);
+const L3_106 = s => L3_A(s) && (!s.s11 || (s.km21 && s.s31) || (s.km22 && s.s32)), L3_M = s => s.q1 && !s.q2 && (s.km21 || s.km22), L3_129 = s => s.q1 && (s.q2 || (s.f2 && !s.q2));
+const L3_Q2 = 'M1137 332V490M1187 332V490M1237 332V490M1137 442H1411V490M1187 417H1461V490M1237 392H1511V490';
+const L3_N = [
+  ...L2_N.filter(n => n[0] !== 7).map(n => n[0] === 4 && n[2].includes(L3_Q2) ? [4, 'p', n[2].replace(L3_Q2, ''), n[3]] : n),
+  [4, 'p', L3_Q2, L3_26],
+  [4, 'p', 'M1137 540V690M1187 540V690M1237 540V690M1411 540V592H1237M1461 540V617H1187M1511 540V641H1137M1137 742V1064L1158 1078M1187 742V1064M1237 742V1064L1216 1078', L3_M],
+  /* folio 006 */
+  [6, 'r', 'M142 42H1845M882 42V80M1250 42V203M1425 42V203M1574 42V502M1574 465H1748V502', s => s.q1],
+  [6, 'r', 'M882 117V167H818M882 142H1130', L3_26], [6, 'r', 'M786 167H690', L3_6], [6, 'r', 'M655 167H131V300M255 167V241M529 167V238', L3_HT],
+  [6, 'r', 'M255 282V452M255 390H380V452', s => L3_A(s) && s.s11], [6, 'r', 'M529 275V452M529 400H613V341H753V365H952V452M678 341V477M678 420H827V477', L3_106],
+  [6, 'r', 'M255 490V689H678M529 490V614H678M678 515V725', L3_103], [6, 'r', 'M380 490V649H827M827 515V725M952 490V614H827', L3_104],
+  [6, 'r', 'M678 765V817', s => L3_103(s) && L3_KA2(s)], [6, 'r', 'M678 858V997M678 887H504V995', s => L3_103(s) && L3_KA2(s) && !s.km22],
+  [6, 'r', 'M827 765V817', s => L3_104(s) && L3_KA1(s)], [6, 'r', 'M827 858V997M827 887H1001V995', s => L3_104(s) && L3_KA1(s) && !s.km21],
+  [6, 'r', 'M1250 235V995', s => s.q1 && !L3_KA1(s)], [6, 'r', 'M1425 235V995', s => s.q1 && !L3_KA2(s)], [6, 'r', 'M1574 540V997', L3_KA1], [6, 'r', 'M1748 540V997', L3_KA2],
+  [6, 'b', 'M142 1135H1845M181 1135V1086H1845M504 1086V1027M678 1135V1025M827 1135V1025M1001 1086V1027M1250 1086V1027M1425 1086V1027M1574 1135V1025M1748 1135V1025M131 632V332', s => s.k02],
+  /* folio 007 */
+  ...L2_N.filter(n => n[0] === 7).map(n => n[2].startsWith('M1848') ? [7, 'r', n[2], L3_129] : [7, n[1], n[2].replace('M1360 109H1475V170', ''), n[3]]), [7, 'r', 'M1360 109H1475V170', L3_26]
+];
+const L3_E = {
+  H11: LC_E.H11, Q1: LC_E.Q1, KDET: L2_E.KDET, HA3: [7, 1475, 1013, 62, 38, 'voyant de défaut, entre les fils 129 et 16. Ici, il est allumé par F2 (97-98) ou par Q2 (97-98)'],
+  HT: [6, 118, 316, 62, 38, 'voyant « position pâle », entre les fils 101 et 16'], KM21: [6, 664, 1003, 72, 44, 'bobine du contacteur de fermeture (descente), entre les fils 105 et 16'], H21: [6, 484, 1010, 64, 38, 'voyant du bouton de fermeture, en parallèle avec la bobine KM21'],
+  KM22: [6, 813, 1003, 72, 44, 'bobine du contacteur d’ouverture (montée), entre les fils 111 et 16'], H22: [6, 984, 1010, 66, 38, 'voyant du bouton d’ouverture, en parallèle avec la bobine KM22'],
+  KA1: [6, 1562, 1003, 68, 44, 'bobine alimentée par le fin de course haut FDCH (21-22)'], KA2: [6, 1736, 1003, 68, 44, 'bobine alimentée par le fin de course bas FDCB (21-22)'],
+  HA1: [6, 1230, 1010, 66, 38, 'voyant « ouvert », allumé par KA1 (21-22)'], HA2: [6, 1405, 1010, 66, 38, 'voyant « fermé », allumé par KA2 (21-22)']
+};
+const L3_C = ['H11', 'Q1', 'KDET', 'HT', 'KM21', 'H21', 'KM22', 'H22', 'KA1', 'KA2', 'HA1', 'HA2', 'HA3'];
+const L3_val = s => { const n = x => +!!x, f = n(L3_103(s) && L3_KA2(s) && !s.km22), o = n(L3_104(s) && L3_KA1(s) && !s.km21); return [n(s.q0), n(s.q1), s.q1 ? s.pale : 0, L3_6(s) ? s.pale : 0, f, f, o, o, n(L3_KA1(s)), n(L3_KA2(s)), n(s.q1 && !L3_KA1(s)), n(s.q1 && !L3_KA2(s)), n(L3_129(s))]; };
+const Z6 = [0, 20, 1060, 1170], Z6F = [1120, 20, 760, 1150], Z6H = [0, 20, 1160, 700], Z4C = [960, 20, 600, 1170];
+const L3_SV = (fin, pal) => [
+  [3, LC_ZC, { sa0: 1, q1: 1 }, 'Clé SA0 maintenue, la bobine de Q1 est alimentée et on ferme Q1. Les jeux de barres et le fil 34 sont sous tension. H11, pris avant Q1, était déjà allumé.'],
+  [5, LC_Z5, { ka0: 1 }, 'T2 donne le 24 V et les arrêts d’urgence sont déverrouillés : KA0 s’enclenche. Il va maintenir Q1.'],
+  [6, Z6F, { sa0: 0 }, 'On relâche SA0. Le couvercle est en bas : FDCB (21-22) est ouvert, KA2 = 0. Le contact 21-22 de KA2 reste donc fermé et HA2 « fermé » s’allume. FDCH (21-22) est fermé : KA1 = 1 et HA1 « ouvert » reste éteint.'],
+  [6, Z6H, {}, pal], ...fin];
+const L3_OUV = [
+  [6, Z6, { s22: 1, km22: 1 }, 'On appuie sur S22. La pâle est bien placée : le 24 V suit le fil 101, S11 (1-2), le fil 106, S22, KA1 (13-14) et KM21 (21-22). La bobine KM22 s’enclenche et H22 s’allume.'],
+  [4, Z4C, {}, 'Les pôles de KM22 se ferment : le moteur M2 tourne dans le sens de la montée.'],
+  [6, Z6F, { pos: 'mi' }, 'Le couvercle quitte la position basse : FDCB se referme, KA2 s’enclenche et HA2 « fermé » s’éteint. Le couvercle n’est pas encore en haut : KA1 = 1 et HA1 = 0.'],
+  [6, Z6, { s22: 0 }, 'On relâche S22 : KM22 (53-54) maintient l’alimentation du fil 104. C’est l’automaintien, le couvercle continue de monter.']];
+const L3_FER = deb => [
+  [6, Z6, { s21: 1, km21: 1 }, `${deb}On appuie sur S21. Le courant passe par le fil 106, S21, KA2 (13-14) et KM22 (21-22). La bobine KM21 s’enclenche et H21 s’allume.`],
+  [4, Z4C, {}, 'Les pôles de KM21 inversent deux phases : le moteur M2 tourne dans le sens de la descente.']];
+const L3_L = [
+  ['Fermeture de Q1 et SA0 « mise en service »', L3_SV([[7, Z7D, {}, 'F2 et Q2 sont armés, leurs contacts 97-98 sont ouverts : HA3 = 0.']], 'KDET dépend de l’endroit où la pâle est arrêtée : on note x. HT est alimenté par KDET (13-14), donc HT = x aussi.')],
+  ['Appui sur S12 « Malaxeur On »', [
+    [5, Z5C, { mar: 1, km1: 1 }, 'KM1 s’enclenche (folio 005) : le variateur du malaxeur est alimenté. Aucun des appareils de ce tableau n’est dans ce circuit.'],
+    [6, null, { mar: 0 }, 'Sur le folio 006, rien ne change. KM1 sert à la ligne suivante : sans lui, on ne peut pas faire tourner la pâle.']]],
+  ['Tourner K0 sur la position 1 pour positionner la pâle (KDET = 1), puis remettre K0 sur 0', [
+    [5, Z5V, { k0: 1, pale: '0-1' }, 'K0 (3-4) alimente LI3 : la pâle tourne lentement. KDET s’enclenche puis retombe à chaque passage devant le détecteur.'],
+    [7, Z7K, { k0: 0, pale: 1 }, 'Quand la pâle est devant son détecteur, on remet K0 sur 0. La pâle s’arrête et KDET reste à 1.'],
+    [6, Z6H, {}, 'KDET (13-14) est fermé : le 24 V du fil 6 arrive au fil 101. HT s’allume. La commande du couvercle est maintenant autorisée.']]],
+  ['Appui sur S22 : ouvrir le couvercle (le couvercle monte)', L3_OUV],
+  ['Couvercle complètement ouvert', [
+    [6, Z6F, { pos: 'haut', km22: 0 }, 'Le couvercle arrive en haut : FDCH (21-22) s’ouvre et KA1 retombe. Son contact 21-22 se ferme : HA1 « ouvert » s’allume.'],
+    [6, Z6, {}, 'KA1 (13-14) s’ouvre aussi, dans le circuit de KM22 : KM22 retombe, H22 s’éteint et le moteur s’arrête. KA2 reste à 1, car le couvercle n’est pas en bas.']]],
+  ['Appui sur S21 : fermer le couvercle (le couvercle descend)', [...L3_FER(''),
+    [6, Z6F, { pos: 'mi' }, 'Le couvercle quitte la position haute : FDCH se referme, KA1 s’enclenche et HA1 « ouvert » s’éteint.'],
+    [6, Z6, { s21: 0 }, 'On relâche S21 : KM21 (53-54) assure l’automaintien, le couvercle continue de descendre.']]],
+  ['Couvercle complètement fermé', [
+    [6, Z6F, { pos: 'bas', km21: 0 }, 'Le couvercle arrive en bas : FDCB (21-22) s’ouvre et KA2 retombe. HA2 « fermé » s’allume.'],
+    [6, Z6, {}, 'KA2 (13-14) s’ouvre dans le circuit de KM21 : KM21 retombe, H21 s’éteint et le moteur s’arrête.']]],
+  ['Appui sur S22 : ouvrir le couvercle (le couvercle monte)', L3_OUV],
+  ['Effectuer un test de F2 pendant que le couvercle s’ouvre', [
+    [6, Z6H, { f2: 1, km22: 0 }, 'F2 est le relais thermique du moteur M2. Le test ouvre son contact 95-96 : les fils 6 et 101 n’ont plus de tension. KM22 retombe, H22 et HT s’éteignent. Le couvercle s’arrête à mi-hauteur.'],
+    [7, Z7D, {}, 'Le contact 97-98 de F2 se ferme : le 24 V passe du fil 26 au fil 129, le voyant de défaut HA3 s’allume.'],
+    [7, Z7K, {}, 'La pâle n’a pas bougé : KDET reste à 1. Attention, HT est éteint parce que F2 coupe son alimentation, pas à cause de la pâle.'],
+    [6, Z6F, {}, 'Le couvercle est arrêté au milieu : ni en haut, ni en bas. KA1 = 1 et KA2 = 1, donc HA1 = 0 et HA2 = 0.']]],
+  ['Réarmer F2', [
+    [6, Z6H, { f2: 0 }, 'F2 (95-96) se referme : le 24 V revient sur les fils 6 et 101, HT s’allume. Mais S22 est relâché et KM22 (53-54) est ouvert : le couvercle ne repart pas tout seul.'],
+    [7, Z7D, {}, 'F2 (97-98) s’ouvre : HA3 s’éteint.']]],
+  ['Appui sur S21 : fermer le couvercle (le couvercle descend)', [...L3_FER(''),
+    [6, Z6, { s21: 0 }, 'On relâche S21 : l’automaintien se fait par KM21 (53-54). Le couvercle est entre les deux fins de course : KA1 = 1 et KA2 = 1, HA1 = 0 et HA2 = 0.']]],
+  ['Effectuer un test de Q2 pendant que le couvercle se ferme', [
+    [4, Z4C, { q2: 1, km21: 0 }, 'Q2 est le disjoncteur du moteur M2. Le test le fait déclencher : les trois phases sont coupées et le moteur s’arrête.'],
+    [6, Z6H, {}, 'Le contact 53-54 de Q2 s’ouvre : les fils 26, 6 et 101 n’ont plus de tension. KM21 retombe, H21 et HT s’éteignent.'],
+    [7, Z7D, {}, 'Le contact de défaut 97-98 de Q2 se ferme : le 24 V passe du fil 34 au fil 129, HA3 s’allume. KDET reste à 1.']]],
+  ['Réarmer Q2', [
+    [6, Z6H, { q2: 0 }, 'Q2 (53-54) se referme : HT s’allume de nouveau. S21 est relâché et KM21 (53-54) est ouvert : le couvercle ne repart pas.'],
+    [7, Z7D, {}, 'Q2 (97-98) s’ouvre : HA3 s’éteint.']]],
+  ['Appui sur S21 : fermer le couvercle (le couvercle descend)', [...L3_FER('Le défaut est supprimé, une nouvelle action volontaire est possible. '),
+    [6, Z6, { s21: 0 }, 'On relâche S21 : KM21 reste enclenché par son contact 53-54. Le couvercle n’est pas encore en bas : KA2 = 1 et HA2 = 0.']]]
+];
+const L4_L = [
+  ['Fermeture de Q1 et SA0 « mise en service »', L3_SV([], 'La pâle est devant son détecteur : KDET = 1. KDET (13-14) est fermé, le fil 101 est alimenté et HT s’allume.')],
+  ['Actionner la clé S11 « maintenance partie opérative »', [
+    [6, Z6, { s11: 1 }, 'S11 (1-2) s’ouvre : le fil 106 n’a plus de tension, les boutons S21 et S22 du pupitre ne servent plus. S11 (3-4) se ferme : le fil 102 alimente S31 et S32. Aucun bouton n’est appuyé, rien ne change dans le tableau.']]],
+  ['Appui maintenu 2 s sur S32 : ouvrir le couvercle', [
+    [6, Z6, { s32: 1, km22: 1 }, 'S32 (flèche vers le haut) alimente le fil 104. Le courant passe par KA1 (13-14) et KM21 (21-22) : KM22 s’enclenche et H22 s’allume. Le fil 106 est surligné aussi : il reçoit le 24 V par KM22 (53-54), sans effet ici.'],
+    [4, Z4C, {}, 'Les pôles de KM22 se ferment : le moteur M2 fait monter le couvercle.'],
+    [6, Z6F, { pos: 'mi' }, 'Le couvercle quitte la position basse : KA2 s’enclenche et HA2 « fermé » s’éteint. Il n’est pas en haut : KA1 = 1 et HA1 = 0.']]],
+  ['Relâcher S32', [
+    [6, Z6, { s32: 0, km22: 0 }, 'KM22 retombe tout de suite et H22 s’éteint. En maintenance, il n’y a pas d’automaintien : S11 (1-2) est ouvert, donc KM22 (53-54) n’est pas alimenté par le fil 106. Le couvercle ne bouge que si on garde le doigt sur le bouton.'],
+    [6, Z6F, {}, 'Le couvercle est arrêté au milieu : KA1 = 1 et KA2 = 1, HA1 = 0 et HA2 = 0.']]],
+  ['Appui maintenu 2 s sur S31 : fermer le couvercle', [
+    [6, Z6, { s31: 1, km21: 1 }, 'S31 (flèche vers le bas) alimente le fil 103. Le courant passe par KA2 (13-14) et KM22 (21-22) : KM21 s’enclenche et H21 s’allume. Le fil 106 reçoit le 24 V par KM21 (53-54), sans effet ici.'],
+    [4, Z4C, {}, 'Les pôles de KM21 inversent deux phases : le moteur M2 fait descendre le couvercle, qui n’est pas encore en bas.']]],
+  ['Couvercle fermé, relâcher S31', [
+    [6, Z6F, { pos: 'bas', km21: 0 }, 'Le couvercle arrive en bas : FDCB (21-22) s’ouvre, KA2 retombe et HA2 « fermé » s’allume.'],
+    [6, Z6, { s31: 0 }, 'KA2 (13-14) s’est ouvert : KM21 est retombé et H21 s’est éteint, même avant de relâcher S31.']]],
+  ['Remettre S11 sur 0', [
+    [6, Z6, { s11: 0 }, 'S11 (3-4) s’ouvre : S31 et S32 ne servent plus. S11 (1-2) se ferme : le fil 106 alimente de nouveau S21 et S22. Aucun bouton n’est appuyé, rien ne change dans le tableau.']]],
+  ['Appui sur S12 « Malaxeur On »', [
+    [5, Z5C, { mar: 1, km1: 1 }, 'KM1 s’enclenche (folio 005) et le variateur du malaxeur est alimenté.'],
+    [6, null, { mar: 0 }, 'Aucun appareil de ce tableau n’est dans ce circuit. K0 est sur 0, la pâle n’a pas bougé : KDET = 1 et HT = 1.']]],
+  ['Tourner K0 sur la position 1 pour écarter la pâle de son détecteur (KDET = 0), puis remettre K0 sur 0', [
+    [5, Z5V, { k0: 1, pale: '0-1' }, 'K0 (3-4) alimente LI3 : la pâle tourne lentement.'],
+    [7, Z7K, { k0: 0, pale: 0 }, 'On remet K0 sur 0 quand la pâle n’est pas devant son détecteur : KDET = 0.'],
+    [6, Z6H, {}, 'KDET (13-14) est ouvert : le fil 101 n’a plus de tension et HT s’éteint.']]],
+  ['Appui sur S22 : ouvrir le couvercle', [
+    [6, Z6, { s22: 1 }, 'On appuie sur S22, mais le fil 106 n’a pas de tension, car KDET (13-14) est ouvert. KM22 ne peut pas s’enclencher : le couvercle reste fermé.'],
+    [6, Z6H, { s22: 0 }, 'C’est voulu : si la pâle est mal placée, le couvercle pourrait la heurter en s’ouvrant. Il faut d’abord repositionner la pâle, jusqu’à ce que HT s’allume.']]]
+];
+function l3Pourquoi(c, s) {
+  const v = L3_val(s)[L3_C.indexOf(c)], b = { bas: 'en bas', mi: 'entre les deux fins de course', haut: 'en haut' }[s.pos];
+  const ali = s.q2 ? 'Q2 (53-54) est ouvert.' : s.f2 ? 'F2 (95-96) est ouvert.' : s.pale !== 1 ? 'la pâle n’est pas devant son détecteur.' : '';
+  const mv = (bt, pk) => v ? '' : ali || pk || `aucun ordre : ${bt}.`;
+  return { H11: 'il est branché directement à la sortie de T1, avant Q1.', Q1: 'sa bobine D1-D4 est alimentée par KA0 (automaintien).',
+    KDET: v === 'x' ? 'la pâle est arrêtée, mais on ne sait pas si elle est devant son détecteur.' : v ? 'la pâle est arrêtée devant son détecteur.' : 'la pâle n’est pas devant son détecteur.',
+    HT: v === 'x' ? 'il est alimenté par KDET (13-14), que l’on ne connaît pas.' : v ? 'Q2 (53-54), F2 (95-96) et KDET (13-14) sont fermés.' : ali,
+    KM21: v ? (s.s11 ? 'S31 est maintenu appuyé.' : 'il est maintenu par son contact 53-54.') : mv('ni S21, ni S31, ni automaintien', s.pos === 'bas' ? 'le couvercle est en bas, KA2 (13-14) est ouvert.' : s.km22 ? 'KM22 est enclenché, son contact 21-22 est ouvert.' : ''),
+    KM22: v ? (s.s11 ? 'S32 est maintenu appuyé.' : 'il est maintenu par son contact 53-54.') : mv('ni S22, ni S32, ni automaintien', s.pos === 'haut' ? 'le couvercle est en haut, KA1 (13-14) est ouvert.' : s.km21 ? 'KM21 est enclenché, son contact 21-22 est ouvert.' : ''),
+    H21: `il est en parallèle avec la bobine KM21, qui ${v ? 'est' : 'n’est pas'} alimentée.`, H22: `il est en parallèle avec la bobine KM22, qui ${v ? 'est' : 'n’est pas'} alimentée.`,
+    KA1: `le couvercle est ${b}, FDCH (21-22) est ${v ? 'fermé' : 'ouvert'}.`, KA2: `le couvercle est ${b}, FDCB (21-22) est ${v ? 'fermé' : 'ouvert'}.`,
+    HA1: v ? 'KA1 est au repos, son contact 21-22 est fermé : couvercle ouvert.' : 'KA1 est enclenché, son contact 21-22 est ouvert.', HA2: v ? 'KA2 est au repos, son contact 21-22 est fermé : couvercle fermé.' : 'KA2 est enclenché, son contact 21-22 est ouvert.',
+    HA3: v ? (s.q2 ? 'Q2 est déclenché, son contact 97-98 est fermé.' : 'F2 est déclenché, son contact 97-98 est fermé.') : 'aucun défaut : F2 (97-98) et Q2 (97-98) sont ouverts.' }[c];
+}
+{
+  const s0 = { ...LC_G['lec-malax'].s0, q2: 0, f2: 0, s21: 0, s22: 0, s31: 0, s32: 0, km21: 0, km22: 0, pos: 'bas' }, V = { KDET: [1, 0, 'x'], HT: [1, 0, 'x'] };
+  const com = { F: [3, 4, 5, 6, 7], f0: 6, C: L3_C, E: L3_E, N: L3_N, val: L3_val, pq: l3Pourquoi, dep: 'Le schéma est au départ : Q0 est fermé, Q1 est ouvert, le couvercle est en bas. Complétez la ligne 1.', aide: 'Touchez une case pour choisir 1 ou 0 (et x pour KDET et HT). Touchez un repère (KM21, HA1…) pour le trouver sur le schéma.' };
+  const tx = 'L’armoire est fermée, Q0 et les autres protections sont fermés, sauf Q1. Les arrêts d’urgence sont déverrouillés et K0 est sur 0.', un = '1 = alimenté, allumé, enclenché ou fermé. 0 = au repos, éteint ou ouvert. ';
+  LC_G['lec-couv'] = lcCfg({ ...com, key: 'couv', L: L3_L, s0, V, intro: un + 'Pour <b>KDET</b> et <b>HT</b> seulement : <b>x</b> = on ne peut pas savoir (la pâle est arrêtée n’importe où). Donnez l’état <b>à la fin de l’action</b>, boutons relâchés. Quand le couvercle monte ou descend, donnez l’état <b>pendant le mouvement</b>. Au départ, le couvercle est fermé. ' + tx });
+  LC_G['lec-couvm'] = lcCfg({ ...com, key: 'couvm', L: L4_L, s0: { ...s0, pale: 1 }, V: {}, aide: 'Touchez une case pour choisir 1 ou 0. Touchez un repère (KM21, HA1…) pour le trouver sur le schéma.', intro: un + 'Donnez l’état <b>à la fin de l’action</b>. Pour un « appui maintenu », donnez l’état <b>pendant l’appui</b>. Au départ, le couvercle est fermé et la pâle est arrêtée devant son détecteur. ' + tx });
+}
+/* ---------- Cinquième tableau : le chauffage, folio 007 (avec les folios 003, 004, 005 et 006) ---------- */
+SCHEMS.push({ id: 'lec-chauf', schem: true, lec: true, title: 'Mélangeur : tableau de fonctionnement du chauffage', d: 'Folio 007 : mise en chauffe, thermostat, sectionneur Q3 et défaut fusible. À faire après les tableaux du couvercle.', roles: [], pages: [] });
+/* q3 : 1 = ouvert ; d3 : contact de défaut fusible actionné ; s23 : chauffage demandé ; th : TH1 fermé (il fait plus froid que le réglage) */
+const L7_121 = s => s.q1 && !s.d3, L7_122 = s => L7_121(s) && !s.q3, L7_120 = s => L7_122(s) && s.s23, L7_123 = s => L7_120(s) && s.th, L7_KA3 = s => s.q1 && s.d3;
+const L7_P3 = 'M1775 290V440M1824 290V440M1874 290V440', L7_N3 = 'M1725 290V440', L7_C = 'M656 143V192M656 243V352';
+const L7_N = [
+  ...L3_N.map(n => n[2].startsWith('M1848') ? [7, 'r', n[2], s => L3_129(s) || L7_KA3(s)] : [n[0], n[1], n[2].replace(L7_P3, '').replace(L7_N3, '').replace(L7_C, ''), n[3]]),
+  [4, 'p', L7_P3, s => s.q1 && !s.q3], [4, 'n', L7_N3, s => s.q1 && !s.q3],
+  [4, 'p', 'M1775 490V840M1824 490V840M1874 490V840', L7_123], [4, 'n', 'M1725 490V1138H1775V892M1775 915H1874V892M1824 915V892', L7_123],
+  [7, 'r', 'M656 143V192', L7_121], [7, 'r', 'M656 243V352', L7_122], [7, 'r', 'M656 385V602M656 418H387V997M656 492H482V627', L7_120],
+  [7, 'r', 'M656 642V997M656 948H482V665M656 948H790V741H1043V897M914 741V997', L7_123], [7, 'r', 'M1351 432V997', L7_KA3]
+];
+const L7_E = {
+  H11: LC_E.H11, Q1: LC_E.Q1, KDET: L2_E.KDET, HT: L3_E.HT, KM3: [7, 644, 1003, 72, 44, 'bobine du contacteur du chauffage, entre les fils 123 et 16. Ses pôles sont sur le folio 004'],
+  H31: [7, 896, 1010, 66, 38, 'voyant de chauffe du pupitre, en parallèle avec la bobine KM3'], KA3: [7, 1338, 1003, 72, 44, 'bobine du relais de défaut du chauffage, entre les fils 128 et 16'],
+  H4: [7, 1028, 913, 62, 38, 'voyant de chauffe de la partie opérative, en parallèle avec la bobine KM3'], KA1: L3_E.KA1, HA3: [7, 1475, 1013, 62, 38, 'voyant de défaut, entre les fils 129 et 16. Ici, il est allumé par KA3 (13-14)']
+};
+const L7_CO = ['H11', 'Q1', 'KDET', 'HT', 'KM3', 'H31', 'KA3', 'H4', 'KA1', 'HA3'];
+const L7_val = s => { const c = +!!L7_123(s), d = +!!L7_KA3(s); return [+!!s.q0, +!!s.q1, s.q1 ? s.pale : 0, L3_6(s) ? s.pale : 0, c, c, d, c, +!!L3_KA1(s), d]; };
+const Z7C = [190, 20, 940, 1170], Z4H = [1500, 20, 440, 1170];
+const L7_L = [
+  ['Fermeture de Q1 et SA0 « mise en service »', [
+    [3, LC_ZC, { sa0: 1, q1: 1 }, 'Clé SA0 maintenue, la bobine de Q1 est alimentée et on ferme Q1. Les jeux de barres et le fil 34 sont sous tension. H11, pris avant Q1, était déjà allumé.'],
+    [5, LC_Z5, { ka0: 1 }, 'T2 donne le 24 V et les arrêts d’urgence sont déverrouillés : KA0 s’enclenche. Il va maintenir Q1.'],
+    [6, null, { sa0: 0 }, 'On relâche SA0. Le couvercle est fermé, donc pas en haut : FDCH (21-22) est fermé et KA1 = 1. La pâle n’est pas devant son détecteur : KDET (13-14) est ouvert, HT = 0.'],
+    [7, Z7C, {}, 'Sur le folio 007, le 24 V du fil 34 passe par Q3 (95-96 puis 13-14) et s’arrête à S23, qui est ouvert : KM3, H31 et H4 = 0. KDET = 0.'],
+    [7, Z7D, {}, 'Q3 (95-98) est ouvert : KA3 = 0, donc HA3 = 0.']]],
+  ['Tourner S23 pour chauffer', [
+    [7, Z7C, { s23: 1 }, 'S23 (3-4) se ferme : le fil 120 est alimenté et le voyant H3 « en service » s’allume. Mais le thermostat TH1 est réglé au minimum : il ne demande pas de chaleur, son contact C-1 est ouvert. KM3, H31 et H4 restent à 0.']]],
+  ['Régler le thermostat TH1 à 40 °C', [
+    [7, Z7C, { th: 1 }, 'Il fait moins de 40 °C : le contact C-1 de TH1 se ferme. Le 24 V passe par le fil 127, la prise J2, puis le fil 123. KM3 s’enclenche. H31 et H4, branchés en parallèle, s’allument.'],
+    [4, Z4H, {}, 'Les pôles de KM3 se ferment : les résistances R1, R2 et R3 sont alimentées, chacune entre une phase et le neutre. Le mélangeur chauffe.']]],
+  ['Ouvrir Q3', [
+    [4, Z4H, { q3: 1 }, 'Q3 coupe les trois phases et le neutre du chauffage : les résistances ne sont plus alimentées.'],
+    [7, Z7C, {}, 'Le contact 13-14 de Q3 s’ouvre en même temps : le fil 122 n’a plus de tension. KM3 retombe, H31 et H4 s’éteignent.'],
+    [7, Z7D, {}, 'Ouvrir Q3 n’est pas un défaut fusible : le contact 95-98 reste ouvert, KA3 = 0 et HA3 = 0.'],
+    [3, LC_ZC, {}, 'Q3 n’alimente que le chauffage. Le reste de la machine n’est pas concerné : Q1 reste fermé et KA1 = 1.']]],
+  ['Fermer Q3', [
+    [7, Z7C, { q3: 0 }, 'Q3 (13-14) se referme. S23 est toujours sur « chauffer » et TH1 est fermé : KM3 s’enclenche tout de suite, H31 et H4 s’allument.'],
+    [4, Z4H, {}, 'Le chauffage repart seul, sans appuyer sur un bouton. Il n’y a pas d’automaintien ici : S23 est un bouton tournant, qui garde sa position.']]],
+  ['Effectuer un test « défaut fusible » sur Q3 (contact actionné à la main)', [
+    [7, Z7C, { d3: 1 }, 'Le contact de Q3 bascule. 95-96 s’ouvre : le fil 121 n’a plus de tension. KM3 retombe, H31 et H4 s’éteignent.'],
+    [7, Z7D, {}, '95-98 se ferme : le fil 128 est alimenté et KA3 s’enclenche. Son contact 13-14 amène le 24 V au fil 129 : HA3 s’allume.'],
+    [4, Z4H, {}, 'Les fusibles sont bons, la tension arrive donc toujours jusqu’à KM3. Mais ses pôles sont ouverts : le chauffage est arrêté.']]],
+  ['Supprimer le défaut fusible', [
+    [7, Z7D, { d3: 0 }, 'Le contact de Q3 revient au repos. 95-98 s’ouvre : KA3 retombe et HA3 s’éteint.'],
+    [7, Z7C, {}, '95-96 se referme. S23 et TH1 sont toujours fermés : KM3 s’enclenche tout de suite, H31 et H4 s’allument. Le chauffage repart seul.']]],
+  ['Température de 40 °C atteinte', [
+    [7, Z7C, { th: 0 }, 'La température atteint le réglage : le contact C-1 de TH1 s’ouvre. Le fil 123 n’a plus de tension : KM3 retombe, H31 et H4 s’éteignent.'],
+    [4, Z4H, {}, 'Les résistances ne sont plus alimentées. Quand la température baissera, TH1 se refermera et le chauffage repartira seul : c’est la régulation.'],
+    [7, Z7D, {}, 'Ce n’est pas un défaut : KA3 = 0 et HA3 = 0. S23 est toujours sur « chauffer », le fil 120 reste alimenté.']]]
+];
+function l7Pourquoi(c, s) {
+  const v = L7_val(s)[L7_CO.indexOf(c)];
+  return { H11: 'il est branché directement à la sortie de T1, avant Q1.', Q1: 'sa bobine D1-D4 est alimentée par KA0 (automaintien).', KDET: 'la pâle n’est pas devant son détecteur.', HT: 'il est alimenté par KDET (13-14), qui est ouvert.',
+    KM3: v ? 'Q3, S23 et le thermostat TH1 laissent passer le 24 V.' : s.d3 ? 'le contact 95-96 de Q3 est ouvert (défaut fusible).' : s.q3 ? 'le contact 13-14 de Q3 est ouvert.' : !s.s23 ? 'S23 (3-4) est ouvert, le chauffage n’est pas demandé.' : 'le contact C-1 du thermostat TH1 est ouvert.',
+    H31: `il est en parallèle avec la bobine KM3, qui ${v ? 'est' : 'n’est pas'} alimentée.`, H4: `il est en parallèle avec la bobine KM3, qui ${v ? 'est' : 'n’est pas'} alimentée.`,
+    KA3: v ? 'le contact 95-98 de Q3 est fermé (défaut fusible).' : 'le contact 95-98 de Q3 est ouvert : pas de défaut fusible.', KA1: 'le couvercle n’est pas en haut, FDCH (21-22) est fermé.', HA3: v ? 'KA3 (13-14) est fermé et alimente le fil 129.' : 'KA3 est à 0, son contact 13-14 est ouvert.' }[c];
+}
+LC_G['lec-chauf'] = lcCfg({ ...LC_G['lec-couvm'], key: 'chauf', f0: 7, C: L7_CO, E: L7_E, N: L7_N, L: L7_L, val: L7_val, pq: l7Pourquoi, V: {}, s0: { ...LC_G['lec-couvm'].s0, pale: 0, q3: 0, d3: 0, s23: 0, th: 0 },
+  dep: 'Le schéma est au départ : Q0 est fermé, Q1 est ouvert, S23 est sur arrêt. Complétez la ligne 1.', aide: 'Touchez une case pour choisir 1 ou 0. Touchez un repère (KM3, H31…) pour le trouver sur le schéma.',
+  intro: '1 = alimenté, allumé, enclenché ou fermé. 0 = au repos, éteint ou ouvert. Donnez l’état <b>à la fin de l’action</b>. Au départ : le mélangeur est froid, S23 est sur arrêt et le thermostat TH1 est réglé au minimum. Le couvercle est fermé et la pâle est arrêtée <b>à côté</b> de son détecteur. Q0 et les autres protections sont fermés, sauf Q1. Les arrêts d’urgence sont déverrouillés. Le contact de l’automate (TSX) reste ouvert.' });
 
 var PARTS = [
   {n:0, t:'Symboles', d:'Symboles à savoir par cœur, 5 par activité, du plus courant au plus complexe. Dessinez sur la grille (1 carreau = 5 mm), puis donnez le repère et les numéros de bornes. Entraînement libre ; pendant un créneau planifié par le professeur, l\'activité devient une évaluation notée.', ids:['sym-1','sym-2','sym-3','sym-4']},
@@ -5570,7 +5893,7 @@ var PARTS = [
   {n:10, t:'Réalisations industrielles', d:'Câblez votre armoire avec le schéma en grand : surlignez chaque fil câblé et suivez votre temps. Objectif : 6 minutes au maximum par fil.', ids:["sc-pompage","sc-arrosage","sc-levage","sc-levsecu","sc-convoyeur"]},
   {n:11, t:'Mise en service', d:'Pour apprendre : commencez par les trois mises sous tension guidées (générale, transformateur, moteur), en accès libre. Ensuite, comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['mst-inv','mst-tr','mst-mot','cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
   {n:13, t:'Maintenance industrielle', d:'Commencez par les exemples complétés, en accès libre : ils montrent où placer le voltmètre. Ensuite, compte rendu d\'une activité de maintenance corrective, à remplir pendant le créneau donné par le professeur. Il est évalué par le professeur : C8 (diagnostiquer) et C11 (compléter les documents). L\'évaluation sur le mélangeur se fait à l\'atelier avec la tablette et se corrige automatiquement.', ids:['mx-atu','mx-bob','cr-maint','cr-melang1']},
-  {n:14, t:'Lecture de schéma', d:'Apprenez à lire et à comprendre les schémas d\'un système réel. Complétez le tableau de fonctionnement ligne par ligne : chaque ligne est corrigée et expliquée sur le schéma, avec les circuits surlignés.', ids:['lec-melang']},
+  {n:14, t:'Lecture de schéma', d:'Apprenez à lire et à comprendre les schémas d\'un système réel. Complétez le tableau de fonctionnement ligne par ligne : chaque ligne est corrigée et expliquée sur le schéma, avec les circuits surlignés.', ids:['lec-melang','lec-malax','lec-couv','lec-couvm','lec-chauf']},
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl','e2-ccf','evsym1','evsym2','evsym3']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
@@ -5583,7 +5906,7 @@ var hmOpen = {};
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
 function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)||scFind(id)).filter(Boolean) : CUSTOM.slice(); }
 function exState(e){
-  if(e.schem) return e.lec ? lcState() : e.exemple ? {cls:'', txt:''} : e.mst ? msState(e) : scState(e);
+  if(e.schem) return e.lec ? lcState(e) : e.exemple ? {cls:'', txt:''} : e.mst ? msState(e) : scState(e);
   const st=store[e.id]||{};
   if(e.libre && !(st.done && !st.done.libre)){ const x=examState(e); if(x.fin) return {cls:'cur', txt:`Évaluation ouverte jusqu'à ${fmtHour(x.fin)}`}; if(x.next) return {cls:'', txt:`Entraînement · évaluation ${fmtWhen(x.next.d)}`}; return st.done ? {cls:'', txt:`Entraînement : ${fmtNote(st.done.note)}/20`} : {cls:'', txt:'Entraînement libre'}; }
   if(st.done) return {cls:'done', txt:`Terminé aujourd'hui · ${fmtNote(st.done.note)}/20`};
