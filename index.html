@@ -796,6 +796,18 @@ body.quiz #cgBox{display:none}
 .mx-d{touch-action:none;cursor:grab;overflow:hidden}.mx-b{gap:4px}.mx-b small{font-size:11px;line-height:1.15}.mx-z{display:flex;gap:4px;padding:5px 8px;border-top:1px solid var(--line)}.mx-z button{font:inherit;font-size:14px;min-height:34px;min-width:38px;padding:2px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 .mx-nv{display:flex;justify-content:space-between;align-items:center;padding:0 10px 8px}.mx-l{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:5px 0;padding:8px 12px;font:inherit;text-align:left;border:1px solid var(--accent);border-radius:7px;background:var(--surface);color:var(--ink);cursor:pointer}.mx-l i{font-size:12px;color:var(--accent);white-space:nowrap}.mx-l.on{background:var(--accent);color:#fff}.mx-l.on i{color:#fff}.mx-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 6px}
 @media (max-width:860px){.mx-b small{display:none}.mx-b button{min-height:34px}.mx-d{height:36vh}.mx-z{padding:3px 8px}.mx-x{max-height:15vh;overflow:auto}.mx-nv{padding:0 8px 5px}}
+/* lecture de schéma : tableau de fonctionnement */
+.lc-lg{display:flex;flex-wrap:wrap;gap:3px 14px;padding:0 10px 6px;font-size:13px}.lc-lg i{display:inline-block;width:22px;height:8px;border-radius:4px;margin-right:5px;vertical-align:middle}.lc-lg .lc-of{background:repeating-linear-gradient(90deg,#6b7280 0 4px,transparent 4px 8px)}
+.lc .mx-x{min-height:96px}.lc [hidden]{display:none!important}
+.lc-new{stroke-dasharray:1;stroke-dashoffset:0;animation:lcNew 1.6s ease-in-out}@keyframes lcNew{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.lc-new{animation:none}}
+.lc-t{background:var(--surface);border:1px solid var(--line);border-radius:8px}.lc-h,.lc-l{display:grid;grid-template-columns:minmax(150px,1fr) repeat(8,42px);align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.lc-h{position:sticky;top:-14px;background:var(--bg);font-weight:700;z-index:1;border-radius:8px 8px 0 0}.lc-h button{font:inherit;font-size:14px;font-weight:700;min-height:38px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--accent);cursor:pointer}
+.lc-a{font:inherit;text-align:left;border:0;background:none;color:var(--ink);padding:4px 0}button.lc-a{cursor:pointer}button.lc-a:hover{color:var(--accent)}.lc-c{display:flex;align-items:center;justify-content:center;gap:3px;min-height:42px;font:inherit;font-size:18px;font-weight:700;border-radius:6px}.lc-c.v{color:var(--ok)}.lc-c.x{color:#d42020;background:#d4202018}.lc-c.x s{font-weight:400;font-size:15px;opacity:.75}
+button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(--ink);cursor:pointer;padding:0}.lc-l.cur,.lc-l.on{background:var(--accent-soft)}.lc-v{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0}.lc-v .btn{min-height:44px}.lc-v span{flex:1;min-width:220px;color:var(--muted);font-size:14px}.lc-f{margin-top:14px}
+@media (max-width:1180px){.lc-h,.lc-l{grid-template-columns:repeat(8,minmax(0,1fr))}.lc-a,.lc-h>span{grid-column:1/-1}.lc-h>span{display:none}}
+@media (max-width:860px){.lc-h{position:static}.lc .mx-x{min-height:0;max-height:17vh}.lc-lg{font-size:12px;gap:1px 10px;padding-bottom:3px}.lc .mx-d{height:32vh}}
+.lc .lc-l .lc-a{font-size:15px}
+@media (max-width:860px){.lc-c{flex-wrap:wrap;align-content:center;gap:0 3px;min-height:52px}.lc-c::before{content:attr(data-n);flex:0 0 100%;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}}
 /* première mise sous tension guidée */
 .ms h2{font-size:19px;margin:4px 0 10px;line-height:1.25}.ms .sc-top .spacer{flex:1}
 .ms-pg{display:flex;gap:4px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--line)}.ms-pg span{flex:1;text-align:center;font-size:13px;font-weight:700;padding:3px 0;border-radius:4px;background:var(--bg);color:var(--muted)}.ms-pg .ok{background:var(--ok-soft);color:var(--ok)}.ms-pg .on{background:var(--accent);color:var(--surface)}
@@ -1596,7 +1608,7 @@ function refreshTools(){
 const sel = () => W().find(w=>w.id===selected);
 
 function selectEx(id){
-  { const sc=typeof scFind==='function' && scFind(id); if(sc) return sc.exemple ? mxOpen(sc) : sc.mst ? mstOpen(sc) : scOpen(sc); }
+  { const sc=typeof scFind==='function' && scFind(id); if(sc) return sc.lec ? lcOpen(sc) : sc.exemple ? mxOpen(sc) : sc.mst ? mstOpen(sc) : scOpen(sc); }
   cancelDraw(); ex = ALL().find(e=>e.id===id) || BUILTIN[0]; baseFresh(ex);
   selected=null; selCab=null; picked=null; undoStack=[]; showSol=false; lastResult=null; stale=false;
   flagged={wires:new Set(),terms:new Set()};
@@ -5392,6 +5404,157 @@ function mxImp() {
   Promise.all(Object.values(MX_F).map(F => { const i = new Image(); i.src = F[0]; return i.decode().catch(() => {}); })).then(() => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} }, 600));
 }
 
+/* ---------- Lecture de schéma : tableau de fonctionnement du mélangeur, corrigé ligne par ligne sur les folios 003 et 005 ---------- */
+SCHEMS.push({ id: 'lec-melang', schem: true, lec: true, title: 'Mélangeur : tableau de fonctionnement de l’armoire', d: 'Folios 003 et 005 : quel appareil est à 1, quel appareil est à 0 ?', roles: [], pages: [] });
+const LC_C = ['H01', 'H02', 'H11', 'H12', 'K02', 'KA0', 'L', 'Q1'];
+/* où se trouve chaque appareil : folio, x, y, rayons, rôle */
+const LC_E = {
+  H01: [3, 1285, 503, 62, 34, 'voyant incolore « sous tension », entre les fils 21 et 16'], H02: [3, 1285, 616, 62, 34, 'voyant rouge « jeux de barres sous tension, porte ouverte », entre les fils 35 et 16'],
+  H11: [3, 1181, 290, 66, 36, 'voyant « pupitre sous tension », entre les fils 21 et 22'], H12: [5, 333, 1035, 62, 36, 'voyant de la partie opérative, entre les fils 77 et 82'],
+  K02: [3, 1182, 362, 44, 50, 'bobine entre les fils 21 et 22'], KA0: [5, 553, 1050, 66, 38, 'bobine du relais « en service », entre les fils 46 et 77'],
+  L: [3, 737, 344, 60, 42, 'éclairage de l’armoire, commandé par le contact de porte S0 (13-14)'], Q1: [3, 240, 740, 120, 52, 'disjoncteur général des jeux de barres. Sa bobine D1-D4 est en bas du folio : sans tension sur elle, Q1 s’ouvre']
+};
+/* fils : [folio, couleur (p phase, n neutre, r 24 V, b 0 V), tracé, condition] dans le sens du courant */
+const LC_33 = s => s.k02 && (s.sa0 || s.ka0), LC_28 = s => LC_33(s) && (!s.door || s.s10), LC_19 = s => LC_28(s) && (s.cart || s.s11);
+const LC_N = [
+  [3, 'p', 'M217 57V195M266 57V195M316 57V195', () => 1], [3, 'n', 'M167 57V195', () => 1],
+  [3, 'p', 'M217 195V712M266 195V712M316 195V712M217 493H514V147H613M217 592H801M737 592V468', s => s.q0], [3, 'n', 'M167 195V715M167 443H465V97H613M167 641H801M613 641V270H737V328', s => s.q0],
+  [3, 'p', 'M737 468V361', s => s.q0 && s.door],
+  [3, 'p', 'M217 712V987H382M266 712V938H382M316 712V888H382M217 888H93V922', s => s.q1], [3, 'n', 'M167 715V1037H382M167 987H93V953', s => s.q1],
+  [3, 'r', 'M712 97H1751V157M1033 97V503H1270M1033 365H1168M1107 97V290H1166M1528 97V205M1528 147H1652V205', s => s.q0],
+  [3, 'b', 'M712 147H1355V385M1256 147V290H1197M1355 365H1196M712 147V171H662V212', s => s.q0],
+  [3, 'b', 'M1355 385V804H638V1136H1815M1355 503H1300M1355 616H1300M1355 701H1300M1355 755H1133M687 1136V1075', s => s.k02],
+  [3, 'r', 'M1528 205V245', s => s.k02 && s.sa0], [3, 'r', 'M1652 205V245', s => s.k02 && s.ka0],
+  [3, 'r', 'M1528 245V890M1528 295H1652V245M1528 838H1627V890', LC_33],
+  [3, 'r', 'M1528 890V940', s => LC_33(s) && !s.door], [3, 'r', 'M1627 890V940', s => LC_33(s) && s.s10],
+  [3, 'r', 'M1528 940V987M1627 940V987H1305V863H1140M1305 987H1255M1305 987V1037H1170', LC_28],
+  [3, 'r', 'M1255 987H1083M1167 987V918H1140', s => LC_28(s) && s.cart], [3, 'r', 'M1140 863H985', s => LC_28(s) && !s.cart], [3, 'r', 'M1170 1037H1120', s => LC_28(s) && s.s11],
+  [3, 'r', 'M1083 987H687V1050M1033 987V1037H1120', LC_19],
+  [3, 'r', 'M1751 157V1062H1815M1751 567H1690', s => s.q1], [3, 'r', 'M1690 567H1133V616H1270', s => s.q1 && s.s10],
+  [3, 'r', 'M955 701H1090', s => s.q1], [3, 'b', 'M955 755H1090', s => s.q1],
+  [5, 'p', 'M135 54H310V373', s => s.q1], [5, 'n', 'M135 124H260V373', s => s.q1],
+  [5, 'r', 'M310 463V840M310 666H404V54H1047V185M310 772H409V1035H349M553 54V150M763 54V330', s => s.q1],
+  [5, 'b', 'M260 463V1035H319M260 717H479V1125H1047V1063M260 772H195V840M553 1125V1063M653 1125V940M763 1125V1063M255 467H230V418M285 418H200V478', s => s.q1],
+  [5, 'r', 'M553 150V1038', s => s.q1 && !s.atu], [5, 'r', 'M763 330V755M763 702H972V760', s => s.q1 && s.ka0]
+];
+const LC_K = { p: ['#000', .42], n: ['#35c3ff', .62], r: ['#f01818', .5], b: ['#1257d6', .5] };
+const LC_0 = { q0: 0, k02: 0, door: 0, s10: 0, cart: 1, s11: 0, atu: 0, sa0: 0, q1: 0, ka0: 0 };
+const LC_ZC = [600, 60, 1230, 1100], LC_ZP = [20, 30, 860, 1080], LC_Z5 = [130, 20, 960, 1140];
+/* remise en service : trois étapes communes aux lignes 4, 7, 10 et 15 */
+const LC_SV = (chem, h02) => [
+  [3, LC_ZC, { sa0: 1 }, `On tourne et on maintient la clé SA0. Le 24 V passe par SA0 (3-4), le fil 33, ${chem}, puis le fil 23. La bobine de Q1 (D1-D4) est alimentée : Q1 peut être fermé.`],
+  [3, null, { q1: 1 }, `On ferme Q1. Les phases et le neutre arrivent aux jeux de barres : H10 s’allume. Le contact 1-4 de Q1 alimente le fil 34. ${h02}`],
+  [5, LC_Z5, { ka0: 1 }, 'Q1 étant fermé, L11 et L12 alimentent le transformateur T2 : 24 V entre les fils 82 et 77. H12 s’allume. Aucun arrêt d’urgence n’est enclenché : le 24 V traverse S1, S2 et S3, et KA0 s’enclenche.'],
+  [3, LC_ZC, { sa0: 0 }, 'On relâche la clé SA0. Le contact 13-14 de KA0, en parallèle, prend le relais : c’est l’automaintien. La bobine de Q1 reste alimentée.']];
+const LC_H2 = 'S10 est actionné, son contact 3-4 laisse passer le courant vers le fil 35 : H02 s’allume pour prévenir que l’armoire est ouverte et sous tension.';
+/* une ligne = action + étapes [folio, zone, ce qui change, explication] */
+const LC_L = [
+  ['Porte fermée, fermeture de Q0', [
+    [3, LC_ZP, { q0: 1 }, 'Q0 est fermé. Les phases et le neutre arrivent jusqu’à Q1, qui est ouvert. Ils alimentent aussi Q6 et, par Q4, le transformateur T1. La porte est fermée : le contact S0 (13-14) est ouvert, L reste éteint.'],
+    [3, LC_ZC, {}, 'T1 fournit le 24 V ~ : fils 21 (24 V) et 22 (0 V). H11 et la bobine K02 sont branchés directement entre ces deux fils : H11 = 1 et K02 = 1.'],
+    [3, LC_ZC, { k02: 1 }, 'K02 s’enclenche. Son contact 43-44 relie le fil 16 au 0 V : H01 s’allume. SA0 et KA0 (13-14) sont ouverts : la bobine de Q1 n’est pas alimentée, Q1 = 0. Le fil 35 n’a pas de tension : H02 = 0.'],
+    [5, LC_Z5, {}, 'Q1 est ouvert, donc L11 et L12 n’ont pas de tension. T2 n’est pas alimenté et rien n’est surligné : H12 = 0 et KA0 = 0.']]],
+  ['Porte ouverte, S0 est actionné', [
+    [3, LC_ZP, { door: 1 }, 'La porte s’ouvre. Le contact 13-14 de S0 se ferme : la phase arrive par le fil L9 puis L8, L s’allume. Ce circuit est pris avant Q1, il ne dépend donc pas de Q1.'],
+    [3, LC_ZC, {}, 'L’autre contact de S0, 21-22, s’ouvre dans le circuit de la bobine de Q1. Rien ne change pour le reste, car SA0 et KA0 étaient déjà ouverts.']]],
+  ['Actionner S10', [
+    [3, LC_ZC, { s10: 1 }, 'S10 est la clé qui permet de travailler porte ouverte. Son contact entre les fils 33 et 28 remplace le contact de porte S0. Son autre contact, vers H02, se ferme aussi. Mais les fils 33 et 34 n’ont pas encore de tension : rien ne change dans le tableau.']]],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10 (car S0 est ouvert), les contacts S02 et S01 des carters', LC_H2)],
+  ['Repositionner S10 sur 0', [
+    [3, LC_ZC, { s10: 0 }, 'S10 s’ouvre. La porte est toujours ouverte, donc S0 (21-22) est ouvert aussi : le courant ne passe plus du fil 33 au fil 28. La bobine de Q1 n’est plus alimentée. H02 s’éteint.'],
+    [3, null, { q1: 0, ka0: 0 }, 'Sans tension sur sa bobine, Q1 s’ouvre. Les jeux de barres et le fil 34 ne sont plus alimentés. L reste allumé : la porte est ouverte et son circuit est pris avant Q1.'],
+    [5, LC_Z5, {}, 'Plus de tension sur L11 et L12, donc plus de 24 V entre 82 et 77 : H12 s’éteint et KA0 retombe.']]],
+  ['Actionner S10', [
+    [3, LC_ZC, { s10: 1 }, 'S10 se ferme de nouveau, mais KA0 est retombé et SA0 est ouvert : le fil 33 n’a pas de tension. Q1 reste ouvert, donc le fil 34 non plus : H02 reste éteint. Une remise en service volontaire est obligatoire.']]],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, les contacts S02 et S01 des carters', LC_H2)],
+  ['Enlever un carter : S01 et S02 sont libérés', [
+    [3, LC_ZC, { cart: 0 }, 'S01 et S02 surveillent le carter. Libérés, leurs contacts 13-14 s’ouvrent. S11 est ouvert aussi : le courant ne va plus du fil 30 au fil 19. La bobine de Q1 n’est plus alimentée.'],
+    [3, null, { q1: 0, ka0: 0 }, 'Q1 s’ouvre : plus de jeux de barres, plus de fil 34, donc H02 s’éteint. L reste allumé, la porte est ouverte.'],
+    [5, LC_Z5, {}, 'T2 n’est plus alimenté : H12 s’éteint et KA0 retombe.']]],
+  ['Actionner S11 « maintenance PO »', [
+    [3, LC_ZC, { s11: 1 }, 'S11 (3-4) remplace les contacts S01 et S02 : il relie les fils 30 et 19. Le chemin vers la bobine est prêt, mais le fil 33 n’a pas de tension, car SA0 et KA0 sont ouverts. Rien ne change dans le tableau.']]],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, S11 (car S01 et S02 sont ouverts)', LC_H2)],
+  ['Replacer le carter, puis repositionner S11 sur 0', [
+    [3, LC_ZC, { cart: 1 }, 'Le carter est en place : S01 et S02 (13-14) se referment. Le courant a maintenant deux chemins entre les fils 30 et 19.'],
+    [3, LC_ZC, { s11: 0 }, 'S11 s’ouvre, mais S01 et S02 laissent passer le courant. La bobine de Q1 n’a jamais été coupée : rien ne change. L’ordre est important : d’abord le carter, ensuite S11.']]],
+  ['Actionner un arrêt d’urgence', [
+    [5, LC_Z5, { atu: 1, ka0: 0 }, 'Exemple avec S1. Son contact 1-2 s’ouvre : le fil 31 et la suite n’ont plus de tension. KA0 retombe. (Avec S2 ou S3, le résultat est le même.)'],
+    [3, LC_ZC, {}, 'Le contact 13-14 de KA0 s’ouvre : plus d’automaintien. Le fil 33 et la bobine de Q1 ne sont plus alimentés.'],
+    [3, null, { q1: 0 }, 'Q1 s’ouvre : H02 s’éteint, les jeux de barres sont hors tension. L reste allumé, car son circuit est pris avant Q1. Attention : l’amont de Q1 est toujours sous tension.'],
+    [5, LC_Z5, {}, 'T2 n’est plus alimenté : H12 s’éteint.']]],
+  ['Fermeture de Q1 et SA0 « mise en service » (arrêt d’urgence toujours enclenché)', [
+    [3, LC_ZC, { sa0: 1, q1: 1 }, 'Clé SA0 maintenue, la bobine de Q1 est alimentée et Q1 peut se fermer un court instant.'],
+    [5, LC_Z5, {}, 'Le 24 V revient sur le fil 82, mais l’arrêt d’urgence S1 est ouvert : KA0 ne peut pas s’enclencher.'],
+    [3, null, { sa0: 0, q1: 0 }, 'On relâche SA0. KA0 (13-14) est ouvert : pas d’automaintien. La bobine de Q1 n’est plus alimentée et Q1 s’ouvre aussitôt. La mise en service est impossible, le système est protégé.'],
+    [5, LC_Z5, {}, 'Q1 est ouvert : T2 n’est plus alimenté, H12 = 0 et KA0 = 0.']]],
+  ['Déverrouiller l’arrêt d’urgence', [
+    [5, LC_Z5, { atu: 0 }, 'Le contact de l’arrêt d’urgence se referme, mais le fil 82 n’a pas de tension car Q1 est ouvert. KA0 reste à 0.'],
+    [3, LC_ZC, {}, 'SA0 et KA0 sont ouverts : la bobine de Q1 n’est pas alimentée. Déverrouiller un arrêt d’urgence ne doit jamais remettre la machine en service : il faut une action volontaire.']]],
+  ['Fermeture de Q1 et SA0 « mise en service »', LC_SV('S10, les contacts S02 et S01 des carters', LC_H2)]
+];
+/** État des huit appareils. */
+const lcVal = s => { const q = +!!s.q1; return [+!!s.k02, +(q && s.s10), +!!s.q0, q, +!!s.q0, +(q && s.ka0), +(s.q0 && s.door), q].map(Number); };
+/* états avant et après chaque étape */
+const LC_S = (() => { let s = { ...LC_0 }; return LC_L.map(([, P]) => P.map(p => { const a = s; s = { ...s, ...p[2] }; return [a, s]; })); })();
+const LC_R = LC_S.map(P => lcVal(P[P.length - 1][1]));
+/** Pourquoi cet appareil est à 0 ou à 1, en une phrase. */
+function lcPourquoi(c, s) {
+  const v = lcVal(s)[LC_C.indexOf(c)];
+  return { H01: 'le fil 21 est à 24 V et K02 (43-44) relie le fil 16 au 0 V.', H11: 'il est branché directement entre les fils 21 et 22, à la sortie de T1.', K02: 'sa bobine est branchée directement entre les fils 21 et 22, à la sortie de T1.',
+    H02: v ? 'le contact 1-4 de Q1 et le contact 3-4 de S10 amènent le 24 V au fil 35.' : !s.q1 ? 'Q1 est ouvert, le fil 34 n’a pas de tension.' : 'S10 est ouvert.', H12: v ? 'Q1 est fermé, T2 donne 24 V entre les fils 82 et 77.' : 'Q1 est ouvert, T2 n’est pas alimenté.',
+    KA0: v ? 'le fil 82 est sous tension et S1, S2, S3 laissent passer le courant.' : s.atu ? 'un arrêt d’urgence est enclenché et Q1 est ouvert.' : 'Q1 est ouvert, le fil 82 n’a pas de tension.', L: v ? 'la porte est ouverte, S0 (13-14) est fermé. Ce circuit est pris avant Q1.' : 'la porte est fermée, S0 (13-14) est ouvert.',
+    Q1: v ? 'sa bobine D1-D4 est alimentée par KA0 (automaintien), la porte ou S10, et les carters ou S11.' : !(s.sa0 || s.ka0) ? 'sa bobine D1-D4 n’est pas alimentée : ni SA0 ni KA0 ne laissent passer le 24 V.' : 'sa bobine D1-D4 n’est pas alimentée.' }[c];
+}
+function lcSvg(f, a, s, loc) {
+  const F = MX_F[f]; let h = ''; const N = LC_N.filter(n => n[0] === f);
+  for (const k of ['p', 'n', 'r', 'b']) { const on = N.filter(n => n[1] === k && n[3](s)); h += `<g class="lc-g" data-lc="${k}" fill="none" stroke="${LC_K[k][0]}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="${LC_K[k][1]}">${on.map(n => `<path d="${n[2]}"${a && !n[3](a) ? ' pathLength="1" class="lc-new"' : ''}/>`).join('')}</g>`; }
+  if (a) h += `<g fill="none" stroke="#6b7280" stroke-width="9" stroke-dasharray="3 17" stroke-linecap="round" opacity=".75" class="lc-off">${N.filter(n => n[3](a) && !n[3](s)).map(n => `<path d="${n[2]}"/>`).join('')}</g>`;
+  const E = loc && LC_E[loc]; if (E && E[0] === f) h += `<ellipse class="lc-loc" cx="${E[1]}" cy="${E[2]}" rx="${E[3]}" ry="${E[4]}" fill="#ffb300" fill-opacity=".15" stroke="#d98200" stroke-width="6"/>` + (loc === 'Q1' ? '<ellipse class="lc-loc" cx="687" cy="1062" rx="70" ry="36" fill="#ffb300" fill-opacity=".15" stroke="#d98200" stroke-width="6"/>' : '');
+  return `<svg viewBox="0 0 2000 ${F[1]}" role="img" aria-label="Folio 00${f}, circuits surlignés"><image href="${F[0]}" width="2000" height="${F[1]}"/>${h}</svg>`;
+}
+const lcKey = () => storeKey() + ':lec:melang';
+const lcRead = () => { try { const s = JSON.parse(localStorage.getItem(lcKey()) || 'null'); if (s && Array.isArray(s.r) && s.r.length <= LC_L.length) return s; } catch (e) {} return null; };
+const lcNote = r => { let n = 0; r.forEach((x, i) => x.forEach((v, j) => { n += v === LC_R[i][j]; })); return n; };
+function lcState() { const s = lcRead(); if (!s || !s.r.length) return { cls: '', txt: '' }; const n = s.r.length; return n >= LC_L.length ? { cls: 'done', txt: `Terminé · ${lcNote(s.r)} / 120` } : { cls: 'cur', txt: `En cours · ligne ${n + 1} sur ${LC_L.length}` }; }
+function lcOpen(e) {
+  if (scCur) scCur.fin();
+  const el = document.createElement('div'); el.className = 'sc mx lc'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', e.title);
+  let S = lcRead() || { r: [], c: [] }, li = 0, st = -1, f = 3, z = null, loc = '', dead = false;   // li : ligne montrée ; st : étape, -1 = réponse en cours
+  const fin = () => { if (dead) return; dead = true; el.remove(); scCur = null; document.body.classList.remove('sc-on'); showHome(); }, save = () => { try { localStorage.setItem(lcKey(), JSON.stringify(S)); } catch (x) {} };
+  el.innerHTML = `<div class="sc-top"><button class="btn sm" data-a="fin">◀ Retour</button><b class="mx-ti">${e.title}</b><span class="spacer"></span><button class="btn sm" data-a="raz">Recommencer</button></div><div class="mx-m"><section class="mx-s"><div class="mx-b" role="group" aria-label="Schémas">${[3, 5].map(n => `<button data-f="${n}">Folio 00${n}<small>${MX_F[n][2]}</small></button>`).join('')}</div><div class="lc-lg"><span><i style="background:#777"></i>Phase</span><span><i style="background:#7fd9ff"></i>Neutre</span><span><i style="background:#f77"></i>24 V ~</span><span><i style="background:#6f9bea"></i>0 V</span><span><i class="lc-of"></i>Vient d’être coupé</span></div><div class="mx-d"></div><div class="mx-z"><button data-a="moins" aria-label="Réduire">−</button><button data-a="plus" aria-label="Agrandir">+</button><button data-a="tout">Folio entier</button><button data-a="rejoue">Revoir</button></div><div class="mx-x" aria-live="polite"></div><div class="mx-nv"><button class="btn sm" data-a="prec">◀ Précédent</button><span></span><button class="btn sm primary" data-a="suiv">Suivant ▶</button></div></section><section class="mx-r"></section></div>`;
+  document.body.append(el); document.body.classList.add('sc-on'); scCur = { fin };
+  const q = s => el.querySelector(s), box = q('.mx-d'), plein = () => [0, 0, 2000, MX_F[f][1]], der = n => LC_S[n][LC_S[n].length - 1][1], avant = () => li ? der(li - 1) : LC_0;
+  const pose = () => { const [x, y, w, h] = z, H = MX_F[f][1]; z = [Math.max(-w / 2, Math.min(2000 - w / 2, x)), Math.max(-h / 2, Math.min(H - h / 2, y)), w, h]; box.firstChild.setAttribute('viewBox', z.map(v => v.toFixed(1)).join(' ')); };
+  const dessin = zone => { const p = st >= 0 && LC_S[li][st]; box.innerHTML = lcSvg(f, p ? p[0] : null, p ? p[1] : avant(), loc); z = (zone || plein()).slice(); pose(); el.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === f)); };
+  const texte = () => { const P = LC_L[li][1], n = q('.mx-nv'), x = q('.mx-x'); n.hidden = st < 0; q('[data-a=rejoue]').hidden = st < 0;
+    if (st < 0) { x.innerHTML = loc ? `<b>${loc}</b> : ${LC_E[loc][5]}.` : S.r.length >= LC_L.length ? 'Touchez une ligne du tableau pour revoir son explication.' : li ? `Le schéma montre les circuits <b>après la ligne ${li}</b>. Imaginez l’action de la ligne ${li + 1}, puis complétez le tableau.` : 'Le schéma est au départ : Q0 est ouvert. Complétez la ligne 1.'; return; }
+    x.innerHTML = loc ? `<b>${loc} = ${LC_R[li][LC_C.indexOf(loc)]}</b> à la fin de la ligne ${li + 1} : ${lcPourquoi(loc, der(li))}` : `<b>Ligne ${li + 1}, étape ${st + 1} sur ${P.length}.</b> ${P[st][3]}`;
+    n.querySelector('span').textContent = `${st + 1} / ${P.length}`; q('[data-a=prec]').disabled = st === 0; const last = st === P.length - 1; q('[data-a=suiv]').textContent = !last ? 'Suivant ▶' : S.r.length >= LC_L.length ? 'Fin de la ligne' : `Répondre à la ligne ${S.r.length + 1} ▶`; };
+  const etape = i => { st = i; loc = ''; const P = LC_L[li][1][i]; f = P[0]; dessin(P[1]); texte(); };
+  const table = () => { const n = S.r.length, end = n >= LC_L.length, r = q('.mx-r');
+    r.innerHTML = `<h1>Tableau de fonctionnement</h1><p>1 = alimenté, allumé, enclenché ou fermé. 0 = au repos, éteint ou ouvert. Donnez l’état <b>à la fin de l’action</b>, clé SA0 relâchée. Q4, Q5, Q6, Q7, Q8 et Q10 sont fermés. Au départ, le carter est en place, S10 et S11 sont sur 0 et les arrêts d’urgence sont déverrouillés.</p>`
+      + `<div class="lc-t"><div class="lc-h"><span>Action</span>${LC_C.map(c => `<button data-loc="${c}" title="Montrer ${c} sur le schéma">${c}</button>`).join('')}</div>`
+      + LC_L.slice(0, end || st >= 0 ? n : n + 1).map(([t], i) => { const ok = i < n; return `<div class="lc-l${ok ? ' ok' : ' cur'}${st >= 0 && i === li ? ' on' : ''}" data-l="${i}">${ok ? `<button class="lc-a" data-voir="${i}"><b>${i + 1}.</b> ${t}</button>` : `<span class="lc-a"><b>${i + 1}.</b> ${t}</span>`}${LC_C.map((c, j) => { if (!ok) { const v = S.c[j]; return `<button class="lc-c" data-n="${c}" data-j="${j}" aria-label="${c} : ${v == null ? 'à compléter' : v}">${v == null ? '?' : v}</button>`; } const v = S.r[i][j], b = LC_R[i][j]; return `<span data-n="${c}" class="lc-c ${v === b ? 'v' : 'x'}" title="${c}">${v === b ? b : `<s>${v}</s>${b}`}</span>`; }).join('')}</div>`; }).join('') + '</div>'
+      + (end ? `<div class="lc-f"><h2>Résultat : ${lcNote(S.r)} / 120, soit ${(Math.round(lcNote(S.r) / 3) / 2).toLocaleString('fr-FR')} / 20</h2><p>${LC_C.map((c, j) => [c, S.r.filter((x, i) => x[j] !== LC_R[i][j]).length]).filter(x => x[1]).map(([c, k]) => `<b>${c}</b> : ${k} erreur${k > 1 ? 's' : ''}`).join(' · ') || 'Aucune erreur, bravo.'}</p><p>Touchez une ligne pour revoir son explication sur le schéma.</p></div>` : st >= 0 ? `<div class="lc-v"><button class="btn" data-a="rep">Répondre à la ligne ${n + 1} ▶</button><span>Suivez d’abord l’explication de la ligne ${li + 1} sur le schéma, avec « Suivant ».</span></div>` : `<div class="lc-v"><button class="btn primary" data-a="val"${LC_C.every((c, j) => S.c[j] != null) ? '' : ' disabled'}>Valider la ligne ${n + 1}</button><span>Touchez une case pour choisir 1 ou 0. Touchez un repère (H01, H02…) pour le trouver sur le schéma.</span></div>`); };
+  const vers = s => setTimeout(() => { const b = q(s), g = q('.mx-m'); if (!b) return; const bloc = getComputedStyle(g).display === 'block', r = bloc ? g : q('.mx-r'), haut = bloc ? q('.mx-s').offsetHeight + 8 : 90; r.scrollTo({ top: r.scrollTop + b.getBoundingClientRect().top - r.getBoundingClientRect().top - haut, behavior: 'smooth' }); }, 30);
+  const repondre = () => { li = Math.min(S.r.length, LC_L.length - 1); st = -1; loc = ''; f = 3; table(); dessin(); texte(); if (S.r.length) vers(S.r.length < LC_L.length ? '.lc-l.cur' : '.lc-f'); };
+  const zoom = (k, px, py) => { const m = box.firstChild.getScreenCTM(), b = box.getBoundingClientRect(); if (px == null) { px = b.x + b.width / 2; py = b.y + b.height / 2; } const X = (px - m.e) / m.a, Y = (py - m.f) / m.a, w = Math.max(160, Math.min(2600, z[2] / k)), u = w / z[2]; z = [X - (X - z[0]) * u, Y - (Y - z[1]) * u, w, z[3] * u]; pose(); };
+  const A = { fin, rep: () => repondre(), plus: () => zoom(1.4), moins: () => zoom(1 / 1.4), tout: () => { z = plein(); pose(); }, rejoue: () => etape(st), prec: () => etape(Math.max(0, st - 1)),
+    suiv: () => { if (st < LC_L[li][1].length - 1) etape(st + 1); else repondre(); },
+    val: () => { if (!LC_C.every((c, j) => S.c[j] != null)) return; li = S.r.length; S.r.push(LC_C.map((c, j) => S.c[j])); S.c = []; save(); etape(0); table(); vers(`[data-l="${li}"]`); },
+    raz: () => { if (S.r.length && !confirm('Effacer vos réponses et recommencer à la ligne 1 ?')) return; S = { r: [], c: [] }; save(); repondre(); q('.mx-r').scrollTop = 0; } };
+  el.onclick = ev => { const t = ev.target, c = t.closest('[data-j]'), g = t.closest('[data-f]'), o = t.closest('[data-loc]'), v = t.closest('[data-voir]'), a = t.closest('[data-a]');
+    if (c) { const j = +c.dataset.j; S.c[j] = S.c[j] === 1 ? 0 : 1; save(); if (st >= 0) { st = -1; li = S.r.length; dessin(); texte(); } table(); q(`[data-j="${j}"]`).focus({ preventScroll: true }); }
+    else if (g) { f = +g.dataset.f; dessin(); }
+    else if (o) { const k = o.dataset.loc; loc = loc === k ? '' : k; if (loc) f = LC_E[k][0]; const E = LC_E[k]; dessin(loc ? [E[1] - 420, E[2] - 300, 840, 600] : null); texte(); }
+    else if (v) { li = +v.dataset.voir; etape(0); table(); }
+    else if (a) A[a.dataset.a](); };
+  const P = new Map(); box.onpointerdown = ev => { P.set(ev.pointerId, [ev.clientX, ev.clientY]); try { box.setPointerCapture(ev.pointerId); } catch (x) {} };
+  box.onpointermove = ev => { const o = P.get(ev.pointerId); if (!o) return; const n = [ev.clientX, ev.clientY], a = box.firstChild.getScreenCTM().a; if (P.size === 1) { z[0] -= (n[0] - o[0]) / a; z[1] -= (n[1] - o[1]) / a; pose(); } else { const u = [...P].find(([i]) => i !== ev.pointerId)[1], d0 = Math.hypot(o[0] - u[0], o[1] - u[1]), d1 = Math.hypot(n[0] - u[0], n[1] - u[1]); if (d0 > 10 && d1 > 10) zoom(d1 / d0, (n[0] + u[0]) / 2, (n[1] + u[1]) / 2); } P.set(ev.pointerId, n); };
+  box.onpointerup = box.onpointercancel = ev => P.delete(ev.pointerId); box.addEventListener('wheel', ev => { ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
+  repondre(); q('[data-a=fin]').focus({ preventScroll: true });
+}
+
 var PARTS = [
   {n:0, t:'Symboles', d:'Symboles à savoir par cœur, 5 par activité, du plus courant au plus complexe. Dessinez sur la grille (1 carreau = 5 mm), puis donnez le repère et les numéros de bornes. Entraînement libre ; pendant un créneau planifié par le professeur, l\'activité devient une évaluation notée.', ids:['sym-1','sym-2','sym-3','sym-4']},
   {n:1, t:'Câblage de base', d:'Câbler les circuits de base sur la platine.', ids:['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8','ex9','ex10','ex11','ex12','ex13','ex14','ex15','ex16','ex17']},
@@ -5407,6 +5570,7 @@ var PARTS = [
   {n:10, t:'Réalisations industrielles', d:'Câblez votre armoire avec le schéma en grand : surlignez chaque fil câblé et suivez votre temps. Objectif : 6 minutes au maximum par fil.', ids:["sc-pompage","sc-arrosage","sc-levage","sc-levsecu","sc-convoyeur"]},
   {n:11, t:'Mise en service', d:'Pour apprendre : commencez par les trois mises sous tension guidées (générale, transformateur, moteur), en accès libre. Ensuite, comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['mst-inv','mst-tr','mst-mot','cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
   {n:13, t:'Maintenance industrielle', d:'Commencez par les exemples complétés, en accès libre : ils montrent où placer le voltmètre. Ensuite, compte rendu d\'une activité de maintenance corrective, à remplir pendant le créneau donné par le professeur. Il est évalué par le professeur : C8 (diagnostiquer) et C11 (compléter les documents). L\'évaluation sur le mélangeur se fait à l\'atelier avec la tablette et se corrige automatiquement.', ids:['mx-atu','mx-bob','cr-maint','cr-melang1']},
+  {n:14, t:'Lecture de schéma', d:'Apprenez à lire et à comprendre les schémas d\'un système réel. Complétez le tableau de fonctionnement ligne par ligne : chaque ligne est corrigée et expliquée sur le schéma, avec les circuits surlignés.', ids:['lec-melang']},
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl','e2-ccf','evsym1','evsym2','evsym3']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
@@ -5419,7 +5583,7 @@ var hmOpen = {};
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
 function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)||scFind(id)).filter(Boolean) : CUSTOM.slice(); }
 function exState(e){
-  if(e.schem) return e.exemple ? {cls:'', txt:''} : e.mst ? msState(e) : scState(e);
+  if(e.schem) return e.lec ? lcState() : e.exemple ? {cls:'', txt:''} : e.mst ? msState(e) : scState(e);
   const st=store[e.id]||{};
   if(e.libre && !(st.done && !st.done.libre)){ const x=examState(e); if(x.fin) return {cls:'cur', txt:`Évaluation ouverte jusqu'à ${fmtHour(x.fin)}`}; if(x.next) return {cls:'', txt:`Entraînement · évaluation ${fmtWhen(x.next.d)}`}; return st.done ? {cls:'', txt:`Entraînement : ${fmtNote(st.done.note)}/20`} : {cls:'', txt:'Entraînement libre'}; }
   if(st.done) return {cls:'done', txt:`Terminé aujourd'hui · ${fmtNote(st.done.note)}/20`};
@@ -5459,7 +5623,7 @@ function renderHome(){
     const nf=e=>+(String(e.title).match(/\bF(\d+)\b/)||[])[1]||0, G=u.grp.map(([t, a, b], i)=>({t, k:u.k+i, L:L.filter(e=>nf(e)>=a && nf(e)<=b)})), rest=L.filter(e=>!G.some(g=>g.L.includes(e)));
     return `<div class="hm-subs hm-grps">${G.filter(g=>g.L.length).map(g=>`<details class="hm-sub" name="hm-grp" data-sub="${g.k}"${hmOpen[g.k] ?? evs(g.L) ? ' open' : ''}><summary><span class="hm-h">${esc(g.t)}</span>${evs(g.L)?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${g.L.length} QCM</span></summary><div class="hm-list">${g.L.map(btn).join('')}</div></details>`).join('')}${rest.length ? `<div class="hm-list">${rest.map(btn).join('')}</div>` : ''}</div>`;
   }
-  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?('<span class="hm-k">'+(e.exemple?'Exemple complété':e.mst?'Méthode guidée':'Armoire à câbler')+'</span>'):e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
+  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?('<span class="hm-k">'+(e.lec?'Lecture de schéma':e.exemple?'Exemple complété':e.mst?'Méthode guidée':'Armoire à câbler')+'</span>'):e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
   h+=`</div></div>`;
   box.innerHTML=h;
   perHomeBind(box);
