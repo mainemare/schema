@@ -6146,6 +6146,247 @@ LC_G['lec-arros'] = lcCfg({ key: 'arros', M: AR_M, F: [3, 5, 6, 7], f0: 5, C: AR
   dep: 'Le schéma est au départ : QG1 est ouvert et le ballon est sans pression. Complétez la ligne 1.', aide: 'Touchez une case pour choisir 1 ou 0. Touchez un repère (K1A, EV102…) pour le trouver sur le schéma.',
   intro: '1 = enclenché ou alimenté. 0 = au repos. Pour F1 et F2, 1 = <b>contact 11-14 fermé</b>. Donnez l’état <b>à la fin de l’action</b>. Au départ, tous les disjoncteurs sont fermés, sauf QG1. S3 est sur MANU, S4 sur AVEC BALLON et S5 à S8 sont ouverts. Chaque ligne part de la situation de la ligne précédente.' });
 
+/* ---------- Tour de levage : armoire de sécurité (folios 3 à 7) et commande par relais (folios 3 à 5), images de 2000 de large ---------- */
+SCHEMS.push({ id: 'lec-levs', schem: true, lec: true, title: 'Levage : tableau de fonctionnement de la sécurité', d: 'Armoire de sécurité, folios 3 à 7 : arrêts d’urgence, fins de course de sécurité, forçages et contacteurs de ligne.', roles: [], pages: [] },
+  { id: 'lec-levc', schem: true, lec: true, title: 'Levage : tableau de fonctionnement de la commande', d: 'Commande par relais, folios 3 à 5 : montée, descente, modes manuel et automatique, frein.', roles: [], pages: [] });
+const LS_M = { 3: ['img/3560caf5cc9f.webp', 1305, 'Alimentations'], 4: ['img/770b898610fb.webp', 1305, 'Puissance'], 5: ['img/06af02f2461e.webp', 1305, 'Arrêt d’urgence'], 6: ['img/e2e6c51eb2cf.webp', 1305, 'Contacteurs de ligne'], 7: ['img/e4ee90f6f20f.webp', 1305, 'Signalisation'] };
+const lvK = L => L.map(([f, k, d, c, a, b, n, q]) => [f, k, d === 'v' ? `M${c} ${a}V${b}` : `M${a} ${c}H${b}`, q, d, c, a, b, n]);
+/* a1, a2 : arrêts d'urgence actionnés ; f3 : module enclenché ; b1, h1, b2, h2 : fins de course bas et haut, 1er et 2e niveau ; k1, k2 : KA1, KA2 ; m2 : KM2 */
+const LS_24 = s => s.q0, LS_A = s => s.q0 && !s.a1, LS_B = s => LS_A(s) && !s.a2, LS_F3 = s => LS_B(s) && s.f3, LS_61 = s => s.q0 && (s.b1 || s.h1), LS_80 = s => s.q0 && (s.b2 || s.h2), LS_K1 = s => LS_61(s) && s.k1, LS_K2 = s => LS_80(s) && s.k2;
+const LS_64 = s => s.q0 && (!s.b1 && !s.h1 || LS_K1(s)), LS_63 = s => s.q0 && (!s.b1 || LS_64(s) && !s.h1), LS_83 = s => s.q0 && (!s.b2 && !s.h2 || LS_K2(s)), LS_82 = s => s.q0 && (!s.b2 || LS_83(s) && !s.h2);
+const LS_M1 = s => LS_64(s) && LS_F3(s), LS_84 = s => LS_83(s) && LS_F3(s), LS_85 = s => LS_84(s) && !s.s8, LS_M2 = s => LS_85(s) && s.m2, LS_RA = s => LS_24(s) && s.s1;
+const LS_N = [
+  [3, 'p', 'M106 145H362M106 192H362M106 238H362', () => 1], [3, 'n', 'M106 285H362', () => 1],
+  [3, 'p', 'M442 145H1895M442 192H1895M442 238H1895M571 238V378M571 423V561M1360 145V1167H1477M1384 192V1121H1477M1407 238V1074H1477', LS_24], [3, 'n', 'M442 285H1895M525 285V378M525 423V541', LS_24],
+  [3, 'b', 'M525 660V818M525 862V981M525 935H664V981M525 1025V1144M664 1025V1144', LS_24], [3, 'r', 'M571 660V818M571 862V981M571 912H710V981M571 1025V1144M710 1025V1144', LS_24],
+  [4, 'p', 'M82 99H1918M82 146H1918M82 192H1918M548 192V332M548 375V610M1453 192V526M1500 146V526M1546 99V526', LS_24], [4, 'n', 'M82 238H1918M501 238V332M501 375V889H548V749M1407 238V526', LS_24],
+  [4, 'p', 'M1453 560V851M1500 560V851M1546 560V851', LS_M1], [4, 'n', 'M1407 560V851', LS_M1], [4, 'p', 'M1453 886V1075M1500 886V1075M1546 886V1075', s => LS_M1(s) && LS_M2(s)], [4, 'n', 'M1407 886V1075', s => LS_M1(s) && LS_M2(s)],
+  [5, 'r', 'M455 423V958', LS_24], [5, 'b', 'M408 423V1144H455V1004', LS_24],
+  [5, 'v', 'M594 981V145H1616V192H1557M594 888H640V981M594 981V1190H176V262H83V337', LS_24], [5, 'v', 'M1530 192H1105V238H1917V285H1859', LS_A], [5, 'v', 'M1830 285H687V981', LS_B],
+  [5, 'b', 'M803 949V517H1616V563H1557', LS_24], [5, 'b', 'M1530 563H1105V610H1917V656H1859', LS_A], [5, 'b', 'M1830 656H733V981', LS_B],
+  [5, 'v', 'M83 371V1237H965V819H1186', LS_RA], [5, 'v', 'M1215 819H1418', s => LS_RA(s) && !LS_M1(s)], [5, 'v', 'M1447 819H1639V888H1082V975', s => LS_RA(s) && !LS_M1(s) && !LS_M2(s)],
+  [6, 'r', 'M82 122H1848M176 122V314M339 122V314M501 122V314M664 122V314M849 122V238H1047M849 169H1267V291M1360 122V238H1558M1360 169H1778V291', LS_24],
+  [6, 'b', 'M82 1051H1871M176 1051V1018M501 1051V1018M826 1051V1018M1360 1051V1018', LS_24],
+  [6, 'r', 'M176 348V755M339 348V517H176M176 610H339V755', LS_61], [6, 'r', 'M176 789V991M339 789V935H176', LS_K1], [6, 'r', 'M501 348V755M664 348V517H501M501 610H664V755', LS_80], [6, 'r', 'M501 789V991M664 789V935H501', LS_K2],
+  [6, 'r', 'M1075 238H1128V308H849V424H1070', LS_63], [6, 'r', 'M1098 424H1128V494H849V615M1267 324V587H849', LS_64], [6, 'r', 'M849 649V733M826 760V872M826 900V991', LS_M1],
+  [6, 'r', 'M1586 238H1639V308H1360V378H1558', LS_82], [6, 'r', 'M1586 378H1639V447H1360V523M1778 324V494H1360', LS_83], [6, 'r', 'M1360 556V610H1627', LS_84], [6, 'r', 'M1656 610H1708V703H1360V825M1360 772H1621', LS_85], [6, 'r', 'M1360 858V991M1655 772H1708V912H1360', LS_M2],
+  [7, 'r', 'M152 99H1871M292 99V1011M478 99V221M478 250V1011M664 99V221M849 99V221', LS_24], [7, 'b', 'M105 1237H292V1043M292 1074H1871M478 1074V1043M664 1074V1043M849 1074V1043', LS_24], [7, 'r', 'M664 254V1011', LS_M1], [7, 'r', 'M849 254V1011', LS_M2]
+];
+const LS_K = lvK([
+  ...[[145, 'p'], [192, 'p'], [238, 'p'], [285, 'n']].map(([y, k]) => [3, k, 'h', y, 362, 442, 'Q0', LS_24]), [3, 'n', 'v', 525, 378, 423, 'Q1 N', LS_24], [3, 'p', 'v', 571, 378, 423, 'Q1', LS_24], [3, 'b', 'v', 525, 818, 862, 'Q2 N', LS_24], [3, 'r', 'v', 571, 818, 862, 'Q2', LS_24],
+  [3, 'b', 'v', 525, 981, 1025, 'Q3 N', LS_24], [3, 'r', 'v', 571, 981, 1025, 'Q3', LS_24], [3, 'b', 'v', 664, 981, 1025, 'Q4 N', LS_24], [3, 'r', 'v', 710, 981, 1025, 'Q4', LS_24],
+  [4, 'n', 'v', 501, 332, 375, 'A2 N', LS_24], [4, 'p', 'v', 548, 332, 375, 'A2', LS_24], ...[[1407, 'n'], [1453, 'p'], [1500, 'p'], [1546, 'p']].flatMap(([x, k]) => [[4, k, 'v', x, 526, 560, 'KM1', LS_M1], [4, k, 'v', x, 851, 886, 'KM2', s => LS_M1(s) && LS_M2(s)]]),
+  [5, 'v', 'h', 192, 1530, 1557, 'S2 voie 1', LS_A], [5, 'v', 'h', 285, 1830, 1859, 'S3 voie 1', LS_B], [5, 'b', 'h', 563, 1530, 1557, 'S2 voie 2', LS_A], [5, 'b', 'h', 656, 1830, 1859, 'S3 voie 2', LS_B],
+  [5, 'v', 'v', 83, 337, 371, 'S1 13-14', LS_RA], [5, 'v', 'h', 819, 1186, 1215, 'KM1 61-62', s => LS_RA(s) && !LS_M1(s)], [5, 'v', 'h', 819, 1418, 1447, 'KM2 61-62', s => LS_RA(s) && !LS_M1(s) && !LS_M2(s)],
+  [6, 'r', 'v', 176, 314, 348, 'S2 F', s => s.q0 && s.b1], [6, 'r', 'v', 339, 314, 348, 'S5 F', s => s.q0 && s.h1], [6, 'r', 'v', 501, 314, 348, 'S3 F', s => s.q0 && s.b2], [6, 'r', 'v', 664, 314, 348, 'S6 F', s => s.q0 && s.h2],
+  [6, 'r', 'v', 176, 755, 789, 'KA1 13-14', LS_K1], [6, 'r', 'v', 339, 755, 789, 'S4', s => LS_61(s) && s.s4], [6, 'r', 'v', 501, 755, 789, 'KA2 43-44', LS_K2], [6, 'r', 'v', 664, 755, 789, 'S5 forçage', s => LS_80(s) && s.s5],
+  [6, 'r', 'h', 238, 1047, 1075, 'S2 O', s => s.q0 && !s.b1], [6, 'r', 'h', 424, 1070, 1098, 'S5 O', s => LS_63(s) && !s.h1], [6, 'r', 'v', 1267, 291, 324, 'KA1 43-44', LS_K1], [6, 'r', 'v', 849, 615, 649, 'F3 13-14', LS_M1], [6, 'r', 'v', 826, 872, 900, 'F1 15-18', LS_M1],
+  [6, 'r', 'h', 238, 1558, 1586, 'S3 O', s => s.q0 && !s.b2], [6, 'r', 'h', 378, 1558, 1586, 'S6 O', s => LS_82(s) && !s.h2], [6, 'r', 'v', 1778, 291, 324, 'KA2 13-14', LS_K2], [6, 'r', 'v', 1360, 523, 556, 'F3 23-24', LS_84], [6, 'r', 'h', 610, 1627, 1656, 'S8 21-22', LS_85],
+  [6, 'r', 'v', 1360, 825, 858, 'KM2 83-84', LS_M2], [6, 'r', 'h', 772, 1621, 1655, 'S7 13-14', s => LS_85(s) && s.s7],
+  [7, 'r', 'v', 478, 221, 250, 'F1 25-28', LS_24], [7, 'r', 'v', 664, 221, 254, 'KM1 53-54', LS_M1], [7, 'r', 'v', 849, 221, 254, 'KM2 53-54', LS_M2]
+]).concat([[6, 'r', 'M849 733L826 760', LS_M1, 'v', 849, 733, 760, 'F2 15-16']]);
+const LS_E = {
+  H2: [7, 292, 1027, 40, 40, 'voyant blanc « sous tension », branché directement entre les fils 6 et 5'], H3: [7, 478, 1027, 40, 40, 'voyant vert « réseau OK », commandé par le contact 25-28 de F1'], H4: [7, 664, 1027, 40, 40, 'voyant vert « ligne 1 OK », commandé par le contact 53-54 de KM1'], H5: [7, 849, 1027, 40, 40, 'voyant orange « en service », commandé par le contact 53-54 de KM2'],
+  KA1: [6, 176, 1005, 60, 34, 'relais de forçage du 1er niveau. Il ne reste enclenché que si un fin de course du 1er niveau est actionné'], KA2: [6, 501, 1005, 60, 34, 'relais de forçage du 2e niveau. Il ne reste enclenché que si un fin de course du 2e niveau est actionné'],
+  F1: [3, 1604, 1121, 150, 85, 'relais de contrôle de phases. Il est à 1 quand les trois phases sont présentes et dans le bon ordre'], F2: [4, 513, 680, 145, 85, 'relais qui surveille la tension de la dynamo tachymétrique B2, donc la vitesse. Il reste à 0 tant que la vitesse est normale'], F3: [5, 1012, 1016, 595, 120, 'module de sécurité des arrêts d’urgence. À 1, ses contacts 13-14 et 23-24 sont fermés'],
+  KM1: [6, 826, 1005, 60, 34, 'contacteur de ligne, 1er niveau de sécurité'], KM2: [6, 1360, 1005, 60, 34, 'contacteur de ligne, 2e niveau de sécurité']
+};
+const LS_C = ['H2', 'H3', 'H4', 'H5', 'KA1', 'KA2', 'F1', 'F2', 'F3', 'KM1', 'KM2'];
+const LS_val = s => [LS_24(s), LS_24(s), LS_M1(s), LS_M2(s), LS_K1(s), LS_K2(s), LS_24(s), 0, LS_F3(s), LS_M1(s), LS_M2(s)].map(v => +!!v);
+const S6A = [60, 60, 640, 1030], S6M = [740, 60, 580, 1030], S6L = [1240, 60, 620, 1030], S4L = [1250, 60, 420, 1100], S7V = [80, 60, 1000, 1200];
+const LS_L = [
+  ['Mise sous tension par fermeture de Q0', [
+    [3, null, { q0: 1 }, 'Q0 est fermé. Le transformateur T1 fournit le 24 V ~ : fils 5 et 6 par Q3, fils 7 et 8 par Q4. Les trois phases arrivent à F1 dans le bon ordre : F1 = 1.'],
+    [5, null, {}, 'F3 est alimenté, mais les deux arrêts d’urgence sont actionnés : les deux voies (S11-S12 et S21-S22) sont ouvertes. F3 = 0.'],
+    [6, null, {}, 'La charge est posée au sol : les fins de course bas S2 (1er niveau) et S3 (2e niveau) sont actionnés. S4 et S5 du pupitre ne sont pas actionnés : KA1 = 0 et KA2 = 0. Les contacts de F3 sont ouverts : KM1 = 0 et KM2 = 0.'],
+    [7, S7V, {}, 'H2 est branché directement : il s’allume. F1 (25-28) est fermé : H3 « réseau OK » s’allume. KM1 et KM2 sont au repos : H4 = 0 et H5 = 0.']]],
+  ['On déverrouille les deux arrêts d’urgence, puis on appuie sur S1 (bouton vert)', [
+    [5, null, { a1: 0, a2: 0 }, 'Les contacts des arrêts d’urgence S2 et S3 se referment : les deux voies du module sont fermées. F3 attend encore l’ordre de réarmement.'],
+    [5, null, { s1: 1, f3: 1 }, 'On appuie sur S1. Le courant va de S33 à S34, puis traverse les contacts 61-62 de KM1 et de KM2, fermés car les deux contacteurs sont au repos. F3 s’enclenche : F3 = 1.'],
+    [6, null, { s1: 0 }, 'Les contacts 13-14 et 23-24 de F3 sont fermés. Mais les fins de course bas S2 et S3 sont actionnés : leurs contacts coupent les fils 64 et 83. KM1 = 0 et KM2 = 0.']]],
+  ['Forçage des fins de course du 1er niveau de sécurité (S4)', [
+    [6, S6A, { s4: 1, k1: 1 }, 'On actionne S4. Le fin de course bas S2 est actionné, le fil 61 est donc alimenté : KA1 = 1.'],
+    [6, S6A, { s4: 0 }, 'On relâche S4. Le contact 13-14 de KA1 maintient la bobine : c’est l’automaintien.'],
+    [6, S6M, {}, 'KA1 (43-44) contourne les fins de course et alimente le fil 64. F3 (13-14), F2 (15-16) et F1 (15-18) sont fermés : KM1 = 1.'],
+    [7, S7V, {}, 'KM1 (53-54) se ferme : H4 « ligne 1 OK » s’allume.']]],
+  ['Forçage des fins de course du 2e niveau de sécurité (S5 du pupitre)', [
+    [6, S6A, { s5: 1, k2: 1 }, 'On actionne S5 du pupitre. Le fin de course bas S3 est actionné, le fil 80 est alimenté : KA2 = 1.'],
+    [6, null, { s5: 0 }, 'On relâche S5 : KA2 se maintient par son contact 43-44. KA2 (13-14) contourne les fins de course du 2e niveau et F3 (23-24) est fermé. Mais S7 et KM2 (83-84) sont ouverts : KM2 = 0.']]],
+  ['Appui sur S7 « mise en service »', [
+    [6, S6L, { s7: 1, m2: 1 }, 'S7 se ferme. S8 est fermé au repos : KM2 = 1.'],
+    [6, S6L, { s7: 0 }, 'On relâche S7. Le contact 83-84 de KM2 maintient la bobine.'],
+    [4, S4L, {}, 'Les pôles de KM1 et de KM2 sont fermés : l’armoire de commande est alimentée en 3 × 400 V + N.'],
+    [7, S7V, {}, 'KM2 (53-54) se ferme : H5 « en service » s’allume.']]],
+  ['Appui sur S8 « mise hors service »', [
+    [6, S6L, { s8: 1, m2: 0 }, 'S8 (21-22) s’ouvre : KM2 retombe et perd son automaintien.'],
+    [6, null, { s8: 0 }, 'On relâche S8 : KM2 reste à 0, il faudra appuyer sur S7. KM1 ne dépend pas de S8 : il reste à 1.'],
+    [7, S7V, {}, 'H5 s’éteint. H4 reste allumé.']]],
+  ['Appui sur S7 « mise en service »', [
+    [6, S6L, { s7: 1, m2: 1 }, 'S7 se ferme : KM2 = 1.'],
+    [6, S6L, { s7: 0 }, 'On relâche S7, KM2 se maintient par son contact 83-84. H5 se rallume.']]],
+  ['Appui sur l’arrêt d’urgence du pupitre', [
+    [5, null, { a1: 1, f3: 0, m2: 0 }, 'L’arrêt d’urgence S2 ouvre les deux voies en même temps : F3 = 0.'],
+    [6, null, {}, 'Les contacts 13-14 et 23-24 de F3 s’ouvrent : KM1 et KM2 retombent. KA1 et KA2 ne dépendent pas de F3 : ils restent à 1.', 1],
+    [4, S4L, {}, 'Les deux contacteurs de ligne coupent l’alimentation. Un seul suffirait : c’est une double sécurité.'],
+    [7, S7V, {}, 'H4 et H5 s’éteignent.']]],
+  ['On déverrouille l’arrêt d’urgence, puis on appuie sur S1 (bouton vert)', [
+    [5, null, { a1: 0 }, 'Les deux voies se referment. F3 reste à 0 : il ne se réarme pas tout seul.'],
+    [5, null, { s1: 1, f3: 1 }, 'On appuie sur S1. KM1 et KM2 sont bien retombés, leurs contacts 61-62 sont fermés : F3 = 1.'],
+    [6, null, { s1: 0 }, 'F3 (13-14) se referme et KA1 est toujours enclenché : KM1 = 1. KM2 a perdu son automaintien : KM2 = 0.', 1]]],
+  ['Appui sur S7 « mise en service »', [
+    [6, S6L, { s7: 1, m2: 1 }, 'S7 se ferme : KM2 = 1.'],
+    [6, S6L, { s7: 0 }, 'On relâche S7, KM2 se maintient par son contact 83-84.'],
+    [7, S7V, {}, 'H4 et H5 sont allumés.']]],
+  ['On monte la charge au milieu', [
+    [6, S6A, { b2: 0, k2: 0, b1: 0, k1: 0 }, 'La charge monte et libère les fins de course bas S3, puis S2. Les fils 61 et 80 ne sont plus alimentés : KA2 et KA1 retombent. Les forçages s’annulent tout seuls.'],
+    [6, null, {}, 'Les contacts des fins de course se sont refermés et alimentent directement les fils 64 et 83 : KM1 et KM2 restent à 1.', 1]]],
+  ['On actionne les forçages des niveaux 1 et 2 (S4 et S5 du pupitre)', [
+    [6, S6A, { s4: 1, s5: 1 }, 'S4 et S5 se ferment, mais aucun fin de course n’est actionné : les fils 61 et 80 n’ont pas de tension. KA1 = 0 et KA2 = 0. On ne peut pas forcer d’avance.'],
+    [6, null, { s4: 0, s5: 0 }, 'On relâche S4 et S5 : rien n’a changé.']]],
+  ['On monte la charge en manuel jusqu’au fin de course haut du 1er niveau de sécurité', [
+    [6, S6M, { h1: 1 }, 'Le fin de course haut S5 est actionné : son contact coupe le fil 64. KA1 est au repos, rien ne le contourne : KM1 = 0.'],
+    [6, null, {}, 'L’autre contact de S5 alimente le fil 61 : le forçage est maintenant possible. Le 2e niveau n’est pas atteint : KM2 = 1.'],
+    [4, S4L, {}, 'KM1 est ouvert : la commande n’est plus alimentée, la charge s’arrête.'],
+    [7, S7V, {}, 'H4 s’éteint. H5 reste allumé.']]],
+  ['Forçage des fins de course du 1er niveau de sécurité (S4)', [
+    [6, S6A, { s4: 1, k1: 1 }, 'On actionne S4. Le fil 61 est alimenté par le fin de course haut S5 : KA1 = 1.'],
+    [6, S6M, { s4: 0 }, 'KA1 (43-44) alimente le fil 64 : KM1 = 1 tout de suite, sans bouton de marche.', 1],
+    [7, S7V, {}, 'H4 se rallume.']]],
+  ['On monte la charge en manuel jusqu’au fin de course haut du 2e niveau de sécurité', [
+    [6, S6L, { h2: 1, m2: 0 }, 'Le fin de course haut S6 est actionné : il coupe le fil 83. KM2 retombe et perd son automaintien.'],
+    [6, null, {}, 'Le 1er niveau est toujours forcé : KA1 = 1 et KM1 = 1. S5 du pupitre n’a pas été actionné : KA2 = 0.'],
+    [7, S7V, {}, 'H5 s’éteint. H4 reste allumé.']]],
+  ['Forçage des fins de course du 2e niveau de sécurité (S5 du pupitre)', [
+    [6, S6A, { s5: 1, k2: 1 }, 'On actionne S5 du pupitre. Le fil 80 est alimenté par le fin de course haut S6 : KA2 = 1.'],
+    [6, null, { s5: 0 }, 'KA2 (13-14) alimente le fil 83, mais S7 et KM2 (83-84) sont ouverts : KM2 = 0. Contrairement à KM1, il ne repart pas tout seul.']]],
+  ['Appui sur S7 « mise en service »', [
+    [6, S6L, { s7: 1, m2: 1 }, 'S7 se ferme : KM2 = 1.'],
+    [6, S6L, { s7: 0 }, 'On relâche S7, KM2 se maintient. La charge peut redescendre.'],
+    [7, S7V, {}, 'H4 et H5 sont allumés.']]],
+  ['On descend la charge au milieu : les forçages 1 et 2 s’annulent', [
+    [6, S6A, { h2: 0, k2: 0, h1: 0, k1: 0 }, 'La charge libère S6, puis S5 (fins de course hauts). Les fils 80 et 61 ne sont plus alimentés : KA2 = 0 et KA1 = 0.'],
+    [6, null, {}, 'Les fins de course refermés alimentent directement les fils 64 et 83 : KM1 et KM2 restent à 1.', 1]]],
+  ['On descend la charge au niveau bas normal et on appuie sur l’arrêt d’urgence de la partie opérative', [
+    [6, null, {}, 'Au niveau bas normal, les fins de course de sécurité ne sont pas atteints : rien ne change.'],
+    [5, null, { a2: 1, f3: 0, m2: 0 }, 'L’arrêt d’urgence S3 ouvre les deux voies : F3 = 0.'],
+    [6, null, {}, 'Les contacts de F3 s’ouvrent : KM1 et KM2 retombent. KA1 et KA2 étaient déjà à 0.', 1],
+    [7, S7V, {}, 'H4 et H5 s’éteignent. H2 et H3 restent allumés : l’armoire est toujours sous tension.']]]
+];
+function lsPourquoi(c, s) {
+  const v = LS_val(s)[LS_C.indexOf(c)], m1 = v => v ? 'le fil 64 est alimenté et les contacts de F3, F2 et F1 sont fermés.' : !LS_F3(s) ? 'F3 est à 0, son contact 13-14 est ouvert.' : 'un fin de course du 1er niveau est actionné et KA1 est à 0.';
+  const m2 = v => v ? 'S7 a été actionné et le contact 83-84 de KM2 maintient la bobine.' : !LS_F3(s) ? 'F3 est à 0, son contact 23-24 est ouvert.' : !LS_83(s) ? 'un fin de course du 2e niveau est actionné et KA2 est à 0.' : 'S7 n’a pas été actionné depuis la dernière coupure.';
+  const ka = (v, n, fc, b) => v ? `un fin de course du ${n} niveau est actionné et le forçage est maintenu.` : fc ? `${b} n’a pas été actionné.` : `aucun fin de course du ${n} niveau n’est actionné.`;
+  return { H2: 'il est branché directement entre les fils 6 et 5.', H3: 'F1 est à 1, son contact 25-28 est fermé.', H4: `KM1 est à ${v}, son contact 53-54 est ${v ? 'fermé' : 'ouvert'}.`, H5: `KM2 est à ${v}, son contact 53-54 est ${v ? 'fermé' : 'ouvert'}.`,
+    KA1: ka(v, '1er', LS_61(s), 'S4'), KA2: ka(v, '2e', LS_80(s), 'S5 du pupitre'), F1: 'les trois phases sont présentes et dans le bon ordre.', F2: 'la vitesse est normale, son contact 15-16 reste fermé.', F3: v ? 'les arrêts d’urgence sont déverrouillés et S1 a été actionné.' : 'un arrêt d’urgence est actionné.', KM1: m1(v), KM2: m2(v) }[c];
+}
+LC_G['lec-levs'] = lcCfg({ key: 'levs', M: LS_M, F: [3, 4, 5, 6, 7], f0: 6, C: LS_C, E: LS_E, N: LS_N, K: LS_K, L: LS_L, val: LS_val, pq: lsPourquoi, V: {}, s0: { q0: 0, a1: 1, a2: 1, f3: 0, s1: 0, s4: 0, s5: 0, s7: 0, s8: 0, b1: 1, h1: 0, b2: 1, h2: 0, k1: 0, k2: 0, m2: 0 },
+  lg: [['#777', 'Phase'], ['#8fd8f5', 'Neutre'], ['#f77', '24 V ~'], ['#ffb867', '24 V continu'], ['#6f9bea', '0 V']],
+  dep: 'Le schéma est au départ : Q0 est ouvert. Complétez la ligne 1.', aide: 'Touchez une case pour choisir 1 ou 0. Touchez un repère (H2, KA1…) pour le trouver sur le schéma.',
+  intro: '1 = enclenché ou allumé. 0 = au repos ou éteint. Donnez l’état <b>à la fin de l’action</b>. Au départ, la charge est posée au sol, les deux arrêts d’urgence sont actionnés, aucun forçage n’est fait et tous les disjoncteurs sont fermés, sauf Q0. Attention, des repères servent deux fois : <b>S2 et S3</b> sont des arrêts d’urgence au folio 5 et des fins de course bas au folio 6. <b>S5</b> est un fin de course haut et aussi le forçage du 2e niveau sur le pupitre.' });
+
+const LV_M = { 3: ['img/2e5a5068e16f.webp', 1305, 'Puissance'], 4: ['img/1697cdd251a0.webp', 1305, 'Commande 24 V ~'], 5: ['img/a01c35d741a0.webp', 1305, 'Signalisation'] };
+/* po : porte fermée ; d1, d2 : Q1, Q2 déclenchés ; ma : mode manuel ; fb, fh : S1 bas, S4 haut ; m1, m2 : K1M, K2M */
+const LV_K1 = s => s.q0 && s.po && !s.d1 && !s.d2, LV_K2 = s => LV_K1(s) && s.ma, LV_80 = s => LV_K1(s) && !s.s12, LV_1 = s => LV_80(s) && s.m1, LV_2 = s => LV_80(s) && s.m2;
+const LV_46 = s => LV_80(s) && (s.s13 || s.m1 && !s.ma), LV_47 = s => LV_46(s) && (!s.fh || s.ma), LV_82 = s => LV_80(s) && (s.s14 || s.m2 && !s.ma), LV_83 = s => LV_82(s) && (!s.fb || s.ma), LV_45 = s => LV_1(s) || LV_46(s) && !s.ma, LV_81 = s => LV_2(s) || LV_82(s) && !s.ma, LV_3 = s => LV_1(s) || LV_2(s), LV_Q1 = s => s.q0 && !s.d1, LV_Q2 = s => s.q0 && !s.d2, LV_0 = s => s.q0;
+const LV_N = [
+  [3, 'p', 'M24 81H72M24 128H72M24 176H72', () => 1], [3, 'n', 'M24 223H72', () => 1],
+  [3, 'p', 'M118 81H1927M118 128H1927M118 176H1927M214 176V319M214 363V554M500 176V319M547 128V319M595 81V319M1855 176V319', LV_0], [3, 'n', 'M118 223H1926M167 223V319M167 363V554M1808 223V319', LV_0],
+  [3, 'b', 'M167 653V818M167 863V1104', LV_0], [3, 'r', 'M214 653V818M214 863V1104', LV_0],
+  [3, 'p', 'M500 461V709M547 461V709M595 461V709M500 652H761V709M547 628H809V709M595 604H857V709', LV_Q1], [3, 'p', 'M500 744V1175M547 744V1163M595 744V1175M761 744V795H595M809 744V818H547M857 744V842H500', s => LV_Q1(s) && LV_3(s)],
+  [3, 'n', 'M1808 363V485', LV_Q2], [3, 'p', 'M1855 363V485', LV_Q2], [3, 'b', 'M1808 604V733', LV_Q2], [3, 'v', 'M1855 604V733', LV_Q2], [3, 'b', 'M1808 768V1258', s => LV_Q2(s) && LV_3(s)], [3, 'v', 'M1855 768V1258', s => LV_Q2(s) && LV_3(s)],
+  [4, 'r', 'M70 57H244M142 57V33H1927M190 57V134', LV_0], [4, 'b', 'M71 1103H1927M190 1103V1070M381 1103V1070M595 1103V1070M1047 1103V1070M1760 1103V1070', LV_0], [4, 'r', 'M190 168V277', LV_Q1], [4, 'r', 'M190 311V752', s => LV_Q1(s) && LV_Q2(s)], [4, 'r', 'M190 786V1042', LV_K1],
+  [4, 'r', 'M278 57H1760V419M381 57V300M381 152H595V209M1760 295H1617V419', LV_K1], [4, 'r', 'M381 334V1042', LV_K2], [4, 'r', 'M595 241V372M595 295H1285V348M833 295V348M1047 295V372', LV_80],
+  [4, 'r', 'M833 382V497', LV_45], [4, 'r', 'M595 405V735M833 526V728M595 580H833', LV_46], [4, 'r', 'M595 764V949M833 763V913H595', LV_47], [4, 'r', 'M595 978V1042', LV_1],
+  [4, 'r', 'M1285 382V497', LV_81], [4, 'r', 'M1047 405V735M1285 526V728M1047 580H1285', LV_82], [4, 'r', 'M1047 764V949M1285 763V913H1047', LV_83], [4, 'r', 'M1047 978V1042', LV_2], [4, 'r', 'M1760 454V1042M1617 453V604H1760', LV_3],
+  [5, 'r', 'M94 81H1950M286 81V992M476 81V188M666 81V182M856 81V182', LV_0], [5, 'b', 'M94 1103H1951M286 1103V1024M476 1103V1024M666 1103V1024M856 1103V1024', LV_0], [5, 'r', 'M476 216V992', s => s.q0 && !LV_K1(s)], [5, 'r', 'M666 216V992', LV_K2], [5, 'r', 'M856 216V992', LV_3]
+];
+const LV_K = lvK([
+  ...[[81, 'p'], [128, 'p'], [176, 'p'], [223, 'n']].map(([y, k]) => [3, k, 'h', y, 72, 118, 'Q0', LV_0]), [3, 'n', 'v', 167, 319, 363, 'Q4 N', LV_0], [3, 'p', 'v', 214, 319, 363, 'Q4', LV_0], [3, 'b', 'v', 167, 818, 863, 'Q5 N', LV_0], [3, 'r', 'v', 214, 818, 863, 'Q5', LV_0],
+  ...[500, 547, 595].flatMap(x => [[3, 'p', 'v', x, 319, 461, 'Q1', LV_Q1], [3, 'p', 'v', x, 709, 744, 'K1M', s => LV_Q1(s) && LV_1(s)]]), ...[761, 809, 857].map(x => [3, 'p', 'v', x, 709, 744, 'K2M', s => LV_Q1(s) && LV_2(s)]),
+  [3, 'n', 'v', 1808, 319, 363, 'Q2 N', LV_Q2], [3, 'p', 'v', 1855, 319, 363, 'Q2', LV_Q2], [3, 'b', 'v', 1808, 733, 768, 'K3M', s => LV_Q2(s) && LV_3(s)], [3, 'v', 'v', 1855, 733, 768, 'K3M', s => LV_Q2(s) && LV_3(s)],
+  [4, 'r', 'h', 57, 244, 278, 'K1A 13-14', LV_K1], [4, 'r', 'v', 190, 134, 168, 'Q1 53-54', LV_Q1], [4, 'r', 'v', 190, 277, 311, 'Q2 53-54', s => LV_Q1(s) && LV_Q2(s)], [4, 'r', 'v', 190, 752, 786, 'S7', LV_K1], [4, 'r', 'v', 381, 300, 334, 'S11', LV_K2], [4, 'r', 'v', 595, 209, 241, 'S12', LV_80],
+  [4, 'r', 'v', 595, 372, 405, 'S13', s => LV_80(s) && s.s13], [4, 'r', 'v', 833, 348, 382, 'K1M 53-54', LV_1], [4, 'r', 'v', 833, 497, 526, 'K2A 21-22', s => LV_45(s) && !s.ma], [4, 'r', 'v', 595, 735, 764, 'S4', s => LV_46(s) && !s.fh], [4, 'r', 'v', 833, 728, 763, 'K2A 13-14', s => LV_46(s) && s.ma], [4, 'r', 'v', 595, 949, 978, 'K2M 61-62', LV_1],
+  [4, 'r', 'v', 1047, 372, 405, 'S14', s => LV_80(s) && s.s14], [4, 'r', 'v', 1285, 348, 382, 'K2M 53-54', LV_2], [4, 'r', 'v', 1285, 497, 526, 'K2A 31-32', s => LV_81(s) && !s.ma], [4, 'r', 'v', 1047, 735, 764, 'S1', s => LV_82(s) && !s.fb], [4, 'r', 'v', 1285, 728, 763, 'K2A 43-44', s => LV_82(s) && s.ma], [4, 'r', 'v', 1047, 949, 978, 'K1M 61-62', LV_2],
+  [4, 'r', 'v', 1617, 419, 453, 'K1M 83-84', LV_1], [4, 'r', 'v', 1760, 419, 454, 'K2M 83-84', LV_2], [5, 'r', 'v', 476, 188, 216, 'K1A 21-22', s => s.q0 && !LV_K1(s)], [5, 'r', 'v', 666, 182, 216, 'K2A 53-54', LV_K2], [5, 'r', 'v', 856, 182, 216, 'K3M 13-14', LV_3]
+]);
+const LV_E = {
+  H1: [5, 286, 1008, 42, 42, 'voyant blanc « tension », branché directement entre les fils 4 et 3'], H2: [5, 476, 1008, 42, 42, 'voyant rouge « défaut », commandé par le contact 21-22 de K1A (fermé au repos)'], H3: [5, 666, 1008, 42, 42, 'voyant jaune « manuel », commandé par le contact 53-54 de K2A'], H4: [5, 856, 1008, 42, 42, 'voyant bleu « frein desserré », commandé par le contact 13-14 de K3M'],
+  KA1: [4, 190, 1056, 60, 34, 'bobine notée K1A sur le schéma, relais « sécurité »'], KA2: [4, 381, 1056, 60, 34, 'bobine notée K2A sur le schéma, relais « manu »'], KM1: [4, 595, 1056, 60, 34, 'bobine notée K1M sur le schéma, contacteur « monter »'], KM2: [4, 1047, 1056, 60, 34, 'bobine notée K2M sur le schéma, contacteur « descendre »'], KM3: [4, 1760, 1056, 60, 34, 'bobine notée K3M sur le schéma, contacteur du frein']
+};
+const LV_C = ['H1', 'H2', 'H3', 'H4', 'KA1', 'KA2', 'KM1', 'KM2', 'KM3'];
+const LV_val = s => [s.q0, s.q0 && !LV_K1(s), LV_K2(s), LV_3(s), LV_K1(s), LV_K2(s), LV_1(s), LV_2(s), LV_3(s)].map(v => +!!v);
+const V4G = [20, 20, 640, 1110], V4M = [340, 20, 560, 1110], V4D = [800, 20, 1040, 1110], V4S = [360, 20, 980, 1110], V3M = [360, 40, 560, 1220], V3F = [1600, 40, 380, 1260], V5V = [60, 50, 900, 1080];
+const lvStop = 'H4 s’éteint. H1 reste allumé.';
+const LV_L = [
+  ['Mise sous tension par fermeture de Q0, porte ouverte', [
+    [3, null, { q0: 1 }, 'Q0 est fermé. Le transformateur T1 donne le 24 V ~ (fils 4 et 3). Q2 alimente U2, le 12 V continu du frein. K1M, K2M et K3M sont ouverts : le moteur est arrêté et le frein est serré.'],
+    [4, V4G, {}, 'La porte est ouverte : S7 (13-14) est ouvert. K1A n’est pas alimenté : KA1 = 0. Son contact 13-14 est ouvert, le fil 43 n’a pas de tension.'],
+    [5, V5V, {}, 'H1 est branché directement : il s’allume. K1A (21-22) est fermé au repos : H2 « défaut » s’allume.']]],
+  ['Fermeture de la porte du levage', [
+    [4, V4G, { po: 1 }, 'S7 (13-14) se ferme. Q1 (53-54) et Q2 (53-54) sont fermés : KA1 = 1. Son contact 13-14 alimente le fil 43.'],
+    [5, V5V, {}, 'K1A (21-22) s’ouvre : H2 s’éteint.']]],
+  ['Passage en mode manuel (S11 sur 1)', [
+    [4, V4G, { ma: 1 }, 'S11 se ferme : KA2 = 1.'],
+    [4, V4S, {}, 'K2A (21-22 et 31-32) s’ouvre : il n’y a plus d’automaintien possible. K2A (13-14 et 43-44) se ferme et contourne les fins de course S4 et S1.', 1],
+    [5, V5V, {}, 'K2A (53-54) se ferme : H3 « manuel » s’allume.']]],
+  ['Appui maintenu sur S13 « monter » pendant 2 s', [
+    [4, V4M, { s13: 1, m1: 1 }, 'S13 se ferme. Le courant passe par S13, puis par S4 et K2A (13-14), et par K2M (61-62), fermé au repos : KM1 = 1.'],
+    [4, V4D, {}, 'K1M (83-84) se ferme : KM3 = 1. K1M (61-62) s’ouvre et empêche la descente en même temps.', 1],
+    [3, null, {}, 'K1M alimente le moteur. K3M alimente la bobine du frein Y1 : le frein se desserre et la charge monte.'],
+    [5, V5V, {}, 'K3M (13-14) se ferme : H4 « frein desserré » s’allume.']]],
+  ['On relâche S13', [
+    [4, V4M, { s13: 0, m1: 0 }, 'S13 s’ouvre. K2A (21-22) est ouvert : pas d’automaintien, KM1 = 0.'],
+    [4, V4D, {}, 'K1M (83-84) s’ouvre : KM3 = 0. Le frein n’est plus alimenté : il se serre et bloque la charge.', 1], [5, V5V, {}, 'H4 s’éteint. H3 reste allumé.']]],
+  ['Appui maintenu sur S14 « descendre » pendant 2 s', [
+    [4, V4D, { s14: 1, m2: 1 }, 'S14 se ferme. K1M (61-62) est fermé : KM2 = 1. K2M (83-84) se ferme : KM3 = 1.'],
+    [3, null, {}, 'K2M inverse deux phases du moteur, il tourne dans l’autre sens. Le frein est desserré : la charge descend.'], [5, V5V, {}, 'K3M (13-14) se ferme : H4 s’allume.']]],
+  ['On relâche S14', [
+    [4, V4D, { s14: 0, m2: 0 }, 'S14 s’ouvre. K2A (31-32) est ouvert : pas d’automaintien, KM2 = 0. K2M (83-84) s’ouvre : KM3 = 0.'], [5, V5V, {}, 'H4 s’éteint. H3 reste allumé.']]],
+  ['Passage en mode automatique (S11 sur 0)', [
+    [4, V4G, { ma: 0 }, 'S11 s’ouvre : KA2 = 0.'],
+    [4, V4S, {}, 'K2A (21-22 et 31-32) se referme : l’automaintien est possible. K2A (13-14 et 43-44) s’ouvre : les fins de course S4 et S1 ne sont plus contournés.', 1], [5, V5V, {}, 'K2A (53-54) s’ouvre : H3 s’éteint.']]],
+  ['Impulsion sur S14 « descendre »', [
+    [4, V4D, { s14: 1, m2: 1 }, 'S14 se ferme. S1 (fin de course bas) et K1M (61-62) sont fermés : KM2 = 1 et KM3 = 1.'],
+    [4, V4D, { s14: 0 }, 'On relâche S14. K2M (53-54) et K2A (31-32) maintiennent l’alimentation : KM2 reste à 1.'], [5, V5V, {}, 'K3M (13-14) est fermé : H4 s’allume.']]],
+  ['Le capteur de niveau bas est actionné', [
+    [4, V4D, { fb: 1, m2: 0 }, 'S1 (21-22) s’ouvre : KM2 = 0 et l’automaintien est perdu. K2M (83-84) s’ouvre : KM3 = 0.'],
+    [3, null, {}, 'Le moteur s’arrête et le frein se serre.'], [5, V5V, {}, lvStop]]],
+  ['Impulsion sur S13 « monter »', [
+    [4, V4M, { s13: 1, m1: 1 }, 'S13 se ferme. S4 (fin de course haut) et K2M (61-62) sont fermés : KM1 = 1.'],
+    [4, V4S, { s13: 0, fb: 0 }, 'On relâche S13. K1M (53-54) et K2A (21-22) maintiennent l’alimentation. La charge monte et libère S1.'],
+    [4, V4D, {}, 'K1M (83-84) est fermé : KM3 = 1. H4 s’allume.']]],
+  ['Appui sur S12 « arrêt »', [
+    [4, V4S, { s12: 1, m1: 0 }, 'S12 (21-22) s’ouvre et coupe le fil 80 : KM1 = 0, puis KM3 = 0.'],
+    [4, V4S, { s12: 0 }, 'On relâche S12. L’automaintien est perdu : KM1 reste à 0. KA1 ne dépend pas de S12 : il reste à 1.'], [5, V5V, {}, lvStop]]],
+  ['Impulsion sur S13 « monter »', [
+    [4, V4M, { s13: 1, m1: 1 }, 'S13 se ferme : KM1 = 1.'], [4, V4S, { s13: 0 }, 'On relâche S13, KM1 se maintient par K1M (53-54) et K2A (21-22).'], [4, V4D, {}, 'K1M (83-84) est fermé : KM3 = 1. H4 s’allume.']]],
+  ['Le capteur de niveau haut est actionné', [
+    [4, V4S, { fh: 1, m1: 0 }, 'S4 (21-22) s’ouvre : KM1 = 0 et l’automaintien est perdu.'], [4, V4D, {}, 'K1M (83-84) s’ouvre : KM3 = 0, le frein se serre.', 1], [5, V5V, {}, lvStop]]],
+  ['Impulsion sur S14 « descendre »', [
+    [4, V4D, { s14: 1, m2: 1 }, 'S14 se ferme. S1 est fermé, car la charge n’est pas en bas : KM2 = 1 et KM3 = 1.'], [4, V4D, { s14: 0, fh: 0 }, 'On relâche S14, KM2 se maintient. La charge descend et libère S4.'], [5, V5V, {}, 'H4 s’allume.']]],
+  ['On ouvre la porte du levage', [
+    [4, V4G, { po: 0, m2: 0 }, 'S7 (13-14) s’ouvre : KA1 = 0. Son contact 13-14 coupe le fil 43.'], [4, null, {}, 'Toute la commande est coupée : KM2 = 0 et KM3 = 0.', 1], [5, V5V, {}, 'K1A (21-22) se referme : H2 « défaut » s’allume. H4 s’éteint.']]],
+  ['On ferme la porte, puis impulsion sur S14 « descendre »', [
+    [4, V4G, { po: 1 }, 'S7 (13-14) se ferme : KA1 = 1 et H2 s’éteint. Le mouvement ne repart pas tout seul, l’automaintien est perdu.'], [4, V4D, { s14: 1, m2: 1 }, 'S14 se ferme : KM2 = 1 et KM3 = 1.'], [4, V4D, { s14: 0 }, 'On relâche S14, KM2 se maintient.'], [5, V5V, {}, 'H4 s’allume.']]],
+  ['Test du défaut moteur (Q1 déclenche)', [
+    [3, V3M, { d1: 1, m2: 0 }, 'Q1 déclenche : le moteur n’est plus alimenté.'], [4, null, {}, 'Q1 (53-54) s’ouvre : KA1 = 0. Le fil 43 est coupé : KM2 = 0 et KM3 = 0, le frein se serre.', 1], [5, V5V, {}, 'K1A (21-22) se referme : H2 « défaut » s’allume. H4 s’éteint.']]],
+  ['On réarme Q1, puis impulsion sur S13 « monter »', [
+    [4, V4G, { d1: 0 }, 'Q1 (53-54) se referme : KA1 = 1 et H2 s’éteint.'], [4, V4M, { s13: 1, m1: 1 }, 'S13 se ferme : KM1 = 1.'], [4, V4D, { s13: 0 }, 'On relâche S13, KM1 se maintient. K1M (83-84) est fermé : KM3 = 1.'], [5, V5V, {}, 'H4 s’allume.']]],
+  ['Test du défaut frein (Q2 déclenche)', [
+    [3, V3F, { d2: 1, m1: 0 }, 'Q2 déclenche : U2 n’est plus alimentée. Le frein est à manque de tension : il se serre tout seul.'], [4, null, {}, 'Q2 (53-54) s’ouvre : KA1 = 0. Le fil 43 est coupé : KM1 = 0 et KM3 = 0.', 1], [5, V5V, {}, 'K1A (21-22) se referme : H2 « défaut » s’allume. H4 s’éteint. Le voyant ne dit pas quel disjoncteur a déclenché.']]]
+];
+function lvPourquoi(c, s) {
+  const v = LV_val(s)[LV_C.indexOf(c)], no = !s.po ? 'la porte est ouverte, S7 est ouvert.' : s.d1 ? 'Q1 a déclenché, son contact 53-54 est ouvert.' : 'Q2 a déclenché, son contact 53-54 est ouvert.', k1 = LV_K1(s);
+  const mv = (b, k, o) => v ? (s.ma ? `${b} est maintenu appuyé.` : `${b} a été actionné et ${k} (53-54) maintient la bobine.`) : !k1 ? 'KA1 est à 0, le fil 43 n’a pas de tension.' : s[o] ? 'l’autre sens de marche est enclenché.' : `${b} n’est pas actionné et il n’y a pas d’automaintien.`;
+  const fr = v ? `${LV_1(s) ? 'K1M' : 'K2M'} (83-84) est fermé.` : 'KM1 et KM2 sont à 0, leurs contacts 83-84 sont ouverts.';
+  return { H1: 'il est branché directement entre les fils 4 et 3.', H2: v ? 'KA1 est à 0, son contact 21-22 est fermé.' : 'KA1 est à 1, son contact 21-22 est ouvert.', H3: `KA2 est à ${v}, son contact 53-54 est ${v ? 'fermé' : 'ouvert'}.`, H4: `KM3 est à ${v}, son contact 13-14 est ${v ? 'fermé' : 'ouvert'}.`,
+    KA1: v ? 'Q1, Q2 et la porte (S7) sont fermés.' : no, KA2: v ? 'S11 est sur 1, mode manuel.' : !k1 ? 'KA1 est à 0, le fil 43 n’a pas de tension.' : 'S11 est sur 0, mode automatique.', KM1: mv('S13', 'K1M', 'm2'), KM2: mv('S14', 'K2M', 'm1'), KM3: fr }[c];
+}
+LC_G['lec-levc'] = lcCfg({ key: 'levc', M: LV_M, F: [3, 4, 5], f0: 4, C: LV_C, E: LV_E, N: LV_N, K: LV_K, L: LV_L, val: LV_val, pq: lvPourquoi, V: {}, s0: { q0: 0, po: 0, d1: 0, d2: 0, ma: 0, s12: 0, s13: 0, s14: 0, fb: 0, fh: 0, m1: 0, m2: 0 },
+  lg: [['#777', 'Phase'], ['#8fd8f5', 'Neutre'], ['#f77', '24 V ~'], ['#ffb867', '12 V continu'], ['#6f9bea', '0 V']],
+  dep: 'Le schéma est au départ : Q0 est ouvert. Complétez la ligne 1.', aide: 'Touchez une case pour choisir 1 ou 0. Touchez un repère (H1, KA1…) pour le trouver sur le schéma.',
+  intro: '1 = enclenché ou allumé. 0 = au repos ou éteint. Donnez l’état <b>à la fin de l’action</b>. Pour un appui maintenu, donnez l’état <b>pendant l’appui</b>. Sur le schéma, KA1 et KA2 sont notés <b>K1A et K2A</b>, KM1 à KM3 sont notés <b>K1M à K3M</b>. Au départ, la charge est au milieu, la porte est ouverte, S11 est sur 0 et tous les disjoncteurs sont fermés, sauf Q0.' });
+
 /* ---------- Symboles des contacts : surlignés quand le contact est fermé et sous tension (généré par ctgen.mjs et ctout.mjs) ----------
    [folio, couleur, trait entre les bornes, condition, sens du fil, position du fil, borne, pivot, nom] */
 const CT_T = s => s.q1 && s.q10 !== 0, CT_39 = s => CT_T(s) && !s.def && s.ka0;
@@ -6312,7 +6553,7 @@ var PARTS = [
   {n:10, t:'Réalisations industrielles', d:'Câblez votre armoire avec le schéma en grand : surlignez chaque fil câblé et suivez votre temps. Objectif : 6 minutes au maximum par fil.', ids:["sc-pompage","sc-arrosage","sc-levage","sc-levsecu","sc-convoyeur"]},
   {n:11, t:'Mise en service', d:'Pour apprendre : commencez par les trois mises sous tension guidées (générale, transformateur, moteur), en accès libre. Ensuite, comptes rendus de mesures, un par chapitre, à remplir sur tablette ou sur PC pendant le créneau donné par le professeur, avec l\'aide du contrôleur et le cours. Le professeur les corrige avec la grille de compétences.', ids:['mst-inv','mst-tr','mst-mot','cr-equi','cr-iso','cr-terre','cr-ddr','cr-equip','cr-tr','cr-dc','cr-mono','cr-tri','cr-secu','cr-modes']},
   {n:13, t:'Maintenance industrielle', d:'Commencez par les exemples complétés, en accès libre : ils montrent où placer le voltmètre. Ensuite, compte rendu d\'une activité de maintenance corrective, à remplir pendant le créneau donné par le professeur. Il est évalué par le professeur : C8 (diagnostiquer) et C11 (compléter les documents). L\'évaluation sur le mélangeur se fait à l\'atelier avec la tablette et se corrige automatiquement.', ids:['mx-atu','mx-bob','cr-maint','cr-melang1']},
-  {n:14, t:'Lecture de schéma', d:'Apprenez à lire et à comprendre les schémas d\'un système réel. Complétez le tableau de fonctionnement ligne par ligne : chaque ligne est corrigée et expliquée sur le schéma, avec les circuits surlignés.', ids:['lec-melang','lec-malax','lec-couv','lec-couvm','lec-chauf','lec-pomp','lec-arros']},
+  {n:14, t:'Lecture de schéma', d:'Apprenez à lire et à comprendre les schémas d\'un système réel. Complétez le tableau de fonctionnement ligne par ligne : chaque ligne est corrigée et expliquée sur le schéma, avec les circuits surlignés.', ids:['lec-melang','lec-malax','lec-couv','lec-couvm','lec-chauf','lec-pomp','lec-arros','lec-levs','lec-levc']},
   {n:'E', exam:true, t:'Épreuves', d:'Accessibles seulement pendant le créneau planifié par le professeur pour votre classe.', ids:['e2-917','e2-imp','e2-bib','e2-pdt','e2-inc','e2-ecl','e2-ccf','evsym1','evsym2','evsym3']},
   {n:'Q', qcm:true, t:'QCM', d:'Entraînement libre, autant de fois que vous voulez, sans note. Pendant un créneau planifié par le professeur, le QCM devient une évaluation notée.', ids:[]},
 ];
