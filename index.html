@@ -912,6 +912,18 @@ button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(-
 .ac-xs .btn{background:var(--surface);color:var(--ink);border:1.5px solid var(--t)}.ac-xs .btn:hover{background:color-mix(in srgb,var(--t) 12%,var(--surface))}
 .ac-et.abs{border-style:dashed;border-left-style:solid;background:none}.ac-et.abs p{color:var(--ink)}
 @media (max-width:600px){.ac-et{padding:10px}}
+/* statut et salaire */
+.ac-haut{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:14px}.ac-haut .ac-duo{gap:20px 28px}
+.sal{background:var(--surface);border-radius:16px;padding:14px;display:flex;flex-direction:column;font-size:16px;line-height:1.35}.sal-fig{border-radius:12px;display:grid;place-items:end center;overflow:hidden}.sal-fig svg{display:block;width:100%;height:210px}
+.sal-i{padding:12px 6px 2px;display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0}.sal-i p{margin:0}.sal-i h2{margin:0;font-size:20px;line-height:1.2}.sal-n{color:var(--muted);font-size:14px}.sal-i .sal-e{margin:5px 0 8px}.sal-e b{font-size:26px}
+.sal-j{align-self:stretch;height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:6px}.sal-j i{display:block;height:100%;background:var(--ok);border-radius:5px}.sal-i .sal-p{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sal-p span{border:1.5px solid var(--ok);color:var(--ok);border-radius:6px;padding:1px 8px;font-size:14px;font-weight:600}.sal-i .sal-s{margin-top:8px;font-size:15px}.sal-i .btn{margin-top:12px;font-size:15px;padding:7px 14px}
+.sal-t{width:100%;border-collapse:collapse;font-size:15px}.sal-t td,.sal-t th{padding:7px 0 7px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.sal-t td:first-child,.sal-t th:first-child{text-align:left;padding-left:0;white-space:normal}.sal-t th{color:var(--muted);font-size:14px;border-top:0}.sal-t .t td{font-weight:700;border-top:2px solid var(--ink)}.sal-t .on td{font-weight:700;color:var(--accent)}.sal-t small{display:block;color:var(--muted);font-weight:400;font-size:13.5px}.sal-w{overflow-x:auto}
+.sal-r{margin:12px 0;font-size:15px}.sal-r summary{cursor:pointer;color:var(--accent);font-weight:600}.sal-r ul{padding-left:20px;margin:8px 0}.sal-r li{margin-bottom:4px}
+.sal-i b{white-space:nowrap}.ac-haut>.ac-per{display:flex;flex-direction:column}.ac-haut .ac-wk{margin-top:auto;padding-top:20px}
+.pv-sal th.num{text-align:right}#sal-sem{width:auto;align-self:flex-start}
+.pv-sal input{width:5em;text-align:right;font:inherit}
+@media (max-width:900px){.ac-haut{grid-template-columns:1fr}.sal{flex-direction:row;gap:12px}.sal-fig{flex:0 0 40%}}
+@media (max-width:600px){.sal-fig svg{height:200px}.sal-i h2{font-size:18px}.sal-e b{font-size:23px}}
 </style>
 
 </head><body>
@@ -4098,7 +4110,7 @@ function pfmpFermer(){
   try{ ['pfmp_passe', 'stages_token'].forEach(k=>localStorage.removeItem(k)); Object.keys(sessionStorage).filter(k=>/^stages_kek_/.test(k)).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
 }
 function logout(){
-  pfmpFermer();
+  tpsEnvoi(); pfmpFermer();
   if(drawing) cancelDraw();
   setSession(null); store={}; lastResult=null; selectEx(ex.id); showLogin();
 }
@@ -7185,7 +7197,7 @@ async function openPeriode(){
   PV.on=true; PV.msg='Chargement…'; perDraw();
   try{
     const [l, r, s] = await Promise.all([apiT('perList', {key:teacherKey}), apiT('getRoster', {key:teacherKey}).catch(()=>null), apiT('getSuivi', {key:teacherKey}).catch(()=>null)]);
-    PV.list=l.periodes||[];
+    PV.list=l.periodes||[]; PV.temps=l.temps||null;
     PV.roster=((r && r.roster)||[]).slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr') || String(a.prenom).localeCompare(String(b.prenom),'fr'));
     PV.suivi=s ? (s.suivi||[]).filter(x=>x && isFinite(x.n)).map(x=>({...x, day:dayOf(x.d)})) : null;
     PV.msg=''; if(!PV.cur || !PV.list.some(p=>p.id===PV.cur.id)) perPick(PV.list[0] ? PV.list[0].id : '', true);
@@ -7268,7 +7280,7 @@ function perTouch(redraw=true){ PV.dirty=true; if(redraw) perDraw(); else { cons
 function perDraw(){
   const box=$('console'); if(box.hidden || !PV.on) return;
   const P=PV.cur, sx=window.scrollY;
-  const tabs=[['per','1. Période et séances'], ['etp','2. Étapes'], ['grp','3. Groupes'], ['ag','4. Agenda et absences'], ['sv','5. Suivi des élèves']];
+  const tabs=[['per','1. Période et séances'], ['etp','2. Étapes'], ['grp','3. Groupes'], ['ag','4. Agenda et absences'], ['sv','5. Suivi des élèves'], ['sal','6. Salaires']];
   let h=`<div class="cs-in pv"><header class="cs-head"><div><h1>Organisation de la période</h1><p>Agenda des séances, rotation des activités, absences et remédiation.</p></div><span class="spacer"></span><button class="btn" id="pv-back">← Console</button></header>`;
   if(PV.msg) h+=`<p class="${PV.msg==='Chargement…' || PV.msg==='Enregistrement…' ? 'note' : 'err'}">${esc(PV.msg)}</p>`;
   if(P){
@@ -7276,7 +7288,7 @@ function perDraw(){
       <span class="note" id="pv-dirty">${PV.dirty ? 'Modifications non enregistrées' : P.id ? 'Enregistrée' : ''}</span><span class="spacer"></span>
       ${P.id ? '<button class="btn" id="pv-del">Supprimer la période</button>' : ''}<button class="btn primary" id="pv-save">Enregistrer</button></div>
       <nav class="pv-tabs" role="tablist">${tabs.map(([k,t])=>`<button class="pv-tab" role="tab" data-tab="${k}" aria-selected="${PV.tab===k}">${t}</button>`).join('')}</nav>
-      <section class="pv-body">${({per:perTabPer, etp:perTabEtp, grp:perTabGrp, ag:perTabAg, sv:perTabSv})[PV.tab](P)}</section>`;
+      <section class="pv-body">${({per:perTabPer, etp:perTabEtp, grp:perTabGrp, ag:perTabAg, sv:perTabSv, sal:perTabSal})[PV.tab](P)}</section>`;
   }
   box.innerHTML=h+'</div>';
   window.scrollTo(0, sx);
@@ -7313,6 +7325,7 @@ function perBind(box){
     el.addEventListener('input', ()=>{ if(el.tagName==='SELECT' || el.type==='checkbox') return; perSet(el.dataset.p, val()); perTouch(false); });
     el.addEventListener('change', ()=>{ perSet(el.dataset.p, val()); if(el.dataset.p==='classe'){ P.groupes={}; P.abs={}; P.etat={}; P.gen.pfmp=perCopy(PER_CAL.pfmp[P.classe]||[]); if(!P.seances.length) P.gen.j=perEdt(P.classe); } perTouch(el.tagName==='SELECT' || el.type==='checkbox' || el.type==='number' || el.type==='date' || el.type==='time'); });
   });
+  salBind(box);
   perDrag(box, '.pv-etp', (de, to)=>{ const E=P.etapes, [x]=E.splice(de,1); E.splice(to,0,x); perTouch(); });
   box.querySelectorAll('[data-xadd]').forEach(el=>el.onchange=()=>{ const o=perObj(el.dataset.xadd); if(!o || !el.value) return; o.exo=[...perExos(o.exo), el.value].join(','); perTouch(); });
   box.querySelectorAll('[data-xdel]').forEach(b=>b.onclick=()=>{ const o=perObj(b.dataset.xdel); if(!o) return; o.exo=perExos(o.exo).filter(x=>x!==b.dataset.x).join(','); perTouch(); });
@@ -7591,13 +7604,184 @@ function perTabSv(P){
 }
 
 /* ----- Accueil de l'élève : « Mon parcours » ----- */
-var PARC=null, PARC_AT=0, PARC_TOK='';
+var PARC=null, PARC_SAL=null, PARC_AT=0, PARC_TOK='';   // PARC_SAL : notes et temps personnel (salaire)
 function perFetch(){
   if(!CFG.api || !session) return;
-  if(PARC_TOK!==session.token){ PARC=null; PARC_AT=0; PARC_TOK=session.token; }
+  if(PARC_TOK!==session.token){ PARC=null; PARC_SAL=null; PARC_AT=0; PARC_TOK=session.token; }
   if(Date.now()-PARC_AT<300000) return;
   PARC_AT=Date.now();
-  api('parcours', {token:session.token}).then(j=>{ PARC=j.periodes||[]; if(!$('home').hidden) renderHome(); }).catch(()=>{});
+  api('parcours', {token:session.token}).then(j=>{ PARC=j.periodes||[]; PARC_SAL=j.temps ? {notes:j.notes||[], temps:j.temps} : null; if(!$('home').hidden) renderHome(); }).catch(()=>{});
+}
+/* Salaire de la période : 9 statuts du bâtiment (seuils nets par mois pour un salaire minimum de 1502 €) ; dessins originaux */
+const SAL_NIV=[
+ {n:'Ouvrier d’exécution, position 1',v:'N1P1',q:150,s:0,t:'Tee-shirt, gants, couronne de câble',c:'#e3e8ed'},
+ {n:'Ouvrier d’exécution, position 2',v:'N1P2',q:170,s:1530,t:'Cotte à bretelles, tournevis',c:'#dfe9ef'},
+ {n:'Ouvrier professionnel',v:'N2',q:185,s:1580,t:'Bleu de travail, ceinture à outils',c:'#dbe8f4'},
+ {n:'Compagnon professionnel, position 1',v:'N3P1',q:210,s:1635,t:'Veste à bandes, lunettes, multimètre',c:'#dcefe6'},
+ {n:'Compagnon professionnel, position 2',v:'N3P2',q:230,s:1750,t:'Écran facial, gants isolants, détecteur de tension',c:'#d5ebe8'},
+ {n:'Chef d’équipe, position 1',v:'N4P1',q:250,s:1884,t:'Gilet orange, casque blanc, bloc-notes',c:'#fbe9d6'},
+ {n:'Chef d’équipe, position 2',v:'N4P2',q:270,s:2000,t:'Parka haute visibilité, plans, cadenas',c:'#f6f0c9'},
+ {n:'Technicien, chef de chantier, chargé d’études',v:'ETAM A à H',s:2187,t:'Chemise, gilet jaune, tablette',c:'#e4ecd8',d:'technicien ou chef de chantier (ETAM)'},
+ {n:'Conducteur de travaux, chargé d’affaires, ingénieur',v:'Cadre',s:2600,t:'Veste de ville, badge, tablette',c:'#e6e2f3',d:'cadre'}];
+const salTxt=n=>n.q?n.v+', coefficient '+n.q:n.v;
+function salDessin(i){
+  const k=[0,0,0,1,1,2,3,2,4][i];
+  const P=[ // veste, manche, pantalon, casque, bord du casque
+   ['#2f62a3','#27548d','#234a7c','#f2b71f','#d59a0c'],['#4b5866','#3f4b58','#333d48','#2c7fd0','#1f66ad'],
+   ['#2d4a6b','#263f5c','#2b3440','#fbfcfd','#cfd7df'],['#e9d92c','#d9c81c','#24405f','#fbfcfd','#cfd7df'],['#2b3550','#232c44','#3a4358','','']][k].map((x,j)=>(({0:['#8fa0b2','#8293a5'],1:['#d3dae1','#c3ccd5'],4:['#1f3553','#192b45','#1f2c3f','#fbfcfd','#cfd7df'],7:['#a9c6e4','#98b9db','#39424e']})[i]||[])[j]||x);
+  const pe='#d9a077', po='#c48a61', br='#e4e9ec', R=(x,y,w,h,f,r=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`, T=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, F=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+  const decor=[
+   R(150,70,46,60,'#fff',4)+R(158,80,13,9,'#7c8a99',2)+R(175,80,13,9,'#7c8a99',2)+R(158,94,13,9,'#7c8a99',2)+R(175,94,13,9,'#7c8a99',2)+T('M173 130V292','#fff',5),
+   R(146,52,58,130,'#fff',5)+R(153,62,44,14,'#9fb3a8',2)+R(153,84,44,14,'#9fb3a8',2)+R(153,106,44,14,'#9fb3a8',2)+T('M158 130v40M168 130v40M178 130v40M188 130v40','#c3d3ca',3),
+   F('M14 292V120h58v172z','#fff')+R(24,132,14,16,'#ecc9a2')+R(48,132,14,16,'#ecc9a2')+R(24,162,14,16,'#ecc9a2')+R(48,162,14,16,'#ecc9a2')+R(24,192,14,16,'#ecc9a2')+T('M192 292V60M160 78h48','#e5b27c',5),
+   T('M22 292L42 90L62 292M30 210h24M35 160h14M18 112h48M24 134h36','#cdbf62',4)+T('M182 292L196 130L210 292M174 148h44','#cdbf62',3),
+   R(140,56,68,48,'#fff',4)+T('M150 92l14-14 11 8 20-20','#7a6bb5',4)+R(16,150,40,142,'#fff',3)+T('M22 178h28M22 206h28M22 234h28','#c5bde2',4)][k];
+  let s=`<ellipse cx="110" cy="296" rx="62" ry="7" fill="#000" opacity=".13"/>`;
+  // jambes et chaussures
+  s+=F('M82 180h56l3 104h-25l-6-72-6 72H79z',P[2]);
+  s+=k<4 ? F('M76 296v-9q0-5 6-5h20v14zM144 296v-9q0-5-6-5h-20v14z','#3b2d23')+R(75,293,28,4,'#1d1612',2)+R(117,293,28,4,'#1d1612',2) : F('M74 296q1-10 12-12h16v12zM146 296q-1-10-12-12h-16v12z','#2a211c');
+  if(k===3) s+=R(80,240,23,7,br)+R(117,240,23,7,br);
+  // bras gauche (derrière)
+  const bras={0:['M80 112Q62 132 66 166','M140 112Q162 132 156 150Q150 162 140 158'],1:['M80 112Q60 134 66 164','M140 112Q166 134 150 156Q142 162 134 158'],2:['M80 112Q58 138 74 158Q82 162 92 158','M140 112Q160 134 154 168'],3:['M80 112Q58 140 72 160','M140 112Q162 136 156 168'],4:['M80 112Q60 138 78 158Q86 160 94 158','M140 112Q160 134 154 168']}[k];
+  s+=T(bras[1],P[1],20);
+  // cou, buste
+  s+=R(100,80,20,20,po,6);
+  s+=F('M84 98q12-6 26-6t26 6q12 4 11 16l-4 74H77l-4-74q-1-12 11-16z',P[0]);
+  if(i===0) s+=T('M99 93q11 9 22 0','#72849a',3)+T('M94 120q16 5 32 0','#8293a5',2);
+  if(i===1) s+=F('M90 126h40v62H78l-1-34q10-6 13-28z','#2f62a3')+F('M130 126h12v62h-12z','#2f62a3')+T('M93 128l-5-30M127 128l5-30','#2f62a3',7)+R(100,132,20,16,'#27548d',2)+`<circle cx="94" cy="130" r="2.500" fill="#e5c15c"/><circle cx="126" cy="130" r="2.500" fill="#e5c15c"/>`;
+  if(i===2) s+=F('M98 92l12 12 12-12 5 3-17 18-17-18z','#e9eef3')+T('M110 112v70','#1f4675',2)+R(86,122,18,16,'#27548d',2)+T('M92 118v10','#e2452f',3)+T('M98 118v10','#f2b71f',3);
+  if(k===1) s+=F('M98 92l12 12 12-12 5 3-17 18-17-18z','#2c7fd0')+T('M110 112v72','#2f3a45',2)+F('M74.500 134h71l-.6 9H75z',i===4?'#f0701c':br)+F('M76 160h68l-.6 9H76.600z',i===4?'#f0701c':br)+R(120,118,16,11,'#fff',2)+R(122,121,7,5,'#2c7fd0',1);
+  if(k===2) s+=F('M84 98q6-3 13-5l13 21 13-21q7 2 13 5 9 4 9 14l-3 76H78l-3-76q0-10 9-14z',i===7?'#e9d92c':'#f0701c')+(i===7?F('M99 92l11 20 11-20 3 96h-28z','#a9c6e4')+F('M97 91l13 12 13-12 1 9-10 9-4-6-4 6-10-9z','#c3daf0'):F('M99 93l11 19 11-19-11 5z','#fff'))+(i===7?'':F('M76.500 140h67l-.5 9H77z',br)+F('M77 163h66l-.5 9H77.500z',br))+R(88,96,8,44,br)+R(124,96,8,44,br)+(i===7?T('M110 112v74','#8db0d3',2)+F('M76.500 140h20l.5 9H77zM124 140h19.500l-.5 9h-19.300zM77 163h20l.3 9H77.500zM123.500 163H143l-.5 9h-19z',br):T('M110 114v73','#b94f0d',2));
+  if(k===3) s+=F('M96 90q14 10 28 0l8 8-22 16-22-16z','#24405f')+T('M110 114v74','#a89a10',3)+F('M73.800 128h72.400l-.5 12H74.300z','#24405f')+F('M74 131h72v6H74z',br)+F('M75.500 160h69l-.5 12h-68z','#24405f')+F('M76 163h68v6H76z',br)+R(119,117,18,9,'#fff',2)+T('M122 121h11','#24405f',2);
+  if(k===4) s+=F('M97 92l13 40 13-40-13 6z','#fff')+F('M107 101h6l2 6-1 24-4 7-4-7-1-24z','#a3303c')+F('M97 92l-8 5 3 18 18 26zM123 92l8 5-3 18-18 26z','#1d2539')+T('M110 142v46','#1d2539',2)+`<circle cx="110" cy="156" r="2" fill="#aab3c8"/><circle cx="110" cy="170" r="2" fill="#aab3c8"/>`+T('M126 116v14','#2c7fd0',2)+R(119,130,15,20,'#fff',2)+R(123,133,7,7,'#9aa7c4',1)+T('M122 145h9','#9aa7c4',2);
+  // ceinture
+  if(k<3&&i>1) s+=R(77,182,66,8,'#5b3d22',2)+R(105,181,10,10,'#d9dee3',2);
+  if(i===2) s+=F('M118 188h26v24q0 5-5 5h-16q-5 0-5-5z','#8a5a2f')+T('M124 188v-13','#e2452f',4)+T('M131 188v-10','#f2b71f',4)+T('M138 188v-14','#2c7fd0',4)+R(118,190,26,6,'#6e4521');
+  if(k===2) s+=R(128,178,14,24,'#20262d',3)+T('M139 178v-12','#20262d',3)+R(131,182,8,6,'#7fd08e',1);
+  if(k===3) s+=R(84,186,18,15,'#d3222a',3)+T('M88 186v-5q0-5 5-5t5 5v5','#b9c1c9',3)+R(91,191,4,6,'#fff',1);
+  // tête
+  s+=`<ellipse cx="86.500" cy="62" rx="5" ry="7" fill="${po}"/><ellipse cx="133.500" cy="62" rx="5" ry="7" fill="${po}"/>`+F('M88 50q0-20 22-20t22 20v14q0 24-22 24T88 64z',pe);
+  s+=`<ellipse cx="101" cy="62" rx="2.600" ry="3.400" fill="#22282f"/><ellipse cx="119" cy="62" rx="2.600" ry="3.400" fill="#22282f"/>`+T('M97 54.500q4-2.500 8 0M115 54.500q4-2.500 8 0','#4a3122',2.200)+T('M110 63q3 6-1 7',po,2)+T('M102 76q8 6 16 0','#8c4a35',2.400);
+  if(i===3) s+=`<rect x="92" y="56" width="16" height="12" rx="5" fill="#bfe2f5" fill-opacity=".55" stroke="#2f3a45" stroke-width="2"/><rect x="112" y="56" width="16" height="12" rx="5" fill="#bfe2f5" fill-opacity=".55" stroke="#2f3a45" stroke-width="2"/>`+T('M108 60h4','#2f3a45',2);
+  if(k<4) s+=F('M86 52q-1-32 24-32t24 32z',P[3])+T('M110 21v26',P[4],5)+T('M97 25q-3 9-3 22M123 25q3 9 3 22',P[4],2)+R(80,48,60,7,P[4],3.500);
+  if(k===2) s+=R(86,42,48,5,i===7?'#1a7a43':'#f0701c'); if(i===4) s+=R(80,44,60,6,'#f0701c',3)+`<path d="M80 46q-2-34 30-36 32 2 30 36l-6-2q0-24-24-25-24 1-24 25z" fill="#a9d7f2" fill-opacity=".75" stroke="#5f9fc6" stroke-width="1.500"/>`; if(k===3) s+=R(86,42,48,5,'#24405f');
+  if(k===4) s+=F('M86 56q-3-32 24-32 28 0 24 32-3-3-4-12-12 2-26-6-10 4-13 6-2 8-5 12z','#4a3122');
+  // objets tenus + bras de devant
+  if(i===0) s+=`<g fill="none"><ellipse cx="64" cy="192" rx="20" ry="22" stroke="#d3222a" stroke-width="9"/><ellipse cx="64" cy="192" rx="20" ry="22" stroke="#8f1218" stroke-width="1"/><ellipse cx="64" cy="192" rx="17" ry="19" stroke="#8f1218" stroke-width="1"/></g>`;
+  if(i===1||i===2) s+=T('M66 176v26','#aeb8c2',4)+T('M66 166v14','#e2452f',9);
+  if(i===4) s+=T('M66 168v-34','#f2b71f',8)+T('M66 130v-10','#aeb8c2',2.500)+R(63,140,6,12,'#22282f',1)+T('M66 172q16 30 44 14t36-22','#22282f',2.500)+T('M147 162v-20','#d3222a',7)+T('M147 138v-9','#aeb8c2',2.500);
+  if(i===3) s+=T('M130 158q-22 34-32 8','#d3222a',2.500)+T('M136 160q-14 40-34 22','#22282f',2.500)+R(120,138,24,36,'#f2b71f',4)+R(124,142,16,10,'#cfe3d2',1.500)+`<circle cx="132" cy="162" r="5.500" fill="#22282f"/>`+T('M132 162l3-3','#fff',1.500)+`<circle cx="146" cy="160" r="8.500" fill="${pe}"/>`;
+  if(i===7) s+=`<g transform="rotate(-6 98 150)">`+R(78,126,50,36,'#1b2028',4)+R(82,130,42,28,'#d7ecff',1.500)+T('M88 152v-14h12v14M100 145h14v7','#1a7a43',2.500)+'</g>';
+  if(i===5) s+=`<g transform="rotate(-8 96 150)">`+R(82,126,38,50,'#7a4d27',3)+R(86,132,30,40,'#fff',1)+R(94,123,14,7,'#aeb8c2',2)+T('M90 141h22M90 149h22M90 157h15','#8a97a5',2)+'</g>';
+  if(k===3) s+=`<g transform="rotate(-24 70 160)">`+R(62,112,13,82,'#fff',6)+R(62,112,13,82,'none',6,'stroke="#9fb0c2" stroke-width="1.500"')+`<ellipse cx="68.500" cy="114" rx="5" ry="3" fill="#7fa6cf"/>`+R(62,146,13,5,'#2c7fd0')+'</g>';
+  if(k===4) s+=`<g transform="rotate(-6 98 150)">`+R(80,126,48,36,'#1b2028',4)+R(84,130,40,28,'#d7ecff',1.500)+T('M90 150l8-8 7 5 12-11','#2c7fd0',2.500)+'</g>';
+  s+=T(bras[0],P[1],20); if(i===0) s+=T('M67 134Q63 148 66 164M154 134Q157 145 150 154',pe,15);
+  if(k===3) s+=T('M63 137l5 6',br,7); 
+  const main={0:[[66,172],[137,157]],1:[[66,171]],2:[[95,157],[154,175]],3:[[75,163],[156,175]],4:[[96,158],[154,175]]}[k]; if(i===4) main.push([148,160]);
+  s+=main.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${i===4||i===0?10:9}" fill="${i===4?"#f0701c":i===0?"#4b5866":pe}"/>`).join('');
+  return `<svg viewBox="0 0 220 306" role="img" aria-label="${SAL_NIV[i].n} : ${SAL_NIV[i].t}">${decor}${s}</svg>`;
+}
+/* Règle de paie. La période vaut « mois » mois de salaire ; le minimum = toutes les séances + 1 h de travail personnel par semaine. */
+const SAL = {smic:1502, mois:2, perMin:60, perMax:480, pt:.03, pNote:150, pPerso:100, seuilNote:17, seuilPerso:300, hMois:151.67};
+const salEur = (x, d=0) => (+x).toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d})+' €';
+const salOn = p => !(p.paie && p.paie.on===false);
+const salNom = n => n.d || n.n.charAt(0).toLowerCase()+n.n.slice(1);
+/** Paie d'un élève. p : période (seances, paie) ; D : {notes:[{d,x,n}], temps:[{j,m,p}], abs:['AAAA-MM-JJThh:mm']}. Une semaine est payée le lundi suivant. */
+function salCalc(p, D, today){
+  const pa=p.paie||{}, smic=+pa.smic>0 ? +pa.smic : SAL.smic, mois=+pa.mois>0 ? +pa.mois : SAL.mois, Q=p.seances||[], A=new Set(D.abs||[]);
+  const W=[...new Set(Q.map(s=>acLundi(s.d)))].sort(), min=s=>Math.max(0, perMin(s.h2)-perMin(s.h1)), sum=L=>L.reduce((a,b)=>a+b, 0);
+  const niv=SAL_NIV.map(n=>({...n, s:Math.round(n.s*smic/SAL.smic)})), base=W.map(w=>sum(Q.filter(s=>acLundi(s.d)===w).map(min))), ref=sum(base)+W.length*SAL.perMin;
+  const k1=SAL.hMois*60*mois/(ref||1), tx0=smic/SAL.hMois;                      // minutes payées pour 1 min de travail ; taux horaire minimum
+  /* travail personnel : rattaché à sa semaine ; pendant les vacances ou la PFMP, à la semaine de cours suivante */
+  const pers=W.map(()=>0); (D.temps||[]).forEach(t=>{ const l=acLundi(t.j), i=l<W[0] ? -1 : W.findIndex(w=>w>=l); if(i>=0) pers[i]+=+t.m||0; });
+  const S=W.map((w, i)=>{
+    const f=acPlus(w, 6), best={}; (D.notes||[]).forEach(n=>{ if(n.d>=Q[0].d && n.d<=f && isFinite(n.n)) best[n.x]=Math.max(best[n.x] ?? 0, +n.n); });
+    const V=Object.values(best), m=V.length ? sum(V)/V.length : null, at=sum(Q.filter(s=>acLundi(s.d)===w && !A.has(perSKey(s))).map(min)), pe=Math.min(SAL.perMax, pers[i]);
+    const tx=tx0*(1+SAL.pt*Math.max(0, (m||0)-10)), hp=(at+pe)*k1/60, part=(base[i]+SAL.perMin)/(ref||1)*mois;
+    const fixe=tx*hp, p1=m!==null && m>SAL.seuilNote ? SAL.pNote*part : 0, p2=pers[i]>SAL.seuilPerso ? SAL.pPerso*part : 0;
+    return {w, i, fini:acPlus(w, 7)<=today, base:base[i], at, pe, brut:pers[i], m, tx, hp, part, fixe, p1, p2, net:fixe+p1+p2};
+  });
+  const F=S.filter(x=>x.fini), gagne=sum(F.map(x=>x.net)), part=sum(F.map(x=>x.part)), parMois=F.length ? gagne/part : smic;
+  let k=0; if(F.length) niv.forEach((n,i)=>{ if(Math.round(parMois)>=n.s) k=i; });
+  return {S, F, der:F[F.length-1]||null, cours:S.find(x=>!x.fini && x.w<=today)||null, gagne, parMois, k, niv, k1, smic, mois, tx0};
+}
+/** Carte de l'élève : l'ouvrier dans la tenue de son statut, son salaire et la suite. */
+function salCarte(p, D, today){
+  const R=salCalc(p, D, today), n=R.niv[R.k], su=R.niv[R.k+1], lo=n.s||R.smic*.6, pc=su ? Math.max(4, Math.min(100, (R.parMois-lo)/(su.s-lo)*100)) : 100, c=R.cours;
+  return `<aside class="sal" aria-label="Mon statut et mon salaire"><div class="sal-fig" style="background:${n.c}">${salDessin(R.k)}</div><div class="sal-i"><p class="sal-n">Statut ${R.k+1} sur 9 · ${salTxt(n)}</p><h2>${n.n}</h2><p class="sal-e"><b>${salEur(R.parMois)}</b> net par mois</p>
+    ${R.der ? `<div class="sal-j" aria-hidden="true"><i style="width:${pc.toFixed(0)}%"></i></div><p class="sal-n">${su ? `Encore ${salEur(Math.max(1, su.s-Math.round(R.parMois)))} par mois pour devenir ${salNom(su)}` : 'Statut le plus haut'}</p>` : '<p class="sal-n">Salaire d’embauche. Votre première paie sera calculée à la fin de la première semaine.</p>'}
+    ${R.der && (R.der.p1 || R.der.p2) ? `<p class="sal-p">${R.der.p1 ? '<span>Prime de résultats</span>' : ''}${R.der.p2 ? '<span>Prime de travail personnel</span>' : ''}</p>` : ''}
+    ${c ? `<p class="sal-s">Travail personnel cette semaine : <b>${acDur(Math.round(c.brut))}</b></p>` : ''}
+    <button class="btn" data-paie="${esc(p.id)}">Ma fiche de paie</button></div></aside>`;
+}
+/** Fiche de paie : dernière semaine finie, semaines précédentes et règle de calcul. */
+function salFiche(p, D, today, nom){
+  const R=salCalc(p, D, today), x=R.der, L=(a, b, c='')=>`<tr${c ? ` class="${c}"` : ''}><td>${a}</td><td>${b}</td></tr>`, sem=w=>`semaine du ${acJour(w, {day:'numeric', month:'long'})}`;
+  let h=`<h2 id="ovtitle">Fiche de paie${nom ? ' de '+esc(nom) : ''}</h2>`;
+  if(!x) h+='<p>La première paie sera calculée à la fin de la première semaine de la période.</p>';
+  else {
+    h+=`<p class="sal-n">${esc(p.titre||'')}, ${sem(x.w)}</p><table class="sal-t">${L('Heures en séance', acDur(x.at)+(x.at<x.base ? ` sur ${acDur(x.base)}` : ''))+L('Travail personnel'+(x.brut>SAL.perMax ? ' (8 h payées au plus)' : ''), acDur(Math.round(x.pe)))+L('Moyenne de la période', x.m===null ? 'pas encore de note' : fmtNote(Math.round(x.m*10)/10)+' / 20')+L(`Heures payées (1 h de travail = ${acDur(Math.round(R.k1*60))} payées)`, acDur(Math.round(x.hp*60)))+L('Taux horaire net', salEur(x.tx, 2))+L('Salaire de la semaine', salEur(x.fixe, 2))+(x.p1 ? L('Prime de résultats', salEur(x.p1, 2)) : '')+(x.p2 ? L('Prime de travail personnel', salEur(x.p2, 2)) : '')+L('Net de la semaine', salEur(x.net, 2), 't')}</table>`;
+    h+=`<h3>Depuis le début de la période</h3><div class="sal-w"><table class="sal-t"><tr><th>Semaine du</th><th>Séances</th><th>Personnel</th><th>Moyenne</th><th>Net</th></tr>${R.F.map(y=>`<tr><td>${acCourt(y.w)}</td><td>${acDur(y.at)}</td><td>${acDur(Math.round(y.pe))}</td><td>${y.m===null ? '–' : fmtNote(Math.round(y.m*10)/10)}</td><td>${salEur(y.net, 2)}</td></tr>`).join('')}<tr class="t"><td colspan="4">Total gagné</td><td>${salEur(R.gagne, 2)}</td></tr></table></div><p>Cela correspond à <b>${salEur(R.parMois)} net par mois</b> : ${esc(R.niv[R.k].n.charAt(0).toLowerCase()+R.niv[R.k].n.slice(1))}, ${salTxt(R.niv[R.k])}.</p>`;
+  }
+  h+=`<details class="sal-r"><summary>Comment le salaire est calculé</summary><ul><li>La période vaut ${String(R.mois).replace('.', ',')} mois de travail.</li><li>Avec 10/20, toutes les séances et 1 h de travail personnel par semaine, on gagne le salaire minimum : ${salEur(R.smic)} net par mois.</li><li>Chaque point de moyenne au-dessus de 10 augmente le taux horaire de 3 %. Pour chaque activité, la meilleure note compte.</li><li>Le travail personnel est le temps passé dans les activités de l’atelier en dehors des séances, plus le temps ajouté par le professeur. Il est payé jusqu’à 8 h par semaine.</li><li>Les heures d’absence ne sont pas payées.</li><li>Prime de ${salEur(SAL.pNote)} par mois si la moyenne dépasse 17/20.</li><li>Prime de ${salEur(SAL.pPerso)} par mois pour les semaines de plus de 5 h de travail personnel.</li><li>Le statut est recalculé chaque lundi, sur toutes les semaines finies.</li></ul>
+    <table class="sal-t">${R.niv.map((n, i)=>`<tr${i===R.k ? ' class="on"' : ''}><td>${i+1}. ${n.n}<small>${salTxt(n)}</small></td><td>${i ? 'dès '+salEur(n.s) : 'moins de '+salEur(R.niv[1].s)}</td></tr>`).join('')}</table></details><div class="actions"><button class="btn primary" data-x="ok">Fermer</button></div>`;
+  modal(h, {ok:closeModal}, 'ok');
+}
+
+/* ----- Temps de travail personnel : minutes d'activité dans une activité de l'atelier, hors séances ----- */
+var TPS={s:0, act:0, envoi:false};
+const TPS_K = () => 'atelier-temps-'+String(((session||{}).eleve||{}).identifiant||'');
+function tpsSeance(){
+  const d=new Date(), j=dayOf(d.toISOString()), m=d.getHours()*60+d.getMinutes();
+  return (PARC||[]).some(p=>(p.seances||[]).some(s=>s.d===j && perMin(s.h1)<=m && m<perMin(s.h2) && !(p.abs||[]).includes(perSKey(s))));
+}
+function tpsTop(){
+  if(!session || teacher || !CFG.api || document.visibilityState!=='visible' || !$('home').hidden || !PARC || !PARC.some(p=>salOn(p)) || !PARC_SAL || Date.now()-TPS.act>180000 || tpsSeance()) return;
+  let s=15; try{ s+=+localStorage.getItem(TPS_K())||0; localStorage.setItem(TPS_K(), s); }catch(e){ s+=TPS.s; TPS.s=s; }
+  if(s>=300) tpsEnvoi();
+}
+/** Envoi au serveur ; en cas d'échec, le temps est gardé sur l'appareil pour la fois suivante. */
+async function tpsEnvoi(){
+  if(TPS.envoi || !session || teacher || !CFG.api) return;
+  const k=TPS_K(); let s=TPS.s; try{ s=+localStorage.getItem(k)||0; }catch(e){}
+  const min=Math.floor(s/60); if(min<1) return;
+  TPS.envoi=true;
+  const pose=v=>{ TPS.s=v; try{ localStorage.setItem(k, v); }catch(e){} }; pose(s-min*60);
+  try{ await fetch(CFG.api, {method:'POST', keepalive:true, body:JSON.stringify({action:'temps', token:session.token, min})}).then(r=>r.json()).then(j=>{ if(!j.ok) throw new Error(j.error); }); PARC_AT=0; }
+  catch(e){ let r=0; try{ r=+localStorage.getItem(k)||0; }catch(x){} pose(Math.min(1800, r+min*60)); }
+  TPS.envoi=false;
+}
+['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(t=>document.addEventListener(t, ()=>{ TPS.act=Date.now(); }, {passive:true, capture:true}));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') tpsEnvoi(); });
+setInterval(tpsTop, 15000);
+
+/* ----- Console professeur : onglet « Salaires » ----- */
+function salTemps(id){ return (PV.temps||[]).filter(t=>t.id===id); }
+function salDonnees(P, id){ return {notes:(PV.suivi||[]).filter(x=>x.m==='v' && String(x.id)===id).map(x=>({d:x.day, x:x.x, n:x.n})), temps:salTemps(id), abs:(P.abs||{})[id]||[]}; }
+function perTabSal(P){
+  const L=perRoster(P), today=dayOf(new Date().toISOString()), pa=P.paie||{}, W=[...new Set((P.seances||[]).map(s=>acLundi(s.d)))].sort(), cw=acLundi(today);
+  let h=`<div class="pv-card"><h3>Salaire de la période</h3><label class="pv-chk"><input type="checkbox" data-p="paie.on"${pa.on===false ? '' : ' checked'}> Montrer à chaque élève son statut et son salaire, à droite de la période (chacun ne voit que le sien)</label>
+    <div class="pv-row"><label class="field">La période vaut (mois de salaire)<input type="number" min="0.5" max="12" step="0.5" data-p="paie.mois" value="${esc(pa.mois||SAL.mois)}"></label><label class="field">Salaire minimum net (€ par mois)<input type="number" min="1000" max="3000" step="1" data-p="paie.smic" value="${esc(pa.smic||SAL.smic)}"></label></div>
+    <p class="note">10/20, toutes les séances et 1 h de travail personnel par semaine donnent le salaire minimum. Le statut est recalculé chaque lundi. Les réglages sont pris en compte après « Enregistrer ».</p></div>`;
+  if(!L.length || !W.length) return h+`<div class="pv-card"><p class="note">${W.length ? `Aucun élève dans la classe « ${esc(P.classe)} ».` : 'Générez d’abord les séances (onglet 1).'}</p></div>`;
+  if(!W.includes(PV.sem)) PV.sem=W.filter(w=>w<=cw).pop() || W[0];
+  if(!PV.temps) return h+'<div class="pv-card"><p class="err">Le script Google n’est pas à jour : collez le nouveau Code.gs dans Apps Script, puis déployez une nouvelle version.</p></div>';
+  h+=`<div class="pv-card"><h3>Élèves</h3><label class="field">Semaine du<select id="sal-sem">${W.map(w=>`<option value="${w}"${w===PV.sem ? ' selected' : ''}>${esc(acJour(w, {day:'numeric', month:'long', year:'numeric'}))}</option>`).join('')}</select></label>
+    <p class="note">« Sur papier » : heures de travail personnel faites hors de l’atelier cette semaine-là. Elles sont enregistrées dès que vous quittez la case. Cliquez sur un nom pour voir la fiche de paie.</p>
+    <div class="sv-scroll"><table class="syn pv-sal"><thead><tr><th>Élève</th><th class="num">Dans l’atelier</th><th class="num">Sur papier (h)</th><th class="num">Moyenne</th><th class="num">Net par mois</th><th>Statut</th><th class="num">Gagné</th></tr></thead><tbody>`;
+  L.forEach(s=>{ const id=String(s.evalqId), R=salCalc(P, salDonnees(P, id), today), T=salTemps(id).filter(t=>acLundi(t.j)===PV.sem), a=T.filter(t=>!t.p).reduce((x,t)=>x+t.m, 0), b=T.filter(t=>t.p).reduce((x,t)=>x+t.m, 0), m=(R.der||R.S[0]).m;
+    h+=`<tr><td><button class="linkbtn" data-fiche="${esc(id)}">${esc(s.nom)} ${esc(s.prenom)}</button></td><td class="num">${acDur(a)}</td><td class="num"><input type="number" min="0" max="20" step="0.5" data-pap="${esc(id)}" value="${b ? b/60 : ''}" placeholder="0" aria-label="Heures sur papier de ${esc(s.prenom)} ${esc(s.nom)}"></td><td class="num">${R.der && m!==null ? fmtNote(Math.round(m*10)/10) : '–'}</td><td class="num">${R.der ? salEur(R.parMois) : '–'}</td><td>${R.der ? `${R.niv[R.k].n} <small>(${esc(R.niv[R.k].v)})</small>` : 'Première paie à venir'}</td><td class="num">${salEur(R.gagne)}</td></tr>`; });
+  return h+'</tbody></table></div></div>';
+}
+function salBind(box){
+  const P=PV.cur; if($('sal-sem')) $('sal-sem').onchange=ev=>{ PV.sem=ev.target.value; perDraw(); };
+  box.querySelectorAll('[data-fiche]').forEach(b=>b.onclick=()=>{ const s=perRoster(P).find(x=>String(x.evalqId)===b.dataset.fiche); salFiche(P, salDonnees(P, b.dataset.fiche), dayOf(new Date().toISOString()), s.prenom+' '+s.nom); });
+  box.querySelectorAll('[data-pap]').forEach(el=>el.onchange=async()=>{
+    const id=el.dataset.pap, sem=PV.sem, h=Math.max(0, Math.min(20, +String(el.value).replace(',', '.')||0)); el.disabled=true;
+    try{ const j=await apiT('tempsProf', {key:teacherKey, evalqId:id, semaine:sem, min:Math.round(h*60)}); PV.temps=PV.temps.filter(t=>!(t.p && t.id===id && t.j===sem)).concat(j.temps); flash('Temps enregistré.'); }
+    catch(e){ flash(e.message); }
+    if(PV.on && PV.tab==='sal') perDraw();
+  });
 }
 /* Accueil de l'élève : la période (objectifs, semaines, heures, répartition), puis les activités de la semaine.
    PER_SEM : activités prévues cette semaine et pas encore faites (pastilles des rubriques). */
@@ -7623,8 +7807,8 @@ function perHomeHTML(){
   PER_SEM=[]; if(!session || teacher) return '';
   perFetch();
   const today=dayOf(new Date().toISOString()), fin=p=>p.seances[p.seances.length-1].d;
-  const tri=(PARC||[]).filter(p=>(p.seances||[]).length).map(p=>({...p, seances:p.seances.slice()})).filter(p=>fin(p)>=today).sort((a,b)=>a.seances[0].d<b.seances[0].d ? -1 : 1);
-  const cours=tri.filter(p=>p.seances[0].d<=today);
+  const tri=(PARC||[]).filter(p=>(p.seances||[]).length).map(p=>({...p, seances:p.seances.slice()})).filter(p=>fin(p)>=today || (PARC_SAL && salOn(p) && acPlus(fin(p), 21)>=today)).sort((a,b)=>a.seances[0].d<b.seances[0].d ? -1 : 1);
+  const cours0=tri.filter(p=>p.seances[0].d<=today), enc=cours0.filter(p=>fin(p)>=today), cours=enc.length ? enc : cours0.slice(-1);
   return (cours.length ? cours : tri.slice(0,1)).map(p=>acPeriode(p, today)).join('');
 }
 function acPeriode(p, today){
@@ -7637,12 +7821,15 @@ function acPeriode(p, today){
   const M=[]; items.forEach(it=>perSegs(S, it).forEach(x=>{ if(x.s>=0) M.push({...x, it, e:E[it.e], d:Q[x.s].d, t:Q[x.s].t||''}); })); M.sort((a,b)=>a.s-b.s || a.m1-b.m1);
   const W=[...new Set(Q.map(s=>acLundi(s.d)))], cw=acLundi(today), ev={}; M.forEach(x=>{ if(x.e.type==='eval' && x.it.k!=='abs'){ const w=acLundi(x.d); if(!ev[w]) ev[w]=x; else ev[w]={...ev[w], m2:x.m2, d2:x.d}; } });
   const {th, L:ob}=acObjectifs(p.theme);
-  let h=`<section class="ac-per"><h1>${esc(p.titre)}</h1><p class="ac-sub">${th ? esc(th)+'<br>' : ''}Du ${acJour(d0, {day:'numeric', month:'long'})} au ${acJour(d9, {day:'numeric', month:'long'})}</p><div class="ac-duo${ob.length ? '' : ' un'}">`;
+  const sal=PARC_SAL && salOn(p);
+  let h=`${sal ? '<div class="ac-haut">' : ''}<section class="ac-per"><h1>${esc(p.titre)}</h1><p class="ac-sub">${th ? esc(th)+'<br>' : ''}Du ${acJour(d0, {day:'numeric', month:'long'})} au ${acJour(d9, {day:'numeric', month:'long'})}</p><div class="ac-duo${ob.length ? '' : ' un'}">`;
   if(ob.length) h+=`<div><h2 class="ac-h3">Objectifs</h2><ul class="ac-obj">${ob.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   h+=`<div><div class="ac-tot"><span><b>${W.length}</b>semaine${W.length>1?'s':''}</span><span><b>${acH(tot).replace(/ h$/, '')}</b>${tot%60 ? '' : 'heures'}</span></div>
     <div class="ac-bar" aria-hidden="true">${R.map(x=>`<i style="flex:${x[2]};background:${x[1]}"></i>`).join('')}</div><ul class="ac-leg">${R.map(x=>`<li><i style="background:${x[1]}"></i>${x[0]} <b>${acDur(x[2])}</b></li>`).join('')}</ul></div></div>
     <ol class="ac-wk">${W.map((w,i)=>{ const D=Q.filter(s=>acLundi(s.d)===w), now=w===cw, e=ev[w], a=D[0].d, b=D[D.length-1].d;
       return `<li class="${now ? 'c' : w<cw ? 'f' : ''}${e ? ' e' : ''}"${now ? ' aria-current="date"' : ''}><b>${now ? 'Cette semaine' : e ? 'Évaluation' : 'Semaine '+(i+1)}</b>${e ? `${now ? 'Évaluation ' : ''}${e.d2 && e.d2!==e.d ? `${acJour(e.d, {weekday:'short', day:'numeric'})} au ${acJour(e.d2, {weekday:'short', day:'numeric', month:'short'})}` : `${acJour(e.d, {weekday:'short', day:'numeric', month:'short'})}, ${acH(e.m1)} à ${acH(e.m2)}`}` : a===b ? acCourt(a) : `${a.slice(5,7)===b.slice(5,7) ? acJour(a, {day:'numeric'}) : acCourt(a)} au ${acCourt(b)}`}</li>`; }).join('')}</ol></section>`;
+  if(sal) h+=salCarte(p, {...PARC_SAL, abs:p.abs}, today)+'</div>';
+  if(d9<today && !W.some(x=>x>=cw)) return h+'<p class="ac-vide">La période est terminée.</p>';
   /* activités de la semaine ; s'il n'y a pas de séance cette semaine, celles de la semaine de cours suivante */
   const w=W.includes(cw) ? cw : W.find(x=>x>cw), J=[...new Set(Q.filter(s=>acLundi(s.d)===w).map(s=>s.d))];
   h+=`<section class="ac-sem"><h2 class="ac-h2">Vos activités de la semaine${w===cw ? '' : ' du '+acJour(w, {day:'numeric', month:'long'})}</h2>`;
@@ -7662,7 +7849,7 @@ function acLigne(x, p, fait, sem){
   const un=X.length===1 && !abs ? X[0] : null, tags=[ty[0], PER_K[k] && !abs ? PER_K[k] : '', x.t].filter((v,i,A)=>v && A.indexOf(v)===i);
   return `<div class="ac-et${abs ? ' abs' : ''}" style="--t:${ty[1]}"><div class="ac-hr">${acH(x.m1)}<small>${acDur(x.n)}</small></div><div class="ac-tx"><p>${esc(titre||'')}</p>${un && String(un.title||'')!==titre ? `<span class="ac-ex">${esc(un.title)}</span>` : ''}<span class="ac-ty"><b>${esc(tags[0])}</b>${tags.slice(1).map(esc).join(' · ')}</span>${X.length>1 && !abs ? `<div class="ac-xs">${X.map(a=>`<button class="btn sm" data-pvx="${esc(a.id)}">${fait(a.id) ? '✓ ' : ''}${esc(a.title)}</button>`).join('')}</div>` : ''}</div><div class="ac-act">${etat}${un ? `<button class="ac-go${ok ? ' vu' : ''}" data-pvx="${esc(un.id)}" aria-label="Ouvrir : ${esc(un.title)}">Ouvrir</button>` : ''}</div></div>`;
 }
-function perHomeBind(box){ box.querySelectorAll('[data-pvx]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.pvx); }); }
+function perHomeBind(box){ box.querySelectorAll('[data-paie]').forEach(b=>b.onclick=()=>{ const p=(PARC||[]).find(x=>x.id===b.dataset.paie); if(p && PARC_SAL) salFiche(p, {...PARC_SAL, abs:p.abs}, dayOf(new Date().toISOString())); }); box.querySelectorAll('[data-pvx]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.pvx); }); }
 
 
 
