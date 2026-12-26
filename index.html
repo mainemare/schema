@@ -4036,14 +4036,15 @@ function symFiche(e){
 const CFG={api:''};
 let session=null, teacherKey='';
 try{ teacherKey=sessionStorage.getItem('atelier-prof')||''; }catch(e){}
-async function api(action, data){
+async function api(action, data, essai=0){
   let r;
   try{ r=await fetch(CFG.api,{method:'POST', body:JSON.stringify({action, ...data})}); }
   catch(e){ throw new Error('Pas de connexion au serveur de notes.'); }
   let j; try{ j=await r.json(); }catch(e){ throw new Error('Réponse du serveur illisible.'); }
   if(!j.ok){
     if(j.error==='SESSION_EXPIREE'){ setSession(null); showLogin('Votre session a expiré : reconnectez-vous.'); throw new Error('Session expirée'); }
-    throw new Error(j.error||'Erreur du serveur.');
+    if(!essai && /^Le serveur est occupé|verrouillage|lock timeout/i.test(j.error||'')){ await new Promise(f=>setTimeout(f, 800+Math.random()*1500)); return api(action, data, 1); }
+    throw new Error(/verrouillage|lock timeout/i.test(j.error||'') ? 'Le serveur est occupé : réessayez dans quelques secondes.' : j.error||'Erreur du serveur.');
   }
   return j;
 }
@@ -4088,7 +4089,7 @@ async function pfmpOuvrir(){
     const r=await api('pfmpPasse', teacher && teacherKey ? {key:teacherKey} : {token:session.token});
     localStorage.setItem('pfmp_passe', r.passe); location.href=PFMP_URL;
   }catch(e){
-    if(session || teacher){ modal(`<h2 id="ovtitle">PFMP</h2><p>${esc(/Action inconnue/.test(e.message) ? 'L’ouverture directe de PFMP n’est pas encore installée.' : e.message)}</p><p>Vous pouvez ouvrir PFMP et vous y connecter avec votre identifiant PFMP.</p><div class="row"><button class="btn" id="pf-non">Fermer</button><button class="btn primary" id="pf-oui">Ouvrir PFMP</button></div>`); $('pf-non').onclick=closeModal; $('pf-oui').onclick=()=>{ pfmpFermer(); location.href=PFMP_URL; }; }
+    if(session || teacher){ modal(`<h2 id="ovtitle">PFMP</h2><p>${esc(/Action inconnue/.test(e.message) ? 'L’ouverture directe de PFMP n’est pas encore installée.' : e.message)}</p><p>Vous pouvez ouvrir PFMP et vous y connecter avec votre identifiant PFMP.</p><div class="row"><button class="btn" id="pf-non">Fermer</button><button class="btn primary" id="pf-oui">Ouvrir PFMP</button></div>`); $('pf-non').onclick=closeModal; $('pf-oui').onclick=()=>{ pfmpFermer(); try{ sessionStorage.setItem('pfmp_atelier','1'); }catch(x){} location.href=PFMP_URL; }; }
 
   }finally{ if(b){ b.disabled=false; t.textContent='Suivi des stages'; } }
 }
