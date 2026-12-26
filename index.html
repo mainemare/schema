@@ -863,6 +863,46 @@ button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(-
 @media (max-width:700px){.ms-or{grid-template-columns:minmax(0,1fr);gap:10px}.ms-or li{min-height:44px;margin-bottom:4px}}
 .ms-or li{min-height:44px;padding:2px 3px;margin-bottom:5px}.ms-ec{min-height:42px;padding-top:3px;padding-bottom:3px}.ms-po .ms-ec{min-height:50px}
 @media (min-width:601px) and (max-width:1200px){.ms-pg:not(.ms-ci) em{display:none}.ms-pg:not(.ms-ci) .on{flex:3}.ms-pg:not(.ms-ci) .on em{display:inline}}
+/* accueil : période, semaine, rubriques en icônes */
+.ac-per{background:var(--surface);border-radius:16px;padding:22px 26px;font-size:16px;line-height:1.4}
+.ac-per h1{font-size:29px;line-height:1.15;margin:0;text-wrap:balance}.ac-sub{margin:4px 0 16px;color:var(--muted)}
+.ac-h2{font-size:21px;margin:14px 0 12px}.ac-h3{font-size:16px;margin:0 0 6px}
+.ac-duo{display:grid;grid-template-columns:1fr 1.15fr;gap:20px 40px}.ac-duo.un{grid-template-columns:1fr}
+.ac-obj{margin:0;padding:0;list-style:none}.ac-obj li{padding-left:24px;position:relative;margin-bottom:6px;overflow-wrap:anywhere}.ac-obj li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:5px;border:solid var(--accent);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
+.ac-tot{display:flex;gap:26px;margin-bottom:10px;color:var(--muted)}.ac-tot b{color:var(--ink);font-size:26px;margin-right:6px}
+.ac-bar{display:flex;gap:3px;height:22px}.ac-bar i{border-radius:4px}
+.ac-leg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}.ac-leg i,.ac-ty i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+.ac-wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:12px 6px;margin:20px 0 0;padding:0;list-style:none}
+.ac-wk li{border-top:6px solid var(--line);padding-top:7px;font-size:14px;color:var(--muted);line-height:1.3}.ac-wk b{display:block;color:var(--ink);font-size:15px}.ac-wk .f{border-color:var(--ok)}.ac-wk .e{border-color:#d0741a}.ac-wk .c{border-color:var(--accent)}.ac-wk .c b{color:var(--accent)}
+.ac-jours{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.ac-jour{background:var(--surface);border-radius:16px;padding:16px 18px 8px}.ac-jour.now{box-shadow:0 0 0 2px var(--accent)}
+.ac-jh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:8px}.ac-jh h3{margin:0;font-size:18px}.ac-jh h3::first-letter{text-transform:uppercase}.ac-jh span{color:var(--muted);font-size:15px}.ac-jh em{margin-left:auto;font-style:normal;font-weight:600;color:var(--accent);font-size:15px}
+.ac-et{display:grid;grid-template-columns:60px 1fr auto;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:16px}.ac-hr{font-weight:600;white-space:nowrap;line-height:1.25}.ac-hr small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.ac-tx{min-width:0;overflow-wrap:anywhere}.ac-tx p{margin:0;font-weight:600;line-height:1.3}.ac-ex{display:block;font-size:15px;line-height:1.3}.ac-ty{font-size:14px;color:var(--muted)}.ac-et.abs p{text-decoration:line-through;color:var(--muted)}
+.ac-act{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:15px;font-weight:600}.ac-ok{color:var(--ok)}.ac-dif{color:var(--warn);max-width:90px;text-align:center;line-height:1.2}.ac-abs{color:var(--bad)}
+.ac-go{font:inherit;background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:8px;padding:8px 15px;cursor:pointer}.ac-go.vu{background:none;color:var(--accent)}.ac-go:hover{filter:brightness(1.08)}
+.ac-xs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ac-xs .btn{font-size:14px;white-space:normal;text-align:left}
+.ac-vide{color:var(--muted);font-size:16px;margin:0 0 10px}.ac-tout{margin-top:12px;font-size:15px}.ac-tout summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
+.ac-evb{background:var(--warn-soft);border:2px solid var(--warn);border-radius:14px;padding:14px 18px;font-size:16px}.ac-evb h2{margin:0 0 4px;font-size:19px;color:var(--warn)}.ac-evb div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:5px 0}.ac-evb span{flex:1 1 200px}
+.hm-apps{display:grid;grid-template-columns:repeat(7,1fr);gap:22px 10px}
+.hm-app{font:inherit;color:var(--ink);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;line-height:1.22;text-align:center;cursor:pointer;min-width:0;border-radius:14px}
+.hm-ic{box-sizing:border-box;flex:none;position:relative;width:84px;height:84px;border-radius:21px;background:var(--c);display:grid;place-items:center;transition:transform .15s}
+.hm-ic svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}.hm-ic b+svg{margin-bottom:15px}
+.hm-ic b{position:absolute;bottom:7px;left:0;right:0;text-align:center;color:#fff;font-size:15px;line-height:1;font-weight:700}
+.hm-app:hover .hm-ic{transform:scale(1.05)}.hm-app:active .hm-ic{transform:scale(.96)}
+.hm-ic u{box-sizing:border-box;position:absolute;right:-6px;top:-6px;min-width:26px;height:26px;border-radius:13px;background:#d3222a;color:#fff;font-size:15px;font-weight:700;text-decoration:none;display:grid;place-items:center;border:2px solid var(--bg);padding:0 5px}
+.hm-app small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}.hm-app .hm-ev{display:block;font-size:13px;padding:2px 6px;margin-top:4px}
+.hm-app.off{cursor:default;color:var(--muted)}.off .hm-ic{background:none;border:2px dashed var(--muted)}.off .hm-ic svg{stroke:var(--muted)}.off .hm-ic b{color:var(--muted);bottom:5px}.hm-app.off:hover .hm-ic{transform:none}
+.hm-note{color:var(--muted);font-size:15px;margin:18px 0 0}
+.hm-voile{position:fixed;inset:0;z-index:41;background:rgba(10,14,20,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.hm-part.hm-sheet{width:min(860px,100%);max-height:100%;display:flex;flex-direction:column;border:0;border-radius:20px;overflow:hidden}
+.hm-sh{display:flex;align-items:center;gap:14px;padding:16px 18px 12px}.hm-part .hm-sh h2{flex:1;padding:0;font-size:21px;display:block}.hm-sh .hm-ic{width:56px;height:56px;border-radius:14px}.hm-sh .hm-ic svg{width:34px;height:34px}.hm-sh .btn{font-size:15px;padding:8px 14px}
+.hm-sheet .hm-body{overflow:auto;padding-top:4px;overscroll-behavior:contain}
+.hm-sem{font-size:13.5px;font-weight:700;color:var(--bad)}
+@media (max-width:900px){.hm-apps{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:760px){.ac-duo{grid-template-columns:1fr}}
+@media (max-width:600px){#home{padding:12px}.ac-per{padding:18px 16px}.ac-per h1{font-size:25px}.ac-jour{padding:14px 14px 6px}.ac-et{grid-template-columns:58px 1fr auto;gap:2px 8px}.ac-hr{font-size:15px}.hm-apps{grid-template-columns:repeat(4,1fr);gap:18px 6px}.hm-ic{width:62px;height:62px;border-radius:16px}.hm-ic svg{width:35px;height:35px}.hm-ic b{bottom:5px;font-size:13px}.off .hm-ic b{bottom:3px}.hm-ic b+svg{margin-bottom:12px}.hm-app{font-size:13px;overflow-wrap:break-word;hyphens:auto}.hm-app small{font-size:12.5px}.hm-voile{padding:8px}.hm-sh{padding:12px;gap:10px}.hm-sh .hm-ic{width:46px;height:46px}.hm-part .hm-sh h2{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.hm-ic{transition:none}}
 </style>
 
 </head><body>
@@ -6746,7 +6786,13 @@ PARTS.forEach(p=>{ if(p.subs) p.ids=p.subs.flatMap(u=>u.ids); });
 var PARTS_QCM = {"habitat":["qcm-1mq6nrg2","qcm-1hn0vfio"],"tertiaire":["qcm-1rb0gpse","qcm-1vzrl3pa","qcm-1d5cpuet","qcm-1jnsroey","qcm-1izybddq","qcm-1zpk7azy","qcm-1km-ijqv","qcm-1jdm2a50","qcm-1oksqpbh","qcm-1yhcs-af","qcm-1divsdbz"],"industrie":["qcm-142nzirx","qcm-1ufi4llv","qcm-1mz6mgv7","qcm-1hhrnbzs","qcm-110_s3fh","qcm-1oazg2t3","qcm-12fvrspu","qcm-1t_bjnk9"],"techno":["qcm-1cjdrhvv","qcm-14pvdbw9","qcm-11rc-aus","qcm-1app0qbl","qcm-11b9byzx","qcm-17znzj9d","qcm-1ckxgyub","qcm-1wk_b10p","qcm-1fwc5a1a"],"mes":["qcm-1_dhfeyw","qcm-19m0qbps","qcm-1piqc5av","qcm-14wcsq4v","qcm-1pg9tw1h","qcm-1-twrvnx","qcm-14ebohld","qcm-1m8rskac","qcm-1ym2fk8g","qcm-1hhiwcwc","qcm-1dlrkdfs","qcm-1erld1il","qcm-1vhoceyh","qcm-1nhehkdr","qcm-1qg-_uvb","qcm-1bzzcabm","qcm-1nivgm_e","qcm-1suj3re-","qcm-1rkdgx3l","qcm-12cp9pj0","qcm-1lujeiib","qcm-1vz8okfy","qcm-1ehec4xm"],"electro":["qcm-1q1jss-z","qcm-1rnilvqo","qcm-1ge13n2n","qcm-19axlqbb","qcm-1dqavcsu","qcm-1nglk33t"],"systeme":["qcm-111eqfzp","qcm-1z4ezwnx","qcm-1ghrrvp9"],"symboles":["qcm-sym1","qcm-sym2","qcm-sym3","qcm-sym4","qcm-sym5","qcm-symm1","qcm-symm2","qcm-symm3","qcm-symm4","qcm-symm5","qcm-symt1","qcm-symt2","qcm-symt3","qcm-symt4","qcm-symt5","qcm-symp1","qcm-symp2","qcm-symp3","qcm-symp4","qcm-symp5"]};
 /* sous-rubriques des QCM */
 var QCM_SUBS = [{k:'habitat', t:'Habitat'}, {k:'tertiaire', t:'Tertiaire', grp:[['Centrale anti-intrusion', 1, 7], ['Système de sécurité incendie', 8, 13], ['Éclairage de sécurité', 14, 16]]}, {k:'industrie', t:'Industrie'}, {k:'techno', t:'Technologie'}, {k:'symboles', t:'Symboles'}, {k:'mes', t:'Mise en service'}, {k:'electro', t:'Électrotechnique'}, {k:'systeme', t:'Système'}];
-var hmOpen = {};
+var hmOpen = {}, hmPart = '';
+/* icône de chaque rubrique : couleur, dessin (48 × 48, trait blanc) ; nom court sous l'icône */
+const HM_IC = {"p0":["#0f7f8c","<circle cx=\"24\" cy=\"24\" r=\"11\"/><path d=\"M16.2 16.2l15.6 15.6M31.8 16.2L16.2 31.8M4 24h9M35 24h9\"/>"],"p1":["#0b6bcb","<circle cx=\"8\" cy=\"30\" r=\"3.5\"/><circle cx=\"40\" cy=\"30\" r=\"3.5\"/><path d=\"M11.500 30H17M36.500 30H31L17 18\"/>"],"p2":["#3f8a2e","<path d=\"M7 23L24 8l17 15M12 20v20h24V20\"/><path d=\"M20 25v5M28 25v5M17.500 30h13v2a6.500 6.500 0 0 1-13 0z\"/>"],"p3":["#c43a1c","<path d=\"M13 32V22a11 11 0 0 1 22 0v10l4 4H9z\"/><path d=\"M20 40a4 4 0 0 0 8 0M24 11V7\"/>"],"p4":["#5b45b0","<path d=\"M6 40V22l11 7v-7l11 7V10h12v30z\"/><path d=\"M14 35h4M23 35h4M32 35h3\"/>"],"p5":["#b86a00","<path d=\"M27 5L11 27h11l-3 16 18-24H25z\"/>"],"p6":["#8a2a2a","<rect x=\"10\" y=\"21\" width=\"28\" height=\"20\" rx=\"3\"/><path d=\"M16 21v-6a8 8 0 0 1 16 0v6M24 29v5\"/>"],"p7":["#1c5fa8","<path d=\"M7 7v34M7 24h35M7 24c4-18 11-18 15 0s11 18 15 0\"/>"],"p10":["#46586b","<rect x=\"9\" y=\"5\" width=\"30\" height=\"38\" rx=\"2.500\"/><path d=\"M14 15h20M14 28h20M17 11v8M24 11v8M31 11v8M17 24v8M24 24v8M31 24v8M14 37h9\"/>"],"p11":["#1f8a4c","<path d=\"M24 6v17M14.500 12a16 16 0 1 0 19 0\"/>"],"p13":["#b5246a","<rect x=\"12\" y=\"4\" width=\"24\" height=\"34\" rx=\"4\"/><path d=\"M17 10h14v7H17zM24 24a4 4 0 1 0 .01 0M24 28l2.500-3M18 38c0 7-11 5-11-2M30 38c0 7 11 5 11-2\"/>"],"p14":["#8436a3","<path d=\"M33 19V6H7v34h15M12 13h6v7h8M12 29h7v-4\"/><circle cx=\"31\" cy=\"30\" r=\"7.500\"/><path d=\"M36.500 35.500L43 42\"/>"],"pE":["#28414f","<path d=\"M16 9H9v33h30V9h-7M16 5h16v8H16z\"/><path d=\"M16 27l6 6 11-12\"/>"],"pQ":["#a3590c","<rect x=\"7\" y=\"8\" width=\"11\" height=\"11\" rx=\"2\"/><rect x=\"7\" y=\"29\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M10 13.500l2.500 2.500 6-8M25 14h17M25 34h17\"/>"],"perso":["#6b4a2f","<path d=\"M10 38l2-9L33 8l7 7-21 21zM28 13l7 7\"/>"]};
+const HM_NOM = {p2:'Bâtiments résidentiels'};
+const hmIc = (k, n, plus='') => { const [c, d]=HM_IC[k]||HM_IC.perso; return `<span class="hm-ic" style="--c:${c}">${typeof n==='number' ? `<b>${n}</b>` : ''}<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>${plus}</span>`; };
+/** Ouvre une rubrique ('' : ferme). */
+function hmVa(k){ const a=hmPart; hmPart=k; renderHome(); const f=k ? $('hm-x') : [...$('home').querySelectorAll('[data-part]')].find(b=>b.dataset.part===a); if(f) f.focus({preventScroll:true}); }
 function qcmSub(e){ return e.libre ? (QCM_SUBS||[]).find(s=>(PARTS_QCM[s.k]||[]).includes(e.id)) : null; }
 function partItems(p){ return p ? (p.qcm ? QCM_SUBS.flatMap(s=>PARTS_QCM[s.k]||[]) : p.ids).map(id=>ALL().find(e=>e.id===id)||scFind(id)).filter(Boolean) : CUSTOM.slice(); }
 function exState(e){
@@ -6763,22 +6809,29 @@ function exState(e){
 function renderHome(){
   const box=$('home'); if(box.hidden) return;
   const num=e=>ALL().indexOf(e)+1;
-  let h=`<div class="hm-in"><header class="hm-head"><img class="hm-logo" src="${BRAND_LOGO}" alt="Queneau Électro – Électrotechnique et équipements connectés"><div><h1>Atelier électricité</h1><p>Ouvrez une rubrique, puis choisissez l'activité à faire.</p></div><span class="spacer"></span>`;
+  let h=`<div class="hm-in"><header class="hm-head"><img class="hm-logo" src="${BRAND_LOGO}" alt="Queneau Électro – Électrotechnique et équipements connectés"><!--titre--><span class="spacer"></span>`;
   h+=installHTML();
   if(session) h+=`<span class="hm-who"><b>${esc(session.eleve.prenom)} ${esc(session.eleve.nom.charAt(0))}.</b>${session.eleve.classe?' · '+esc(session.eleve.classe):''}</span><button class="btn sm" id="hm-out">Quitter</button>`;
   if(teacher) h+=`<span class="qz-badge prof">Mode professeur</span><button class="btn prof" id="hm-draw">Dessiner sur un PDF</button>`;
   if(consoleOk()) h+=`<button class="btn prof" id="hm-cons">Console professeur</button>`;
-  h+=`</header>${perHomeHTML()}<div class="hm-parts">`;
+  const per=perHomeHTML(); if(!per) h=h.replace('<!--titre-->', '<div><h1>Atelier électricité</h1><p>Touchez une rubrique pour voir ses activités.</p></div>');
   const parts=[...PARTS], evs=L=>L.some(e=>e.exam && session && examState(e).fin); if(CUSTOM.length) parts.splice(parts.findIndex(p=>p.exam), 0, null);
+  /* évaluations ouvertes en ce moment pour la classe : toujours visibles en haut */
+  const EV=[...new Set(parts.flatMap(partItems))].filter(e=>evs([e]));
+  h+='</header>'+(EV.length ? `<section class="ac-evb"><h2>Évaluation ouverte</h2>${EV.map(e=>`<div><span><b>${esc(e.title)}</b><br>jusqu’à ${fmtHour(examState(e).fin)}</span><button class="ac-go" data-hm="${esc(e.id)}">Ouvrir</button></div>`).join('')}</section>` : '')+per+`<section>${per ? '<h2 class="ac-h2">Toutes les rubriques</h2>' : ''}<div class="hm-apps">`;
+  let sh='', past=false;
   parts.forEach(p=>{
-    const items=partItems(p), soon=!items.length, k=p?'p'+p.n:'perso', ev=evs(items), t=esc(p?p.t:'Exercices du professeur'), n=`<span class="hm-n">${p?p.n:'+'}</span>`;
+    const items=partItems(p), soon=!items.length, k=p?'p'+p.n:'perso', ev=evs(items), t=esc(p?p.t:'Exercices du professeur'), nom=esc(HM_NOM[k]||'')||t, n=p ? p.n : '';
     if(p && (p.exam || p.qcm) && soon) return;
-    if(soon){ h+=`<section class="hm-part soon"><h2>${n}<span class="hm-h">${t}</span><span class="hm-soon">En construction</span></h2></section>`; return; }
-    h+=`<details class="hm-part" name="hm-part" data-sub="${k}"${hmOpen[k] ?? ev ? ' open' : ''}><summary><h2>${n}<span class="hm-h">${t}</span>${ev?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${items.length} ${p && p.qcm ? 'QCM' : 'activité'+(items.length>1?'s':'')}</span></h2></summary><div class="hm-body">`;
-    if(p && p.d) h+=`<p class="hm-d">${esc(p.d)}</p>`;
-    if(p && (p.qcm || p.subs)) h+=`<div class="hm-subs">${(p.subs||QCM_SUBS).map(u=>{ const L=items.filter(e=>p.subs ? u.ids.includes(e.id) : qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} ${p.qcm ? 'QCM' : 'activité'+(L.length>1?'s':'')}</span></summary>${u.ccf ? ccfHTML(u, L) : u.grp ? grpHTML(u, L) : `<div class="hm-list">${L.map(btn).join('')}</div>`}</details>`; }).join('')}</div>`;
-    else h+=`<div class="hm-list">${items.map(btn).join('')}</div>`;
-    h+=`</div></details>`;
+    if(soon){ if(hmPart===k) hmPart=''; h+=`<div class="hm-app off">${hmIc(k, n)}<span>${nom}<small>En construction</small></span></div>`; return; }
+    const nb=`${items.length} ${p && p.qcm ? 'QCM' : 'activité'+(items.length>1?'s':'')}`, af=items.filter(e=>PER_SEM.includes(e.id)).length; if(af) past=true;
+    h+=`<button class="hm-app" data-part="${k}" aria-haspopup="dialog">${hmIc(k, n, af ? `<u aria-label="${af} à faire cette semaine">${af}</u>` : '')}<span>${nom}<small>${nb}</small>${ev ? '<span class="hm-ev">Évaluation ouverte</span>' : ''}</span></button>`;
+    if(hmPart!==k) return;
+    sh=`<div class="hm-voile" id="hm-voile"><section class="hm-part hm-sheet" role="dialog" aria-modal="true" aria-label="${t}"><div class="hm-sh">${hmIc(k)}<h2>${typeof n==='number' ? n+' ' : ''}${t}</h2><button class="btn" id="hm-x">Fermer</button></div><div class="hm-body">`;
+    if(p && p.d) sh+=`<p class="hm-d">${esc(p.d)}</p>`;
+    if(p && (p.qcm || p.subs)) sh+=`<div class="hm-subs">${(p.subs||QCM_SUBS).map(u=>{ const L=items.filter(e=>p.subs ? u.ids.includes(e.id) : qcmSub(e)===u), ev2=evs(L); if(!L.length) return `<div class="hm-sub vide">${esc(u.t)} <small>· en construction</small></div>`; return `<details class="hm-sub" name="hm-sub" data-sub="${u.k}"${hmOpen[u.k] ?? ev2 ? ' open' : ''}><summary><span class="hm-h">${esc(u.t)}</span>${ev2?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${L.length} ${p.qcm ? 'QCM' : 'activité'+(L.length>1?'s':'')}</span></summary>${u.ccf ? ccfHTML(u, L) : u.grp ? grpHTML(u, L) : `<div class="hm-list">${L.map(btn).join('')}</div>`}</details>`; }).join('')}</div>`;
+    else sh+=`<div class="hm-list">${items.map(btn).join('')}</div>`;
+    sh+='</div></section></div>';
   });
   /* troisième niveau : épreuves CCF de la sous-rubrique */
   function ccfHTML(u, L){
@@ -6790,18 +6843,21 @@ function renderHome(){
     const nf=e=>+(String(e.title).match(/\bF(\d+)\b/)||[])[1]||0, G=u.grp.map(([t, a, b], i)=>({t, k:u.k+i, L:L.filter(e=>nf(e)>=a && nf(e)<=b)})), rest=L.filter(e=>!G.some(g=>g.L.includes(e)));
     return `<div class="hm-subs hm-grps">${G.filter(g=>g.L.length).map(g=>`<details class="hm-sub" name="hm-grp" data-sub="${g.k}"${hmOpen[g.k] ?? evs(g.L) ? ' open' : ''}><summary><span class="hm-h">${esc(g.t)}</span>${evs(g.L)?'<span class="hm-ev">Évaluation ouverte</span>':''}<span class="hm-nb">${g.L.length} QCM</span></summary><div class="hm-list">${g.L.map(btn).join('')}</div></details>`).join('')}${rest.length ? `<div class="hm-list">${rest.map(btn).join('')}</div>` : ''}</div>`;
   }
-  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?('<span class="hm-k">'+(e.lec?'Lecture de schéma':e.exemple?'Exemple complété':e.mst?'Méthode guidée':'Armoire à câbler')+'</span>'):e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}</button>`; }
-  h+=`</div></div>`;
+  function btn(e){ const s=exState(e); return `<button class="hm-ex${e===ex?' last':''}" data-hm="${esc(e.id)}">${e.schem?('<span class="hm-k">'+(e.lec?'Lecture de schéma':e.exemple?'Exemple complété':e.mst?'Méthode guidée':'Armoire à câbler')+'</span>'):e.ind?'<span class="hm-k">Câblage guidé</span>':e.libre?'':`<span class="hm-k">${e.exam?'Épreuve':e.type==='quiz'?'Questions':'Câblage'} · ${num(e)}</span>`}<span class="hm-t">${esc(e.title||'Sans titre')}${e.cal?` <small>(${esc(e.cal)})</small>`:''}</span>${s.txt?`<span class="hm-s ${s.cls}">${esc(s.txt)}</span>`:''}${PER_SEM.includes(e.id)?'<span class="hm-sem">Cette semaine</span>':''}</button>`; }
+  h+=`</div>${past ? '<p class="hm-note">La pastille rouge indique le nombre d’activités à faire cette semaine dans la rubrique.</p>' : ''}</section></div>${sh}`;
+  const bd=box.querySelector('.hm-sheet .hm-body'), y0=bd ? bd.scrollTop : 0;
   box.innerHTML=h;
+  { const v=$('hm-voile'); if(v){ box.querySelector('.hm-in').inert=true; v.querySelector('.hm-body').scrollTop=y0; v.onclick=ev=>{ if(ev.target===v) hmVa(''); }; v.onkeydown=ev=>{ if(ev.key==='Escape'){ ev.stopPropagation(); hmVa(''); } }; $('hm-x').onclick=()=>hmVa(''); } }
+  box.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>hmVa(b.dataset.part));
   perHomeBind(box);
   box.querySelectorAll('[data-sub]').forEach(d=>{ d.ontoggle=()=>{ hmOpen[d.dataset.sub]=d.open; }; });
   box.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.hm); });
   if($('hm-draw')) $('hm-draw').onclick=dzOpen;
   if($('hm-cons')) $('hm-cons').onclick=openConsole;
-  if($('hm-out')) $('hm-out').onclick=logout;
+  if($('hm-out')) $('hm-out').onclick=()=>{ hmPart=''; logout(); };
   bindInstall();
 }
-function showHome(){ if(drawing) cancelDraw(); if(typeof examRefreshPlan==='function') examRefreshPlan(true); $('home').hidden=false; document.body.classList.add('home'); renderHome(); const f=$('home').querySelector('details[open] .hm-ex.last')||$('home').querySelector('summary'); if(f){ f.focus({preventScroll:true}); if(f.classList.contains('last')) f.scrollIntoView({block:'center'}); } }
+function showHome(){ if(drawing) cancelDraw(); if(typeof examRefreshPlan==='function') examRefreshPlan(true); $('home').hidden=false; document.body.classList.add('home'); renderHome(); const f=$('home').querySelector('.hm-sheet .hm-ex.last')||$('hm-x')||$('home').querySelector('[data-part]'); if(f){ f.focus({preventScroll:true}); if(f.classList.contains('last')) f.scrollIntoView({block:'center'}); } }
 function hideHome(){ $('home').hidden=true; document.body.classList.remove('home'); }
 $('homeBtn').onclick=showHome;
 
@@ -7315,9 +7371,9 @@ function perTabPer(P){
     <label class="field" style="flex:2">Titre<input type="text" data-p="titre" value="${esc(P.titre)}" maxlength="120"></label>
     <label class="field">Classe<select data-p="classe">${(cls.includes(P.classe) || !P.classe ? cls : [...cls, P.classe]).map(c=>`<option${c===P.classe?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
     <label class="field" title="Une activité liée notée sous ce seuil déclenche la remédiation">Seuil de difficulté (/20)<input type="number" min="0" max="20" step="0.5" data-p="seuil" value="${esc(P.seuil)}"></label></div>
-    <label class="field">Thème abordé et objectifs<textarea data-p="theme" rows="3" placeholder="Ex. : installation d'un système d'alarme intrusion ; objectifs : câbler, paramétrer, mettre en service…">${esc(P.theme||'')}</textarea></label>
+    <label class="field">Objectifs de la période, un par ligne (affichés en haut de l’accueil des élèves)<textarea data-p="theme" rows="5" placeholder="Lire les schémas de commande et de puissance&#10;Trouver une panne au voltmètre et à l’ohmmètre&#10;Rédiger le compte rendu de maintenance">${esc(P.theme||'')}</textarea></label>
     <label class="pv-chk"><input type="checkbox" data-p="ry"${P.ry!==false?' checked':''}> Rythme par demi-journée : 1 h de cours ou d’exercices en début de séance, puis 3 h d’atelier (au plus 1 h de cours + 1 h d’exercices, puis 2 h d’atelier, si la théorie ne tient pas)</label>
-    <label class="pv-chk"><input type="checkbox" data-p="pub"${P.pub?' checked':''}> Montrer leur parcours aux élèves (sur l’accueil de l’atelier, une fois connectés)</label></div>`;
+    <label class="pv-chk"><input type="checkbox" data-p="pub"${P.pub?' checked':''}> Montrer la période aux élèves (objectifs, semaines et activités, sur l’accueil de l’atelier, une fois connectés)</label></div>`;
   const semSel=(v,p)=>`<select data-p="${p}">${[['','Toutes'],['A','Semaine A'],['B','Semaine B']].map(([x,t])=>`<option value="${x}"${(v||'')===x?' selected':''}>${t}</option>`).join('')}</select>`;
   const hasSem=P.gen.j.some(j=>j.sem);
   h+=`<div class="pv-card"><h3>Vacances et PFMP</h3><p class="note">Aucune séance n’est générée pendant ces dates (premier et dernier jour sans cours compris). Les PFMP sont celles de la classe ${esc(P.classe||'')}.</p>
@@ -7511,18 +7567,68 @@ function perFetch(){
   PARC_AT=Date.now();
   api('parcours', {token:session.token}).then(j=>{ PARC=j.periodes||[]; if(!$('home').hidden) renderHome(); }).catch(()=>{});
 }
+/* Accueil de l'élève : la période (objectifs, semaines, heures, répartition), puis les activités de la semaine.
+   PER_SEM : activités prévues cette semaine et pas encore faites (pastilles des rubriques). */
+var PER_SEM=[];
+const AC_TY = {cours:['Cours','#2f7fb3'], exo:['TD','#2f8c58'], tp:['Activité pratique','#b97f08'], syn:['Synthèse et remédiation','#8649ad'], eval:['Évaluation','#40627a']};
+const acTy = (e, k) => k==='m' || e.type==='tampon' || e.type==='synthese' ? 'syn' : AC_TY[e.type] ? e.type : 'exo';
+const acH = m => `${Math.floor(m/60)} h${m%60 ? ' '+String(m%60).padStart(2,'0') : ''}`;
+const acDur = m => m<60 ? m+' min' : acH(m);
+const acLundi = d => { const t=new Date(d+'T12:00:00'); t.setDate(t.getDate()-((t.getDay()+6)%7)); return dayOf(t.toISOString()); };
+const acPlus = (d, n) => { const t=new Date(d+'T12:00:00'); t.setDate(t.getDate()+n); return dayOf(t.toISOString()); };
+const acJour = (d, o) => perDate(d, o).replace(/^1 /, '1er ').replace(/ 1 /, ' 1er ');
+const acCourt = d => acJour(d, {day:'numeric', month:'short'});
+/** Texte saisi par le professeur : un objectif par ligne ; ancien format « thème ; objectifs : a, b, c » accepté. */
+function acObjectifs(txt){
+  let t=String(txt||'').trim(), th=''; const m=/\bobjectifs?\s*:\s*/i.exec(t);
+  if(m){ th=t.slice(0, m.index).replace(/[\s;,.–-]+$/, ''); t=t.slice(m.index+m[0].length); }
+  const net=L=>L.map(x=>x.replace(/^[\s•*–-]+/, '').replace(/[\s;,]+$/, '')).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
+  let L=net(t.split(/\n|;/)); if(m && L.length===1) L=net(t.split(','));
+  if(!m && L.length===1){ th=L[0]; L=[]; }
+  return {th, L};
+}
 function perHomeHTML(){
-  if(!session || teacher) return '';
+  PER_SEM=[]; if(!session || teacher) return '';
   perFetch();
-  const today=dayOf(new Date().toISOString());
-  const L=(PARC||[]).filter(p=>(p.seances||[]).length && p.items && p.seances[p.seances.length-1].d>=today);
-  if(!L.length) return '';
-  return L.map(p=>{
-    const items=p.items.i.map(([e,a,n,k])=>({e,a,n,k})), d0=p.seances[0].d;
-    const done=x=>{ const d=session.done && session.done[x]; return !!d && dayOf(d.date)>=d0; };
-    return `<details class="pv-home" open><summary><span class="hm-h">Mon parcours · ${esc(p.titre)}</span><span class="hm-nb">groupe ${(p.items.g|0)+1}</span></summary>
-      <div class="pv-hb">${p.theme ? `<p class="hm-d">${esc(p.theme)}</p>` : ''}${perParcoursHTML(p, items, {done, etat:p.etat, abs:p.abs, link:true, short:true})}</div></details>`;
-  }).join('');
+  const today=dayOf(new Date().toISOString()), fin=p=>p.seances[p.seances.length-1].d;
+  const tri=(PARC||[]).filter(p=>(p.seances||[]).length).map(p=>({...p, seances:p.seances.slice()})).filter(p=>fin(p)>=today).sort((a,b)=>a.seances[0].d<b.seances[0].d ? -1 : 1);
+  const cours=tri.filter(p=>p.seances[0].d<=today);
+  return (cours.length ? cours : tri.slice(0,1)).map(p=>acPeriode(p, today)).join('');
+}
+function acPeriode(p, today){
+  const E=p.etapes||[], S=perSlots(p), Q=p.seances, items=((p.items||{}).i||[]).map(([e,a,n,k])=>({e,a,n,k})).filter(it=>E[it.e]), d0=Q[0].d, d9=Q[Q.length-1].d;
+  const fait=x=>{ const d=session.done && session.done[x]; return !!d && dayOf(d.date)>=d0; };
+  /* répartition des heures : durée des étapes définies par le professeur */
+  const tot=Q.reduce((s,x)=>s+Math.max(0, perMin(x.h2)-perMin(x.h1)), 0), rep={}; E.forEach(e=>{ const k=acTy(e); rep[k]=(rep[k]||0)+perN(e)*30; });
+  const R=Object.keys(AC_TY).filter(k=>rep[k]).map(k=>[...AC_TY[k], rep[k]]), reste=tot-R.reduce((s,x)=>s+x[2], 0); if(reste>=30) R.push(['À préciser', 'var(--line)', reste]);
+  /* morceaux du parcours, séance par séance */
+  const M=[]; items.forEach(it=>perSegs(S, it).forEach(x=>{ if(x.s>=0) M.push({...x, it, e:E[it.e], d:Q[x.s].d, t:Q[x.s].t||''}); })); M.sort((a,b)=>a.s-b.s || a.m1-b.m1);
+  const W=[...new Set(Q.map(s=>acLundi(s.d)))], cw=acLundi(today), ev={}; M.forEach(x=>{ if(x.e.type==='eval' && x.it.k!=='abs'){ const w=acLundi(x.d); if(!ev[w]) ev[w]=x; else ev[w]={...ev[w], m2:x.m2, d2:x.d}; } });
+  const {th, L:ob}=acObjectifs(p.theme);
+  let h=`<section class="ac-per"><h1>${esc(p.titre)}</h1><p class="ac-sub">${th ? esc(th)+'<br>' : ''}Du ${acJour(d0, {day:'numeric', month:'long'})} au ${acJour(d9, {day:'numeric', month:'long'})}</p><div class="ac-duo${ob.length ? '' : ' un'}">`;
+  if(ob.length) h+=`<div><h2 class="ac-h3">Objectifs</h2><ul class="ac-obj">${ob.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  h+=`<div><div class="ac-tot"><span><b>${W.length}</b>semaine${W.length>1?'s':''}</span><span><b>${acH(tot).replace(/ h$/, '')}</b>${tot%60 ? '' : 'heures'}</span></div>
+    <div class="ac-bar" aria-hidden="true">${R.map(x=>`<i style="flex:${x[2]};background:${x[1]}"></i>`).join('')}</div><ul class="ac-leg">${R.map(x=>`<li><i style="background:${x[1]}"></i>${x[0]} <b>${acDur(x[2])}</b></li>`).join('')}</ul></div></div>
+    <ol class="ac-wk">${W.map((w,i)=>{ const D=Q.filter(s=>acLundi(s.d)===w), now=w===cw, e=ev[w], a=D[0].d, b=D[D.length-1].d;
+      return `<li class="${now ? 'c' : w<cw ? 'f' : ''}${e ? ' e' : ''}"${now ? ' aria-current="date"' : ''}><b>${now ? 'Cette semaine' : e ? 'Évaluation' : 'Semaine '+(i+1)}</b>${e ? `${now ? 'Évaluation ' : ''}${e.d2 && e.d2!==e.d ? `${acJour(e.d, {weekday:'short', day:'numeric'})} au ${acJour(e.d2, {weekday:'short', day:'numeric', month:'short'})}` : `${acJour(e.d, {weekday:'short', day:'numeric', month:'short'})}, ${acH(e.m1)} à ${acH(e.m2)}`}` : a===b ? acCourt(a) : `${a.slice(5,7)===b.slice(5,7) ? acJour(a, {day:'numeric'}) : acCourt(a)} au ${acCourt(b)}`}</li>`; }).join('')}</ol></section>`;
+  /* activités de la semaine ; s'il n'y a pas de séance cette semaine, celles de la semaine de cours suivante */
+  const w=W.includes(cw) ? cw : W.find(x=>x>cw), J=[...new Set(Q.filter(s=>acLundi(s.d)===w).map(s=>s.d))];
+  h+=`<section class="ac-sem"><h2 class="ac-h2">Vos activités de la semaine${w===cw ? '' : ' du '+acJour(w, {day:'numeric', month:'long'})}</h2>`;
+  if(!items.length) h+='<p class="ac-vide">Votre parcours n’est pas encore prêt. Demandez à votre professeur d’enregistrer la période.</p>';
+  else h+=`<div class="ac-jours">${J.map(d=>{
+    const D=Q.filter(s=>s.d===d), L=[]; M.filter(x=>x.d===d).forEach(x=>{ const l=L[L.length-1]; if(l && l.it.e===x.it.e && l.it.k===x.it.k && l.t===x.t){ l.m2=x.m2; l.n+=x.m2-x.m1; } else L.push({...x, n:x.m2-x.m1}); });
+    return `<article class="ac-jour${d===today ? ' now' : ''}"><div class="ac-jh"><h3>${acJour(d)}</h3><span>${acH(perMin(D[0].h1))} à ${acH(perMin(D[D.length-1].h2))}</span>${d===today ? '<em>Aujourd’hui</em>' : ''}</div>${L.length ? L.map(x=>acLigne(x, p, fait, w===cw)).join('') : '<p class="ac-vide">Pas d’activité prévue.</p>'}</article>`; }).join('')}</div>
+    <details class="ac-tout"><summary>Voir la suite de mon parcours</summary>${perParcoursHTML(p, items, {done:fait, etat:p.etat, abs:p.abs, link:true, short:true})}</details>`;
+  return h+'</section>';
+}
+/** Une ligne d'activité : heure, durée, titre, type, état et bouton. */
+function acLigne(x, p, fait, sem){
+  const e=x.e, k=x.it.k, m=k==='m', st=(p.etat||{})[e.id], X=perExos(m ? e.rem && e.rem.exo : e.exo).map(perExo).filter(Boolean), ty=AC_TY[acTy(e, k)];
+  const ok=m ? st==='rem' : st==='ok' || (X.length>0 && X.every(a=>fait(a.id))), abs=k==='abs', titre=m ? e.rem && e.rem.t : e.t;
+  if(sem && !abs && !ok) X.forEach(a=>{ if(!fait(a.id) && !PER_SEM.includes(a.id)) PER_SEM.push(a.id); });
+  const etat=abs ? '<span class="ac-abs">Absent</span>' : ok ? '<span class="ac-ok">Fait</span>' : st==='dif' && !m ? '<span class="ac-dif">À retravailler</span>' : '';
+  const un=X.length===1 && !abs ? X[0] : null, tags=[ty[0], PER_K[k] && !abs ? PER_K[k] : '', x.t].filter((v,i,A)=>v && A.indexOf(v)===i);
+  return `<div class="ac-et${abs ? ' abs' : ''}"><div class="ac-hr">${acH(x.m1)}<small>${acDur(x.n)}</small></div><div class="ac-tx"><p>${esc(titre||'')}</p>${un && String(un.title||'')!==titre ? `<span class="ac-ex">${esc(un.title)}</span>` : ''}<span class="ac-ty"><i style="background:${ty[1]}"></i>${tags.map(esc).join(' · ')}</span>${X.length>1 && !abs ? `<div class="ac-xs">${X.map(a=>`<button class="btn sm" data-pvx="${esc(a.id)}">${fait(a.id) ? '✓ ' : ''}${esc(a.title)}</button>`).join('')}</div>` : ''}</div><div class="ac-act">${etat}${un ? `<button class="ac-go${ok ? ' vu' : ''}" data-pvx="${esc(un.id)}" aria-label="Ouvrir : ${esc(un.title)}">Ouvrir</button>` : ''}</div></div>`;
 }
 function perHomeBind(box){ box.querySelectorAll('[data-pvx]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.pvx); }); }
 
