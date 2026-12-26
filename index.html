@@ -904,6 +904,14 @@ button.lc-c{border:2px solid var(--accent);background:var(--surface);color:var(-
 @media (max-width:600px){#home{padding:12px}.ac-per{padding:18px 16px}.ac-per h1{font-size:25px}.ac-jour{padding:14px 14px 6px}.ac-et{grid-template-columns:58px 1fr auto;gap:2px 8px}.ac-hr{font-size:15px}.hm-apps{grid-template-columns:repeat(4,1fr);gap:18px 6px}.hm-ic{width:62px;height:62px;border-radius:16px}.hm-ic svg{width:35px;height:35px}.hm-ic b{bottom:5px;font-size:13px}.off .hm-ic b{bottom:3px}.hm-ic b+svg{margin-bottom:12px}.hm-app{font-size:13px;overflow-wrap:break-word;hyphens:auto}.hm-app small{font-size:12.5px}.hm-voile{padding:8px}.hm-sh{padding:12px;gap:10px}.hm-sh .hm-ic{width:46px;height:46px}.hm-part .hm-sh h2{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.hm-ic{transition:none}}
 .hm-ic.hm-pf svg{width:70px;height:70px;fill:initial;stroke:none}@media (max-width:600px){.hm-ic.hm-pf svg{width:52px;height:52px}}.hm-app:disabled{opacity:.7;cursor:progress}
+/* activités de la semaine : fond et cadre à la couleur du type */
+.ac-jours{align-items:start}.ac-jour{padding-bottom:16px}
+.ac-et{background:color-mix(in srgb,var(--t) 15%,var(--surface));border:2px solid var(--t);border-left-width:8px;border-radius:12px;padding:12px 14px;margin-top:10px}
+.ac-hr small,.ac-ty{color:color-mix(in srgb,var(--ink) 78%,var(--surface))}
+.ac-ty{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}.ac-ty b{background:var(--t);color:#fff;font-weight:600;border-radius:6px;padding:2px 9px}
+.ac-xs .btn{background:var(--surface);color:var(--ink);border:1.5px solid var(--t)}.ac-xs .btn:hover{background:color-mix(in srgb,var(--t) 12%,var(--surface))}
+.ac-et.abs{border-style:dashed;border-left-style:solid;background:none}.ac-et.abs p{color:var(--ink)}
+@media (max-width:600px){.ac-et{padding:10px}}
 </style>
 
 </head><body>
@@ -7593,7 +7601,7 @@ function perFetch(){
 /* Accueil de l'élève : la période (objectifs, semaines, heures, répartition), puis les activités de la semaine.
    PER_SEM : activités prévues cette semaine et pas encore faites (pastilles des rubriques). */
 var PER_SEM=[];
-const AC_TY = {cours:['Cours','#2f7fb3'], exo:['TD','#2f8c58'], tp:['Activité pratique','#b97f08'], syn:['Synthèse et remédiation','#8649ad'], eval:['Évaluation','#40627a']};
+const AC_TY = {cours:['Cours','#2f7fb3'], exo:['TD','#2f8c58'], tp:['Activité pratique','#96590f'], syn:['Synthèse et remédiation','#8649ad'], eval:['Évaluation','#40627a']};
 const acTy = (e, k) => k==='m' || e.type==='tampon' || e.type==='synthese' ? 'syn' : AC_TY[e.type] ? e.type : 'exo';
 const acH = m => `${Math.floor(m/60)} h${m%60 ? ' '+String(m%60).padStart(2,'0') : ''}`;
 const acDur = m => m<60 ? m+' min' : acH(m);
@@ -7651,7 +7659,7 @@ function acLigne(x, p, fait, sem){
   if(sem && !abs && !ok) X.forEach(a=>{ if(!fait(a.id) && !PER_SEM.includes(a.id)) PER_SEM.push(a.id); });
   const etat=abs ? '<span class="ac-abs">Absent</span>' : ok ? '<span class="ac-ok">Fait</span>' : st==='dif' && !m ? '<span class="ac-dif">À retravailler</span>' : '';
   const un=X.length===1 && !abs ? X[0] : null, tags=[ty[0], PER_K[k] && !abs ? PER_K[k] : '', x.t].filter((v,i,A)=>v && A.indexOf(v)===i);
-  return `<div class="ac-et${abs ? ' abs' : ''}"><div class="ac-hr">${acH(x.m1)}<small>${acDur(x.n)}</small></div><div class="ac-tx"><p>${esc(titre||'')}</p>${un && String(un.title||'')!==titre ? `<span class="ac-ex">${esc(un.title)}</span>` : ''}<span class="ac-ty"><i style="background:${ty[1]}"></i>${tags.map(esc).join(' · ')}</span>${X.length>1 && !abs ? `<div class="ac-xs">${X.map(a=>`<button class="btn sm" data-pvx="${esc(a.id)}">${fait(a.id) ? '✓ ' : ''}${esc(a.title)}</button>`).join('')}</div>` : ''}</div><div class="ac-act">${etat}${un ? `<button class="ac-go${ok ? ' vu' : ''}" data-pvx="${esc(un.id)}" aria-label="Ouvrir : ${esc(un.title)}">Ouvrir</button>` : ''}</div></div>`;
+  return `<div class="ac-et${abs ? ' abs' : ''}" style="--t:${ty[1]}"><div class="ac-hr">${acH(x.m1)}<small>${acDur(x.n)}</small></div><div class="ac-tx"><p>${esc(titre||'')}</p>${un && String(un.title||'')!==titre ? `<span class="ac-ex">${esc(un.title)}</span>` : ''}<span class="ac-ty"><b>${esc(tags[0])}</b>${tags.slice(1).map(esc).join(' · ')}</span>${X.length>1 && !abs ? `<div class="ac-xs">${X.map(a=>`<button class="btn sm" data-pvx="${esc(a.id)}">${fait(a.id) ? '✓ ' : ''}${esc(a.title)}</button>`).join('')}</div>` : ''}</div><div class="ac-act">${etat}${un ? `<button class="ac-go${ok ? ' vu' : ''}" data-pvx="${esc(un.id)}" aria-label="Ouvrir : ${esc(un.title)}">Ouvrir</button>` : ''}</div></div>`;
 }
 function perHomeBind(box){ box.querySelectorAll('[data-pvx]').forEach(b=>b.onclick=()=>{ hideHome(); if(viewing) exitCopy(false); selectEx(b.dataset.pvx); }); }
 

@@ -5,7 +5,7 @@
   "dir": "ltr",
   "description": "Électrotechnique et équipements connectés : câblage, questions sur documents techniques et épreuves.",
   "start_url": "./",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#141414",
